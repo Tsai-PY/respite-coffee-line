@@ -1,0 +1,8 @@
+# Netlify Configuration for 志工喘息咖啡公佈欄網站
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
