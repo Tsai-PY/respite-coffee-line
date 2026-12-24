@@ -1673,7 +1673,11 @@
     // 4. LINE 授權與登入流程處理
     // ==========================================
     function getCurrentCallbackUrl() {
-      return window.location.origin + window.location.pathname;
+      let pathname = window.location.pathname || '/';
+      // 統一移除尾端 index.html，確保無論從首頁或 PWA 開啟，Callback URL 皆完全一致
+      pathname = pathname.replace(/\/index\.html$/i, '/');
+      if (!pathname.endsWith('/')) pathname += '/';
+      return window.location.origin.toLowerCase() + pathname;
     }
 
     function getLineLoginUrl() {
