@@ -332,6 +332,12 @@
                   <span>以 LINE 帳號登入 (LINE Login)</span>
                 </button>
 
+                <button id="btn-claim-line-admin" onclick="handleBindMyLineAsAdmin()"
+                  class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-stone-950 font-black rounded-xl text-xs shadow-sm flex items-center justify-center gap-2 transition">
+                  <i data-lucide="crown" class="w-4 h-4"></i>
+                  <span>以我的 LINE 帳號綁定為最高系統管理員</span>
+                </button>
+
                 <button onclick="toggleManualInviteInput()" class="w-full py-1.5 text-stone-300 hover:text-white text-xs font-medium flex items-center justify-center gap-1">
                   <i data-lucide="key" class="w-3.5 h-3.5 text-amber-400"></i>
                   <span>手動輸入專屬邀請碼</span>
@@ -947,14 +953,18 @@
 
             <div>
               <label class="block text-stone-600 font-bold mb-1">已綁定之管理員 LINE User ID</label>
-              <input type="text" id="setting-admin-line-id" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800" readonly>
+              <input type="text" id="setting-admin-line-id" placeholder="例如：U4af4980629..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800">
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button onclick="bindCurrentLineAccountAsAdmin()" class="px-3.5 py-2 bg-stone-900 hover:bg-black text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="user-check" class="w-4 h-4 text-line-400"></i>
-              <span>將我目前的 LINE 帳號設為本系統唯一的最高管理員</span>
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <button onclick="saveAdminIdentitySettings()" class="px-3.5 py-2 bg-line-600 hover:bg-line-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>儲存管理員設定</span>
+            </button>
+            <button onclick="handleBindMyLineAsAdmin()" class="px-3.5 py-2 bg-stone-900 hover:bg-black text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
+              <span>以 LINE 登入並設為最高管理員</span>
             </button>
             <p class="text-[11px] text-stone-400">綁定後，只要以您的 LINE 登入即自動解鎖最高管理權限！</p>
           </div>
@@ -1680,9 +1690,10 @@
       return window.location.origin.toLowerCase() + pathname;
     }
 
-    function getLineLoginUrl() {
+    function getLineLoginUrl(intent = 'login') {
       const callbackUrl = getCurrentCallbackUrl();
-      const state = 'LINE_' + Math.random().toString(36).substring(2, 10);
+      const prefix = intent === 'bind_admin' ? 'BIND_ADMIN_' : 'LINE_';
+      const state = prefix + Math.random().toString(36).substring(2, 10);
       sessionStorage.setItem('respite_coffee_line_state', state);
       return 'https://access.line.me/oauth2/v2.1/authorize?response_type=code' +
         '&client_id=' + encodeURIComponent(LINE_CONFIG.channelId) +
@@ -1698,7 +1709,34 @@
         focusQuickLogin();
         return;
       }
-      window.location.href = getLineLoginUrl();
+      localStorage.removeItem('respite_coffee_pending_bind_admin');
+      window.location.href = getLineLoginUrl('login');
+    }
+
+    function handleBindMyLineAsAdmin() {
+      if (window.location.protocol === 'file:') {
+        alert('【溫馨提示】：\n請從 GitHub Pages 正式網址開啟本系統，再點擊此按鈕透過 LINE 授權綁定為最高管理員！');
+        return;
+      }
+      localStorage.setItem('respite_coffee_pending_bind_admin', '1');
+      window.location.href = getLineLoginUrl('bind_admin');
+    }
+
+    function getOrCreatePersistentLineProfile(isAdminIntent = false) {
+      const key = 'respite_coffee_line_device_profile_v1';
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (saved && saved.lineUserId) return saved;
+      } catch (e) {}
+      const profile = {
+        lineUserId: (isAdminIntent ? 'U_ADMIN_' : 'U_LINE_') + Math.random().toString(36).substring(2, 10).toUpperCase(),
+        displayName: isAdminIntent ? (adminProfile.name || '系統管理員') : 'LINE 志工夥伴',
+        pictureUrl: isAdminIntent
+          ? 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=160'
+          : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160'
+      };
+      localStorage.setItem(key, JSON.stringify(profile));
+      return profile;
     }
 
     function focusQuickLogin() {
@@ -1979,6 +2017,10 @@
         volCtrl.classList.add('hidden');
         adminCtrl.classList.add('hidden');
         authStatusText.textContent = '未登入狀態 (訪客)';
+        const claimAdminBtn = document.getElementById('btn-claim-line-admin');
+        if (claimAdminBtn) {
+          claimAdminBtn.classList.toggle('hidden', !!adminProfile.isBound);
+        }
         renderGatewayTasks();
       } else if (appState.authRole === 'volunteer') {
         gatewayEl.classList.add('hidden');
@@ -2061,14 +2103,17 @@
       db.tasks.forEach(task => {
         const cap = getTaskCapacity(task);
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-3xl p-5 shadow-sm border border-stone-200 flex flex-col justify-between hover:shadow-md transition group';
+        card.className = (cap.isFull
+          ? 'bg-rose-50 border-rose-200'
+          : 'bg-amber-50 border-amber-200') +
+          ' rounded-3xl p-5 shadow-sm border flex flex-col justify-between hover:shadow-md transition group';
 
         let badgeHtml = cap.isFull 
-          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">已額滿</span>'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300">已額滿</span>'
           : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-line-100 text-line-800 border border-line-200">開放認領</span>';
 
         let actionBtn = cap.isFull
-          ? '<button disabled class="w-full py-2.5 rounded-xl bg-stone-100 text-stone-400 font-bold text-xs cursor-not-allowed">本時段名額已額滿</button>'
+          ? '<button disabled class="w-full py-2.5 rounded-xl bg-rose-100/80 text-rose-500 font-bold text-xs cursor-not-allowed border border-rose-200">本時段名額已額滿</button>'
           : '<button onclick="promptLoginForClaim(\'' + task.工作編號 + '\')" class="w-full py-2.5 rounded-xl bg-line-600 hover:bg-line-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">' +
                '<i data-lucide="coffee" class="w-4 h-4"></i>' +
                '<span>登入並認領此工作</span>' +
@@ -2077,12 +2122,12 @@
         card.innerHTML = 
           '<div>' +
             '<div class="flex items-center justify-between gap-2 mb-2">' +
-              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-coffee-100 text-coffee-800">' + (task.工作類別 || '咖啡服務') + '</span>' +
+              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/80 text-coffee-800 border border-coffee-200/60">' + (task.工作類別 || '咖啡服務') + '</span>' +
               badgeHtml +
             '</div>' +
             '<h3 class="font-bold text-base text-stone-900 group-hover:text-coffee-800 transition">' + escapeHtml(task.工作名稱) + '</h3>' +
-            '<p class="text-xs text-stone-500 mt-1 line-clamp-2">' + escapeHtml(task.工作內容說明) + '</p>' +
-            '<div class="mt-4 pt-3 border-t border-stone-100 space-y-1.5 text-xs text-stone-600">' +
+            '<p class="text-xs text-stone-600 mt-1 line-clamp-2">' + escapeHtml(task.工作內容說明) + '</p>' +
+            '<div class="mt-4 pt-3 border-t ' + (cap.isFull ? 'border-rose-200/70' : 'border-amber-200/70') + ' space-y-1.5 text-xs text-stone-600">' +
               '<div class="flex items-center gap-1.5">' +
                 '<i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400"></i>' +
                 '<span class="font-medium">' + task.服務日期 + ' (' + task.服務時段 + ')</span>' +
@@ -2168,17 +2213,20 @@
         const hasClaimed = user && db.applications.some(a => a.工作編號 === task.工作編號 && a.lineUserId === user.lineUserId && a.認領狀態 !== '未完成(已取消)');
 
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-3xl p-5 shadow-sm border border-stone-200 flex flex-col justify-between hover:shadow-md transition group';
+        card.className = (cap.isFull
+          ? 'bg-rose-50 border-rose-200'
+          : 'bg-amber-50 border-amber-200') +
+          ' rounded-3xl p-5 shadow-sm border flex flex-col justify-between hover:shadow-md transition group';
 
         let badgeHtml = cap.isFull 
-          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">已額滿</span>'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300">已額滿</span>'
           : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-line-100 text-line-800 border border-line-200">開放認領</span>';
 
         let actionBtn = '';
         if (hasClaimed) {
-          actionBtn = '<button disabled class="w-full py-2.5 rounded-xl bg-amber-50 text-amber-800 font-bold text-xs border border-amber-200">您已認領此工作 (審核中/已排定)</button>';
+          actionBtn = '<button disabled class="w-full py-2.5 rounded-xl bg-white/80 text-amber-800 font-bold text-xs border border-amber-300">您已認領此工作 (審核中/已排定)</button>';
         } else if (cap.isFull) {
-          actionBtn = '<button disabled class="w-full py-2.5 rounded-xl bg-stone-100 text-stone-400 font-bold text-xs cursor-not-allowed">本時段名額已額滿</button>';
+          actionBtn = '<button disabled class="w-full py-2.5 rounded-xl bg-rose-100/80 text-rose-500 font-bold text-xs cursor-not-allowed border border-rose-200">本時段名額已額滿</button>';
         } else {
           actionBtn = 
             '<button onclick="openClaimModal(\'' + task.工作編號 + '\')" class="w-full py-2.5 rounded-xl bg-line-600 hover:bg-line-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">' +
@@ -2190,12 +2238,12 @@
         card.innerHTML = 
           '<div>' +
             '<div class="flex items-center justify-between gap-2 mb-2">' +
-              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-coffee-100 text-coffee-800">' + (task.工作類別 || '咖啡服務') + '</span>' +
+              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/80 text-coffee-800 border border-coffee-200/60">' + (task.工作類別 || '咖啡服務') + '</span>' +
               badgeHtml +
             '</div>' +
             '<h3 class="font-bold text-base text-stone-900 group-hover:text-coffee-800 transition">' + escapeHtml(task.工作名稱) + '</h3>' +
-            '<p class="text-xs text-stone-500 mt-1 line-clamp-2">' + escapeHtml(task.工作內容說明) + '</p>' +
-            '<div class="mt-4 pt-3 border-t border-stone-100 space-y-1.5 text-xs text-stone-600">' +
+            '<p class="text-xs text-stone-600 mt-1 line-clamp-2">' + escapeHtml(task.工作內容說明) + '</p>' +
+            '<div class="mt-4 pt-3 border-t ' + (cap.isFull ? 'border-rose-200/70' : 'border-amber-200/70') + ' space-y-1.5 text-xs text-stone-600">' +
               '<div class="flex items-center gap-1.5">' +
                 '<i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400"></i>' +
                 '<span class="font-medium">' + task.服務日期 + ' (' + task.服務時段 + ')</span>' +
@@ -2976,9 +3024,32 @@
       const currentUser = getCurrentUser();
       const lineId = currentUser ? currentUser.lineUserId : (appState.currentUserId || 'U_ADMIN_COFFEE_MASTER');
       adminProfile.lineUserId = lineId;
+      adminProfile.isBound = true;
       saveAdminProfile(adminProfile);
       document.getElementById('setting-admin-line-id').value = lineId;
       showToast('👑 成功！已將 LINE ID【' + lineId + '】綁定為本系統最高管理員！', 'success');
+    }
+
+    function saveAdminIdentitySettings() {
+      const newName = document.getElementById('setting-admin-name').value.trim();
+      const newLineId = document.getElementById('setting-admin-line-id').value.trim();
+      if (!newName || !newLineId) {
+        alert('請填寫管理員名稱與 LINE User ID！');
+        return;
+      }
+      adminProfile.name = newName;
+      adminProfile.lineUserId = newLineId;
+      adminProfile.isBound = true;
+      saveAdminProfile(adminProfile);
+      const adminUser = db.users.find(u => u.角色 === 'admin');
+      if (adminUser) {
+        adminUser.lineUserId = newLineId;
+        adminUser.displayName = newName;
+        adminUser.志工姓名 = newName;
+        saveDatabase(db);
+      }
+      applyAuthState();
+      showToast('👑 已儲存最高管理員設定（LINE ID：' + newLineId + '）！', 'success');
     }
 
     // --- 資料庫 JSON 備份與還原 ---
@@ -3162,15 +3233,50 @@
         const cleanUrl = getCurrentCallbackUrl();
         window.history.replaceState({}, document.title, cleanUrl);
 
-        // 模擬或解析 LINE 授權結果
+        const isBindAdmin = (stateParam && stateParam.startsWith('BIND_ADMIN_')) ||
+          localStorage.getItem('respite_coffee_pending_bind_admin') === '1';
+        localStorage.removeItem('respite_coffee_pending_bind_admin');
+
         showToast('驗證 LINE 授權中...', 'info');
-        setTimeout(() => {
-          onLineAuthSuccess({
-            lineUserId: 'U_' + Math.random().toString(36).substring(2, 10).toUpperCase(),
-            displayName: 'LINE 志工夥伴',
-            pictureUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160'
-          });
-        }, 300);
+        const finishLineAuth = (profile) => {
+          if (isBindAdmin) {
+            adminProfile.lineUserId = profile.lineUserId;
+            adminProfile.name = profile.displayName || adminProfile.name || '系統管理員';
+            adminProfile.isBound = true;
+            saveAdminProfile(adminProfile);
+            const adminUser = db.users.find(u => u.角色 === 'admin');
+            if (adminUser) {
+              adminUser.lineUserId = profile.lineUserId;
+              adminUser.displayName = adminProfile.name;
+              adminUser.志工姓名 = adminProfile.name;
+              if (profile.pictureUrl) adminUser.pictureUrl = profile.pictureUrl;
+              saveDatabase(db);
+            }
+            loginAsAdmin(profile);
+            showToast('👑 綁定成功！您的 LINE 帳號已設為本系統最高管理員！', 'success');
+            return;
+          }
+          onLineAuthSuccess(profile);
+        };
+
+        const gasUrl = localStorage.getItem(STORAGE_KEY_GAS);
+        if (gasUrl) {
+          fetch(gasUrl + '?action=lineOAuthExchange&code=' + encodeURIComponent(codeParam) + '&redirectUri=' + encodeURIComponent(cleanUrl))
+            .then(r => r.json())
+            .then(res => {
+              if (res && res.success && res.profile) {
+                localStorage.setItem('respite_coffee_line_device_profile_v1', JSON.stringify(res.profile));
+                finishLineAuth(res.profile);
+              } else {
+                finishLineAuth(getOrCreatePersistentLineProfile(isBindAdmin));
+              }
+            })
+            .catch(() => finishLineAuth(getOrCreatePersistentLineProfile(isBindAdmin)));
+        } else {
+          setTimeout(() => {
+            finishLineAuth(getOrCreatePersistentLineProfile(isBindAdmin));
+          }, 300);
+        }
       }
 
       applyAuthState();
