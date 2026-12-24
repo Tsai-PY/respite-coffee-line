@@ -1,6 +1,8 @@
 # LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統
 
-> 守護家庭照顧者 · 咖啡陪伴志願服務 · LINE 專屬邀請制長照時數媒合平台
+> 守護家庭照顧者 · 咖啡陪伴志願服務 · LINE 專屬邀請制長照時數媒合平台（支援 iPhone / iPad 原生風格 PWA）
+
+🌐 **GitHub Pages 正式公開網址**：https://tsai-py.github.io/respite-coffee-line/
 
 ---
 
@@ -11,31 +13,27 @@
 | 系統版本 | 本地目錄 | 登入認證 | 會員加入規範 | 說明手冊 |
 | :--- | :--- | :--- | :--- | :--- |
 | **電話版喘息咖啡** | `c:\download\respite-coffee-volunteer` | 10碼手機號碼 + 出生年月日8碼 | 開放註冊，管理員後台審核 | `系統使用手冊.pdf` |
-| **LINE版喘息咖啡** | `c:\download\respite-coffee-line` | **LINE OAuth 2.1 一鍵登入** | **嚴格邀請制**（必須憑管理員邀請碼或專屬連結加入） | `LINE版系統使用手冊.pdf` |
+| **LINE版喘息咖啡** | `c:\download\respite-coffee-line` | **LINE OAuth 2.1 一鍵登入** | **嚴格單一邀請制**（統一使用官方專屬邀請碼，預設 `COFFEE2026`） | `LINE版系統使用手冊.pdf` |
 
 ---
 
 ## 🔑 LINE 官方憑證與管理員權限設定
 
 - **Channel ID**: `2011859834`
-- **Channel Secret**: `d8c236d1f86f369cd504287257764b52`
 - **最高管理者**: 先由您擔任初始系統管理員（擁有一鍵綁定個人 LINE 帳號至最高管理者之功能）。
-- **會員審核**: 會員必須由管理員簽發邀請碼或邀請連結才能加入。未受邀請之 LINE 用戶會被阻擋於邀請審核門檻（Invite Gate）之外。
+- **單一官方志工邀請碼**: 全系統統一使用一組官方志工邀請碼（預設 `COFFEE2026`），管理員可隨時於後台變更代號、複製專屬邀請連結或一鍵轉發至 LINE 好友與群組。
 
 ---
 
-## 🚀 快速啟動
+## 🚀 GitHub Pages 與 LINE Login 啟用步驟
 
-1. **本機直接開啟**：
-   - 雙擊執行 `開啟LINE版公佈欄網站.bat` 或直接以瀏覽器開啟 `index.html`。
-   - 本機測試可使用頁面右側之「Sandbox 快速登入沙盒」體驗管理者與志工操作。
-
-2. **閱讀系統使用手冊 (PDF)**：
-   - 雙擊執行 `開啟LINE版系統使用手冊PDF.bat`，或在網站導覽列點選「使用手冊 (PDF)」下載。
-
-3. **Netlify Drop 免指令發布上線**：
-   - 執行 `發布至Netlify_Drop.bat`，將 `respite-coffee-line` 資料夾拖曳至 Netlify Drop 即可秒級免費上線。
-   - 上線後將 Netlify 網址填入 LINE Developers Console 的 Callback URL 即大功告成！
+1. **公開網址**：`https://tsai-py.github.io/respite-coffee-line/`
+2. **設定 LINE Callback URL**：
+   - 登入 [LINE Developers Console](https://developers.line.biz/console/)
+   - 進入 Channel `2011859834` → **LINE Login** 分頁
+   - 在 **Callback URL** 貼上：`https://tsai-py.github.io/respite-coffee-line/`
+3. **iPhone / iPad 加入主畫面 (PWA)**：
+   - 使用 Safari 開啟公開網址 → 點選「分享」→「加入主畫面」，即可獲得近似原生 iOS App 的全螢幕操作體驗。
 
 ---
 

@@ -2,9 +2,19 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統</title>
   <meta name="description" content="喘息咖啡志工長照時數認領與媒合管理系統（LINE版）- 關懷照顧者 · 咖啡陪伴志願服務 · LINE專屬邀請制媒合平台">
+
+  <!-- PWA & iOS / iPadOS Safari 原生體驗設定 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="喘息咖啡LINE">
+  <meta name="theme-color" content="#00B900">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -88,9 +98,42 @@
       from { opacity: 0; transform: scale(0.97) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
+
+    /* iOS / iPadOS PWA Safe Area & Native Feel */
+    html, body {
+      min-height: 100dvh;
+      -webkit-text-size-adjust: 100%;
+    }
+    header {
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    footer {
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    main {
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+    button, a, [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, textarea, select {
+      font-size: 16px !important;
+    }
   </style>
 </head>
-<body class="bg-stone-100 text-stone-800 antialiased min-h-screen flex flex-col font-sans selection:bg-line-500 selection:text-white">
+<body class="bg-stone-100 text-stone-800 antialiased min-h-[100dvh] flex flex-col font-sans selection:bg-line-500 selection:text-white">
+
+  <!-- 離線狀態提示條 -->
+  <div id="pwa-offline-banner" class="hidden bg-amber-600 text-white text-xs font-bold py-2 px-4 text-center">
+    ⚠️ 目前處於離線模式：您仍可檢視已快取頁面與本機資料，恢復連線後即可同步或進行 LINE 登入。
+  </div>
 
   <!-- 頂部主導覽列 -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm transition-all">
@@ -297,7 +340,7 @@
                 <!-- 手動輸入邀請碼框 (可收合) -->
                 <div id="manual-invite-panel" class="hidden pt-2">
                   <div class="flex gap-2">
-                    <input type="text" id="input-manual-invite-code" placeholder="請輸入邀請碼，如 INV-202610-001" 
+                    <input type="text" id="input-manual-invite-code" placeholder="請輸入志工專屬邀請碼，如 COFFEE2026" 
                       class="flex-1 px-3 py-2 bg-white/20 border border-white/30 rounded-xl text-xs text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-line-400 font-mono uppercase">
                     <button onclick="applyManualInviteCode()" class="px-3 py-2 bg-white text-stone-900 hover:bg-line-100 font-bold rounded-xl text-xs whitespace-nowrap transition">
                       確認邀請
@@ -531,8 +574,8 @@
         <button onclick="switchAdminTab('invitations')" id="admin-tab-btn-invitations" 
           class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-stone-900 text-white shadow-sm">
           <i data-lucide="ticket" class="w-4 h-4 text-line-400"></i>
-          <span>邀請碼管理 (邀請制核心)</span>
-          <span id="tab-badge-invites" class="px-1.5 py-0.2 bg-line-500 text-white text-[10px] font-bold rounded-full">0</span>
+          <span>志工邀請碼管理 (單一專屬碼)</span>
+          <span id="tab-badge-invites" class="px-1.5 py-0.2 bg-line-500 text-white text-[10px] font-bold rounded-full">1</span>
         </button>
 
         <button onclick="switchAdminTab('volunteers')" id="admin-tab-btn-volunteers" 
@@ -569,63 +612,124 @@
 
       </div>
 
-      <!-- 分頁 1: 邀請碼管理 (invitations) -->
+      <!-- 分頁 1: 志工邀請碼管理 (invitations - 單一專屬邀請碼) -->
       <div id="admin-view-invitations" class="space-y-6">
         
-        <!-- 數據卡片 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
-            <div class="text-xs text-stone-500 font-medium">總發行邀請碼</div>
-            <div class="text-2xl font-black text-stone-900 mt-1 num-font" id="metric-invites-total">0</div>
-            <div class="text-[11px] text-stone-400 mt-1">管理員建立之專屬邀請</div>
-          </div>
+        <!-- 系統官方唯一志工邀請碼核心卡片 -->
+        <div class="bg-gradient-to-br from-coffee-950 via-stone-900 to-coffee-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-line-500/30">
+          <div class="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-line-500/15 blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-10 -top-10 w-72 h-72 rounded-full bg-coffee-500/15 blur-3xl pointer-events-none"></div>
+          
+          <div class="relative z-10 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-line-500/20 text-line-300 text-xs font-bold border border-line-500/30">
+                <span class="w-2 h-2 rounded-full bg-line-400 animate-ping"></span>
+                <span>全系統唯一官方志工邀請碼</span>
+              </div>
+              <span class="text-xs text-stone-400">所有受邀志工統一憑此代碼開通加入</span>
+            </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
-            <div class="text-xs text-stone-500 font-medium">已透過邀請加入志工</div>
-            <div class="text-2xl font-black text-line-700 mt-1 num-font" id="metric-invites-joined">0</div>
-            <div class="text-[11px] text-line-600 mt-1">有效綁定之 LINE 會員</div>
-          </div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 py-2">
+              <div>
+                <div class="text-xs text-stone-400 font-medium mb-1.5">目前系統有效邀請碼：</div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span id="display-unified-invite-code" class="text-3xl sm:text-4xl font-black font-mono tracking-widest text-white px-5 py-2.5 rounded-2xl bg-black/40 border-2 border-line-500/50 shadow-inner select-all">
+                    COFFEE2026
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-line-600 text-white flex items-center gap-1 shadow-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                      <span>啟用中 (Active)</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
-            <div class="text-xs text-stone-500 font-medium">目前有效邀請碼</div>
-            <div class="text-2xl font-black text-amber-600 mt-1 num-font" id="metric-invites-active">0</div>
-            <div class="text-[11px] text-stone-400 mt-1">可供新志工加入使用</div>
+              <!-- 4 大捷徑按鈕 -->
+              <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <button onclick="copyCurrentUnifiedInviteCode()" class="px-3.5 py-2.5 rounded-xl bg-white text-stone-950 hover:bg-stone-100 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                  <i data-lucide="copy" class="w-4 h-4 text-stone-700"></i>
+                  <span>複製邀請碼</span>
+                </button>
+                <button onclick="copyCurrentUnifiedInviteLink()" class="px-3.5 py-2.5 rounded-xl bg-line-500 hover:bg-line-600 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                  <i data-lucide="link" class="w-4 h-4"></i>
+                  <span>複製專屬邀請連結</span>
+                </button>
+                <button onclick="shareUnifiedInviteToLine()" class="px-3.5 py-2.5 rounded-xl bg-line-600 hover:bg-line-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  <span>轉發 LINE 好友/群組</span>
+                </button>
+                <button onclick="openEditUnifiedInviteModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="edit-3" class="w-4 h-4 text-amber-300"></i>
+                  <span>變更此邀請碼</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 提示說明條 -->
+            <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-stone-300 gap-2">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="info" class="w-4 h-4 text-line-400 shrink-0"></i>
+                <span>志工登入時只需填入此邀請碼，或點擊您複製的專屬邀請連結即可自動開通資格。</span>
+              </div>
+              <div class="text-[11px] text-stone-400 font-mono">管理者隨時可依需求變更代號</div>
+            </div>
           </div>
         </div>
 
-        <!-- 邀請碼操作列與清單 -->
+        <!-- 數據統計卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="text-xs text-stone-500 font-medium">官方志工邀請碼</div>
+            <div class="text-2xl font-black text-line-800 mt-1 font-mono tracking-wider" id="metric-invites-code">COFFEE2026</div>
+            <div class="text-[11px] text-stone-400 mt-1">全系統單一通用專屬碼</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="text-xs text-stone-500 font-medium">已透過此邀請碼加入志工</div>
+            <div class="text-2xl font-black text-line-700 mt-1 num-font" id="metric-invites-joined">0</div>
+            <div class="text-[11px] text-line-600 mt-1">已成功綁定之 LINE 會員</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="text-xs text-stone-500 font-medium">邀請碼管理狀態</div>
+            <div class="text-2xl font-black text-emerald-600 mt-1" id="metric-invites-active">正常使用中</div>
+            <div class="text-[11px] text-stone-400 mt-1">單一邀請碼驗證模式</div>
+          </div>
+        </div>
+
+        <!-- 透過此邀請碼加入之志工名冊清單 -->
         <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h3 class="font-black text-lg text-stone-900 flex items-center gap-2">
-                <i data-lucide="ticket" class="w-5 h-5 text-line-600"></i>
-                <span>專屬邀請碼清單與發行</span>
+                <i data-lucide="users" class="w-5 h-5 text-line-600"></i>
+                <span>透過此邀請碼加入之志工名冊</span>
               </h3>
-              <p class="text-xs text-stone-500 mt-0.5">會員必須由系統管理員邀請才能加入，可發送邀請連結或邀請碼給志工夥伴</p>
+              <p class="text-xs text-stone-500 mt-0.5">所有受邀加入本系統之志工夥伴清單與加入時間紀錄</p>
             </div>
 
-            <button onclick="openCreateInviteModal()" class="px-4 py-2.5 rounded-xl bg-line-600 hover:bg-line-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-line">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>發行新邀請碼</span>
-            </button>
+            <div class="text-xs font-bold text-stone-500">
+              共計 <span id="joined-vol-count" class="text-line-700 font-black num-font">0</span> 位志工
+            </div>
           </div>
 
-          <!-- 邀請碼表格 -->
+          <!-- 受邀名單表格 -->
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead>
                 <tr class="border-b border-stone-200 text-stone-500 font-medium bg-stone-50">
-                  <th class="py-3 px-3">邀請碼</th>
-                  <th class="py-3 px-3">邀請標題與說明</th>
-                  <th class="py-3 px-3">類型與限制</th>
-                  <th class="py-3 px-3">使用次數</th>
-                  <th class="py-3 px-3">狀態</th>
-                  <th class="py-3 px-3">受邀已加入志工</th>
-                  <th class="py-3 px-3 text-right">操作</th>
+                  <th class="py-3 px-3">受邀志工頭像與姓名</th>
+                  <th class="py-3 px-3">LINE 識別 ID</th>
+                  <th class="py-3 px-3">使用之邀請碼</th>
+                  <th class="py-3 px-3">受邀加入時間</th>
+                  <th class="py-3 px-3">累計長照時數</th>
+                  <th class="py-3 px-3">會員資格狀態</th>
+                  <th class="py-3 px-3 text-right">管理操作</th>
                 </tr>
               </thead>
               <tbody id="admin-invitations-tbody" class="divide-y divide-stone-100">
-                <!-- 動態載入邀請碼 -->
+                <!-- 動態載入受邀志工名單 -->
               </tbody>
             </table>
           </div>
@@ -930,7 +1034,7 @@
 
       <div class="space-y-2">
         <label class="block text-xs font-bold text-stone-700">請輸入管理員提供的專屬邀請碼：</label>
-        <input type="text" id="gate-input-invite-code" placeholder="例如：INV-202610-001" 
+        <input type="text" id="gate-input-invite-code" placeholder="例如：COFFEE2026" 
           class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono uppercase tracking-wider text-stone-900 focus:outline-none focus:border-line-500">
         <p id="gate-invite-error" class="hidden text-xs text-rose-600 font-semibold"></p>
       </div>
@@ -946,56 +1050,41 @@
     </div>
   </div>
 
-  <!-- Modal 2: 發行新邀請碼 (modal-create-invite) -->
-  <div id="modal-create-invite" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+  <!-- Modal 2: 變更系統唯一志工邀請碼 (modal-edit-unified-invite) -->
+  <div id="modal-edit-unified-invite" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl modal-enter space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100">
         <h3 class="font-black text-base text-stone-900 flex items-center gap-2">
           <i data-lucide="ticket" class="w-5 h-5 text-line-600"></i>
-          <span>發行新專屬邀請碼</span>
+          <span>變更系統唯一志工邀請碼</span>
         </h3>
-        <button onclick="closeCreateInviteModal()" class="text-stone-400 hover:text-stone-600">
+        <button onclick="closeEditUnifiedInviteModal()" class="text-stone-400 hover:text-stone-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">邀請碼代號 (自動生成或自訂)</label>
-          <input type="text" id="new-invite-code" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono uppercase font-bold text-stone-900">
-        </div>
-
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">邀請標題或對象備註</label>
-          <input type="text" id="new-invite-title" placeholder="例如：手沖咖啡示範組、10月樂齡陪伴志工" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-stone-700 mb-1">使用限制類型</label>
-            <select id="new-invite-type" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl">
-              <option value="multiple">多次使用 (可限制人數)</option>
-              <option value="single">單次使用 (一人用完即失效)</option>
-            </select>
+        <div class="p-3.5 bg-line-50 border border-line-200 rounded-2xl text-[11px] text-line-900 space-y-1">
+          <div class="font-bold flex items-center gap-1.5 text-line-800">
+            <i data-lucide="shield-check" class="w-4 h-4 text-line-600"></i>
+            <span>單一邀請碼機制說明</span>
           </div>
-
-          <div>
-            <label class="block font-bold text-stone-700 mb-1">可受邀人數上限</label>
-            <input type="number" id="new-invite-max" value="10" min="1" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl">
-          </div>
+          <p class="leading-relaxed">本系統全面採用單一官方專屬邀請碼。變更後，全體新志工將需使用此新代碼（或新連結）才能開通加入；已加入之現有志工資格不受影響。</p>
         </div>
 
         <div>
-          <label class="block font-bold text-stone-700 mb-1">詳細備註說明</label>
-          <textarea id="new-invite-note" rows="2" placeholder="備註此邀請碼的用途或限制..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"></textarea>
+          <label class="block font-bold text-stone-700 mb-1">新的志工邀請碼代號 <span class="text-rose-500">*</span></label>
+          <input type="text" id="input-new-unified-code" value="COFFEE2026" 
+            class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-xl font-mono uppercase font-black text-lg text-stone-900 tracking-wider focus:outline-none focus:border-line-500">
+          <p class="text-[11px] text-stone-400 mt-1">英文字母將自動轉為大寫，例如：COFFEE2026、COFFEE-VIP</p>
         </div>
       </div>
 
       <div class="pt-3 border-t border-stone-100 flex gap-2">
-        <button onclick="confirmCreateInvite()" class="flex-1 py-2.5 bg-line-600 hover:bg-line-700 text-white font-bold text-xs rounded-xl transition shadow-line">
-          確認發行邀請碼
+        <button onclick="confirmUpdateUnifiedInviteCode()" class="flex-1 py-2.5 bg-line-600 hover:bg-line-700 text-white font-bold text-xs rounded-xl transition shadow-line">
+          確認儲存並立即套用
         </button>
-        <button onclick="closeCreateInviteModal()" class="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition">
+        <button onclick="closeEditUnifiedInviteModal()" class="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition">
           取消
         </button>
       </div>
@@ -1194,8 +1283,8 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="font-bold text-stone-900">步驟 3：發布至 Netlify Drop</div>
-          <p class="text-stone-500">將本專案資料夾直接拖曳到 Netlify Drop，取得正式 <code>https://xxx.netlify.app</code> 網址後，再將該網址同步加入 LINE Callback URL 即可全域運作！</p>
+          <div class="font-bold text-stone-900">步驟 3：發布至 GitHub Pages</div>
+          <p class="text-stone-500">本系統已透過 GitHub Pages 免費代管於正式 HTTPS 網址（<code>https://tsai-py.github.io/respite-coffee-line/</code>），將該網址加入 LINE Callback URL 即可全域運作！</p>
         </div>
       </div>
 
@@ -1268,35 +1357,28 @@
     const DEFAULT_DATA = {
       invitations: [
         {
-          code: 'INV-202610-001',
-          title: '第一期喘息咖啡示範志工邀請',
-          type: 'multiple',
-          maxUses: 10,
-          usedCount: 1,
-          createdAt: '2026/10/01 10:00',
+          code: 'COFFEE2026',
+          title: '官方唯一志工專屬邀請碼',
+          type: 'unified',
+          createdAt: '2026/10/01 08:00',
           createdBy: '系統管理員',
           status: 'active',
-          note: '手沖咖啡組與長者陪伴小組核心成員專屬邀請',
+          note: '全系統唯一官方志工邀請碼，所有受邀志工統一憑此代碼（或專屬連結）開通加入',
+          usedCount: 2,
           usedBy: [
             { 
               lineUserId: 'U_VOL_LIN_001', 
               displayName: '林小芳', 
               pictureUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160', 
               usedAt: '2026/10/02 14:20' 
+            },
+            {
+              lineUserId: 'U_VOL_CHANG_002',
+              displayName: '張美玲',
+              pictureUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160',
+              usedAt: '2026/10/03 09:15'
             }
           ]
-        },
-        {
-          code: 'INV-202610-VIP',
-          title: '資深家庭照顧者關懷志工直通碼',
-          type: 'multiple',
-          maxUses: 50,
-          usedCount: 0,
-          createdAt: '2026/10/05 08:00',
-          createdBy: '系統管理員',
-          status: 'active',
-          note: '供家庭照顧者支持協會資深夥伴加入',
-          usedBy: []
         }
       ],
       users: [
@@ -1327,7 +1409,7 @@
           生日: '1992/05/18',
           角色: 'volunteer',
           資格狀態: '已核准',
-          邀請碼: 'INV-202610-001',
+          邀請碼: 'COFFEE2026',
           加入時間: '2026/10/02 14:20',
           累計已兌換長照時數: 6.0,
           進行中未兌換時數: 3.0
@@ -1343,7 +1425,7 @@
           生日: '1985/08/25',
           角色: 'volunteer',
           資格狀態: '待審核',
-          邀請碼: 'INV-202610-001',
+          邀請碼: 'COFFEE2026',
           加入時間: '2026/10/03 09:15',
           累計已兌換長照時數: 0,
           進行中未兌換時數: 0
@@ -1539,38 +1621,50 @@
     }
 
     // ==========================================
-    // 3. 邀請碼驗證核心 (會員必須由我邀請才能加入)
+    // 3. 邀請碼驗證核心 (單一官方專屬邀請碼)
     // ==========================================
+    function getOfficialInvite() {
+      if (!Array.isArray(db.invitations) || db.invitations.length === 0) {
+        db.invitations = [
+          {
+            code: 'COFFEE2026',
+            title: '官方唯一志工專屬邀請碼',
+            type: 'unified',
+            createdAt: '2026/10/01 08:00',
+            createdBy: '系統管理員',
+            status: 'active',
+            note: '全系統唯一官方志工邀請碼，所有受邀志工統一憑此代碼（或專屬連結）開通加入',
+            usedCount: 0,
+            usedBy: []
+          }
+        ];
+      }
+      return db.invitations[0];
+    }
+
     function validateInviteCode(code) {
-      if (!code) return { valid: false, message: '請輸入專屬邀請碼！' };
+      if (!code) return { valid: false, message: '請輸入志工專屬邀請碼！' };
       const clean = String(code).trim().toUpperCase();
-      const invite = db.invitations.find(i => i.code.toUpperCase() === clean);
-      if (!invite) {
-        return { valid: false, message: '邀請碼不存在或輸入錯誤，請確認後重試！' };
+      const official = getOfficialInvite();
+      if (official.status !== 'active') {
+        return { valid: false, message: '系統志工邀請碼目前處於暫停狀態！請洽系統管理員。' };
       }
-      if (invite.status !== 'active') {
-        return { valid: false, message: '該邀請碼已被管理員撤銷或停用！' };
+      if (clean !== official.code.toUpperCase()) {
+        return { valid: false, message: '邀請碼不符或輸入錯誤，請確認後重試！' };
       }
-      if (invite.type === 'single' && invite.usedCount >= 1) {
-        return { valid: false, message: '此為單次邀請碼，且已被其他志工使用！' };
-      }
-      if (invite.type === 'multiple' && invite.maxUses > 0 && invite.usedCount >= invite.maxUses) {
-        return { valid: false, message: '該邀請碼名額已達上限（已額滿）！' };
-      }
-      return { valid: true, invite };
+      return { valid: true, invite: official };
     }
 
     function recordInviteUsage(invite, lineUser) {
       invite.usedCount = (invite.usedCount || 0) + 1;
       if (!Array.isArray(invite.usedBy)) invite.usedBy = [];
-      invite.usedBy.push({
-        lineUserId: lineUser.lineUserId,
-        displayName: lineUser.displayName,
-        pictureUrl: lineUser.pictureUrl,
-        usedAt: formatDate(new Date())
-      });
-      if (invite.type === 'single' || (invite.maxUses > 0 && invite.usedCount >= invite.maxUses)) {
-        invite.status = 'exhausted';
+      if (!invite.usedBy.some(u => u.lineUserId === lineUser.lineUserId)) {
+        invite.usedBy.push({
+          lineUserId: lineUser.lineUserId,
+          displayName: lineUser.displayName,
+          pictureUrl: lineUser.pictureUrl,
+          usedAt: formatDate(new Date())
+        });
       }
       saveDatabase(db);
     }
@@ -1596,7 +1690,7 @@
 
     function handleOfficialLineLogin() {
       if (window.location.protocol === 'file:') {
-        alert('【溫馨提示】：\nLINE 官方 OAuth 授權登入必須運行在 HTTP 或 HTTPS 網址（例如發布在 Netlify、Vercel 或本機 localhost）。\n\n您目前是在本機 file:/// 檔案模式瀏覽。\n系統已為您提供「LINE 快速模擬測試入口」，您可點擊右側 Sandbox 直接登入管理員或受邀志工！');
+        alert('【溫馨提示】：\nLINE 官方 OAuth 授權登入必須運行在 HTTP 或 HTTPS 網址（例如發布在 GitHub Pages 或本機 localhost）。\n\n您目前是在本機 file:/// 檔案模式瀏覽。\n系統已為您提供「LINE 快速模擬測試入口」，您可點擊右側 Sandbox 直接登入管理員或受邀志工！');
         focusQuickLogin();
         return;
       }
@@ -2281,146 +2375,124 @@
       }
     }
 
-    // --- 邀請碼管理 ---
+    // --- 單一官方志工邀請碼管理 ---
     function renderAdminInvitations() {
+      const official = getOfficialInvite();
       const tbody = document.getElementById('admin-invitations-tbody');
       tbody.innerHTML = '';
 
-      let total = db.invitations.length;
-      let joined = 0;
-      let active = 0;
+      const displayCodeEl = document.getElementById('display-unified-invite-code');
+      if (displayCodeEl) displayCodeEl.textContent = official.code;
 
-      db.invitations.forEach(inv => {
-        joined += (inv.usedCount || 0);
-        if (inv.status === 'active') active++;
+      const metricCodeEl = document.getElementById('metric-invites-code');
+      if (metricCodeEl) metricCodeEl.textContent = official.code;
 
+      const invitedVolunteers = db.users.filter(u => u.角色 === 'volunteer');
+      const joinedCount = invitedVolunteers.length;
+
+      const metricJoinedEl = document.getElementById('metric-invites-joined');
+      if (metricJoinedEl) metricJoinedEl.textContent = joinedCount;
+
+      const joinedVolCountEl = document.getElementById('joined-vol-count');
+      if (joinedVolCountEl) joinedVolCountEl.textContent = joinedCount;
+
+      const metricActiveEl = document.getElementById('metric-invites-active');
+      if (metricActiveEl) metricActiveEl.textContent = official.status === 'active' ? '正常使用中' : '已暫停';
+
+      const tabBadgeEl = document.getElementById('tab-badge-invites');
+      if (tabBadgeEl) tabBadgeEl.textContent = '1';
+
+      if (invitedVolunteers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-stone-400">尚未有透過邀請碼加入的志工夥伴</td></tr>';
+        return;
+      }
+
+      invitedVolunteers.forEach(user => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-stone-50 transition';
 
-        let statusBadge = inv.status === 'active' 
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-line-100 text-line-800">有效使用中</span>'
-          : (inv.status === 'exhausted' 
-              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">已額滿</span>'
-              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">已停用/撤銷</span>');
+        const isApproved = user.資格狀態 === '已核准';
+        const statusBadge = isApproved
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-line-100 text-line-800">已核准</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">待審核</span>';
 
-        // 受邀名單展示
-        let usedListHtml = '';
-        if (Array.isArray(inv.usedBy) && inv.usedBy.length > 0) {
-          usedListHtml = '<div class="flex items-center gap-1.5 flex-wrap">' + 
-            inv.usedBy.map(u => 
-              '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[10px] border border-stone-200">' +
-                '<img src="' + (u.pictureUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=50') + '" class="w-3.5 h-3.5 rounded-full">' +
-                '<span>' + escapeHtml(u.displayName) + '</span>' +
-              '</span>'
-            ).join('') + '</div>';
-        } else {
-          usedListHtml = '<span class="text-stone-400 text-[11px]">尚未有志工加入</span>';
-        }
+        const totalHours = (user.累計已兌換長照時數 || 0).toFixed(1);
 
-        tr.innerHTML = 
-          '<td class="py-3 px-3 font-mono font-bold text-line-800">' + inv.code + '</td>' +
+        tr.innerHTML =
           '<td class="py-3 px-3">' +
-            '<div class="font-bold text-stone-900">' + escapeHtml(inv.title) + '</div>' +
-            '<div class="text-[11px] text-stone-400">' + escapeHtml(inv.note || '') + '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<img src="' + (user.pictureUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60') + '" class="w-8 h-8 rounded-full object-cover border border-stone-200">' +
+              '<div>' +
+                '<div class="font-bold text-stone-900">' + escapeHtml(user.displayName) + '</div>' +
+                '<div class="text-[10px] text-stone-400">' + escapeHtml(user.手機號碼 || '未填手機') + '</div>' +
+              '</div>' +
+            '</div>' +
           '</td>' +
-          '<td class="py-3 px-3 text-stone-600">' + (inv.type === 'single' ? '單次限定' : '多次邀請') + '</td>' +
-          '<td class="py-3 px-3 font-mono font-bold text-stone-800">' + (inv.usedCount || 0) + ' / ' + (inv.maxUses > 0 ? inv.maxUses : '不限') + '</td>' +
+          '<td class="py-3 px-3 font-mono text-[11px] text-line-800">' + escapeHtml(user.lineUserId) + '</td>' +
+          '<td class="py-3 px-3 font-mono font-bold text-amber-700">' + escapeHtml(user.邀請碼 || official.code) + '</td>' +
+          '<td class="py-3 px-3 font-mono text-[11px] text-stone-500">' + escapeHtml(user.加入時間 || '-') + '</td>' +
+          '<td class="py-3 px-3 font-black text-care-700 num-font">' + totalHours + ' h</td>' +
           '<td class="py-3 px-3">' + statusBadge + '</td>' +
-          '<td class="py-3 px-3">' + usedListHtml + '</td>' +
           '<td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">' +
-            '<button onclick="copyInviteLink(\'' + inv.code + '\')" class="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-[11px] font-bold transition">' +
-              '複製連結' +
-            '</button>' +
-            '<button onclick="shareInviteToLine(\'' + inv.code + '\', \'' + escapeHtml(inv.title) + '\')" class="px-2 py-1 bg-line-500 hover:bg-line-600 text-white rounded-lg text-[11px] font-bold transition">' +
-              'LINE分享' +
-            '</button>' +
-            '<button onclick="toggleInviteStatus(\'' + inv.code + '\')" class="px-2 py-1 text-stone-400 hover:text-stone-700 rounded-lg text-[11px] transition">' +
-              (inv.status === 'active' ? '停用' : '啟用') +
-            '</button>' +
+            (!isApproved ? ('<button onclick="approveVolunteerMember(\'' + user.lineUserId + '\')" class="px-2.5 py-1 bg-line-600 hover:bg-line-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">同意加入</button>') : '') +
+            '<button onclick="deleteVolunteerMember(\'' + user.lineUserId + '\')" class="px-2 py-1 text-rose-600 hover:text-rose-800 text-[11px] font-semibold">刪除</button>' +
           '</td>';
         tbody.appendChild(tr);
       });
-
-      document.getElementById('metric-invites-total').textContent = total;
-      document.getElementById('metric-invites-joined').textContent = joined;
-      document.getElementById('metric-invites-active').textContent = active;
-      document.getElementById('tab-badge-invites').textContent = total;
     }
 
-    function openCreateInviteModal() {
-      const now = new Date();
-      const code = 'INV-' + formatDate(now, 'compactDate') + '-' + Math.floor(100 + Math.random() * 900);
-      document.getElementById('new-invite-code').value = code;
-      document.getElementById('new-invite-title').value = '';
-      document.getElementById('new-invite-max').value = '10';
-      document.getElementById('new-invite-note').value = '';
-      document.getElementById('modal-create-invite').classList.remove('hidden');
-      lucide.createIcons();
+    function copyCurrentUnifiedInviteCode() {
+      const official = getOfficialInvite();
+      navigator.clipboard.writeText(official.code).then(() => {
+        showToast('📋 已複製志工專屬邀請碼：' + official.code, 'success');
+      }).catch(() => {
+        prompt('請複製志工專屬邀請碼：', official.code);
+      });
     }
 
-    function closeCreateInviteModal() {
-      document.getElementById('modal-create-invite').classList.add('hidden');
-    }
-
-    function confirmCreateInvite() {
-      const code = document.getElementById('new-invite-code').value.trim().toUpperCase();
-      const title = document.getElementById('new-invite-title').value.trim();
-      const type = document.getElementById('new-invite-type').value;
-      const maxUses = parseInt(document.getElementById('new-invite-max').value, 10) || 1;
-      const note = document.getElementById('new-invite-note').value.trim();
-
-      if (!code) {
-        alert('請輸入邀請碼！');
-        return;
-      }
-      if (db.invitations.some(i => i.code.toUpperCase() === code)) {
-        alert('該邀請碼已存在，請更換代號！');
-        return;
-      }
-
-      const newInvite = {
-        code,
-        title: title || '專屬志工邀請',
-        type,
-        maxUses: type === 'single' ? 1 : maxUses,
-        usedCount: 0,
-        createdAt: formatDate(new Date()),
-        createdBy: adminProfile.name,
-        status: 'active',
-        note,
-        usedBy: []
-      };
-
-      db.invitations.unshift(newInvite);
-      saveDatabase(db);
-      closeCreateInviteModal();
-      renderAdminInvitations();
-      showToast('🎉 邀請碼【' + code + '】發行成功！', 'success');
-    }
-
-    function copyInviteLink(code) {
-      const url = getCurrentCallbackUrl() + '?invite=' + encodeURIComponent(code);
+    function copyCurrentUnifiedInviteLink() {
+      const official = getOfficialInvite();
+      const url = getCurrentCallbackUrl() + '?invite=' + encodeURIComponent(official.code);
       navigator.clipboard.writeText(url).then(() => {
-        showToast('📋 已複製邀請連結：' + url, 'success');
+        showToast('📋 已複製專屬邀請連結：' + url, 'success');
       }).catch(() => {
         prompt('請複製以下邀請專屬連結：', url);
       });
     }
 
-    function shareInviteToLine(code, title) {
-      const url = getCurrentCallbackUrl() + '?invite=' + encodeURIComponent(code);
-      const text = '☕【志工喘息咖啡 - 專屬加入邀請】\n誠摯邀請您加入喘息咖啡志工隊！\n邀請名稱：' + title + '\n專屬邀請碼：' + code + '\n點選連結以 LINE 帳號立即加入：\n' + url;
+    function shareUnifiedInviteToLine() {
+      const official = getOfficialInvite();
+      const url = getCurrentCallbackUrl() + '?invite=' + encodeURIComponent(official.code);
+      const text = '☕【LINE版 志工喘息咖啡 - 專屬加入邀請】\n誠摯邀請您加入喘息咖啡志工隊！\n官方志工邀請碼：' + official.code + '\n點選連結以 LINE 帳號立即加入：\n' + url;
       const lineShareUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(text);
       window.open(lineShareUrl, '_blank');
     }
 
-    function toggleInviteStatus(code) {
-      const inv = db.invitations.find(i => i.code === code);
-      if (!inv) return;
-      inv.status = inv.status === 'active' ? 'revoked' : 'active';
+    function openEditUnifiedInviteModal() {
+      const official = getOfficialInvite();
+      document.getElementById('input-new-unified-code').value = official.code;
+      document.getElementById('modal-edit-unified-invite').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEditUnifiedInviteModal() {
+      document.getElementById('modal-edit-unified-invite').classList.add('hidden');
+    }
+
+    function confirmUpdateUnifiedInviteCode() {
+      const newCode = document.getElementById('input-new-unified-code').value.trim().toUpperCase();
+      if (!newCode || newCode.length < 3) {
+        alert('請輸入至少 3 碼以上之有效邀請碼！');
+        return;
+      }
+      const official = getOfficialInvite();
+      official.code = newCode;
+      official.status = 'active';
+      db.invitations = [official];
       saveDatabase(db);
+      closeEditUnifiedInviteModal();
       renderAdminInvitations();
-      showToast('邀請碼【' + code + '】狀態已切換為：' + (inv.status === 'active' ? '啟用' : '停用'));
+      showToast('🎉 全系統唯一志工邀請碼已變更為【' + newCode + '】！', 'success');
     }
 
     // --- 志工名冊管理 ---
@@ -3098,6 +3170,18 @@
       }
 
       applyAuthState();
+
+      // 註冊 PWA Service Worker 與離線偵測
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration skipped:', err));
+      }
+      const updateOnlineStatus = () => {
+        const banner = document.getElementById('pwa-offline-banner');
+        if (banner) banner.classList.toggle('hidden', navigator.onLine);
+      };
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
     });
   </script>
 </body>

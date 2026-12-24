@@ -1,0 +1,32 @@
+{
+  "name": "LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統",
+  "short_name": "喘息咖啡LINE",
+  "description": "關懷照顧者 · 咖啡陪伴志願服務 · LINE 專屬邀請制媒合平台",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#00B900",
+  "background_color": "#fdfbf7",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
