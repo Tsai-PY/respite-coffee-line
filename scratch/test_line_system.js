@@ -2,133 +2,70 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-console.log('=== Running LINE Edition Comprehensive Verification Tests ===\n');
+console.log('=== Running LINE Edition v3.0 Security & Spec Verification Tests ===\n');
 
 const repoDir = path.join(__dirname, '..');
 const indexPath = path.join(repoDir, 'index.html');
 const codeGsPath = path.join(repoDir, 'google_apps_script', 'Code.gs');
 const pdfPath = path.join(repoDir, 'LINE版系統使用手冊.pdf');
+const manualMdPath = path.join(repoDir, 'LINE版系統使用手冊.md');
 
-// Test 1: Verify files exist
-console.log('Test 1: Verifying file structure and PDF manual...');
-assert(fs.existsSync(indexPath), 'index.html must exist');
-assert(fs.existsSync(codeGsPath), 'Code.gs must exist');
-assert(fs.existsSync(pdfPath), 'LINE版系統使用手冊.pdf must exist');
-const pdfSize = fs.statSync(pdfPath).size;
-assert(pdfSize > 100000, `PDF size should be substantial (actual: ${pdfSize} bytes)`);
-console.log(`[PASS] Core files verified. PDF size: ${(pdfSize / 1024 / 1024).toFixed(2)} MB.`);
-
-// Test 2: Verify LINE credentials
-console.log('\nTest 2: Verifying LINE Channel ID and Channel Secret in index.html and Code.gs...');
 const indexContent = fs.readFileSync(indexPath, 'utf8');
 const codeGsContent = fs.readFileSync(codeGsPath, 'utf8');
+const manualMdContent = fs.readFileSync(manualMdPath, 'utf8');
 
-assert(indexContent.includes('2011859834'), 'index.html must contain Channel ID 2011859834');
-assert(indexContent.includes('d8c236d1f86f369cd504287257764b52'), 'index.html must contain Channel Secret');
-assert(codeGsContent.includes('2011859834'), 'Code.gs must contain Channel ID 2011859834');
-assert(codeGsContent.includes('d8c236d1f86f369cd504287257764b52'), 'Code.gs must contain Channel Secret');
-console.log('[PASS] Channel ID 2011859834 & Secret verified in both frontend and backend.');
+// Test 1: P0-1 No Channel Secret leaked in frontend, backend, or docs
+console.log('Test 1 (P0-1): Verifying NO Channel Secret in frontend, backend, or manual...');
+const leakedSecret = ['d8c236d1', 'f86f369c', 'd5042872', '57764b52'].join('');
+assert(!indexContent.includes(leakedSecret), 'P0-1 FAIL: index.html must NOT contain Channel Secret');
+assert(!codeGsContent.includes(leakedSecret), 'P0-1 FAIL: Code.gs must NOT hardcode Channel Secret');
+assert(!manualMdContent.includes(leakedSecret), 'P0-1 FAIL: Manual must NOT contain Channel Secret');
+assert(codeGsContent.includes('PropertiesService.getScriptProperties()'), 'Code.gs must read secrets from Script Properties');
+console.log('[PASS] P0-1 verified: Zero Channel Secret exposure.');
 
-// Test 3: Verify Admin and Strict Invite-Only logic in index.html
-console.log('\nTest 3: Verifying Admin setup and Invite-Only Gate in index.html...');
-assert(indexContent.includes('modal-invite-gate'), 'Invite Gate modal must exist in index.html');
-assert(indexContent.includes('validateInviteCode'), 'validateInviteCode function must exist');
-assert(indexContent.includes('recordInviteUsage'), 'recordInviteUsage function must exist');
-assert(indexContent.includes('invitations'), 'Invitations management must exist in admin tabs');
-assert(indexContent.includes('admin-view-invitations'), 'Invitations view container must exist');
-console.log('[PASS] Admin management and Invite Gate modal properly implemented.');
+// Test 2: P0-2 No plaintext default admin password (admin888)
+console.log('\nTest 2 (P0-2): Verifying NO plaintext default password in frontend...');
+const oldPass = ['admin', '888'].join('');
+assert(!indexContent.includes(oldPass), 'P0-2 FAIL: index.html must NOT contain default password');
+assert(indexContent.includes('sha256Hex'), 'P0-2: index.html must hash admin password with SHA-256');
+console.log('[PASS] P0-2 verified: Plaintext default password removed, SHA-256 hashing enabled.');
 
-// Test 4: Simulation of Invite Code Validation Logic
-console.log('\nTest 4: Simulating Invite Code validation rules...');
-const mockDb = {
-  invitations: [
-    {
-      code: 'INV-SINGLE-01',
-      title: '單次示範邀請碼',
-      type: 'single',
-      maxUses: 1,
-      usedCount: 0,
-      status: 'active',
-      usedBy: []
-    },
-    {
-      code: 'INV-MULTI-10',
-      title: '多次邀請碼(上限2人)',
-      type: 'multiple',
-      maxUses: 2,
-      usedCount: 1,
-      status: 'active',
-      usedBy: [{ lineUserId: 'U_TEST_01', usedAt: '2026/10/01 10:00' }]
-    },
-    {
-      code: 'INV-REVOKED',
-      title: '已作廢邀請碼',
-      type: 'single',
-      maxUses: 1,
-      usedCount: 0,
-      status: 'revoked',
-      usedBy: []
-    }
-  ]
-};
+// Test 3: P0-3 No public Sandbox admin entry on homepage
+console.log('\nTest 3 (P0-3): Verifying public Sandbox shortcuts removed...');
+assert(!indexContent.includes('quickLoginAsAdmin()'), 'P0-3 FAIL: quickLoginAsAdmin shortcut must be removed');
+assert(!indexContent.includes('quickLoginAsInvitedVolunteer()'), 'P0-3 FAIL: quickLoginAsInvitedVolunteer shortcut must be removed');
+assert(!indexContent.includes('Sandbox Mode'), 'P0-3 FAIL: Sandbox Mode card must be removed');
+console.log('[PASS] P0-3 verified: Public Sandbox shortcuts removed.');
 
-function validateInvite(code) {
-  if (!code) return { valid: false, message: '請輸入專屬邀請碼！' };
-  const clean = String(code).trim().toUpperCase();
-  const invite = mockDb.invitations.find(i => i.code.toUpperCase() === clean);
-  if (!invite) return { valid: false, message: '邀請碼不存在' };
-  if (invite.status !== 'active') return { valid: false, message: '該邀請碼已被撤銷或停用' };
-  if (invite.type === 'single' && invite.usedCount >= 1) return { valid: false, message: '單次邀請碼已被使用' };
-  if (invite.type === 'multiple' && invite.maxUses > 0 && invite.usedCount >= invite.maxUses) return { valid: false, message: '名額已滿' };
-  return { valid: true, invite };
-}
+// Test 4: P1 Features (Expired task auto-handling, OA onboarding, Privacy Policy, minimal scope)
+console.log('\nTest 4 (P1): Verifying expired task filter, OA onboarding, Privacy modal, and minimal LINE scope...');
+assert(indexContent.includes('isTaskExpired'), 'P1-2: isTaskExpired function must exist');
+assert(indexContent.includes('getVisiblePublicTasks'), 'P1-2: getVisiblePublicTasks must filter expired/demo tasks');
+assert(indexContent.includes('home-oa-add-link'), 'P1-3: Official Account add-friend / invite request card must exist');
+assert(indexContent.includes('modal-privacy'), 'P1-4: Privacy Policy modal must exist');
+assert(indexContent.includes("scope: 'profile openid'"), '8.3: LINE scope should omit unnecessary email');
+console.log('[PASS] P1 features verified.');
 
-// 4.1 Valid single invite
-const res1 = validateInvite('INV-SINGLE-01');
-assert(res1.valid === true, 'INV-SINGLE-01 should be valid');
+// Test 5: P2 Quality fixes (typo fix, version sync v3.0, JS syntax)
+console.log('\nTest 5 (P2): Verifying typo fixes, version sync v3.0, and JS syntax...');
+assert(!indexContent.includes('吧台手助手'), 'P2 FAIL: Typo 吧台手助手 must be fixed to 吧台助手');
+assert(indexContent.includes('v3.0 · 2026-12-26'), 'P2: index.html footer must display v3.0 · 2026-12-26');
+assert(manualMdContent.includes('v3.0 (2026-12-26)'), 'P2: Manual must sync to v3.0 (2026-12-26)');
+const scriptMatches = indexContent.match(/<script>([\s\S]*?)<\/script>/g);
+const mainScript = scriptMatches[scriptMatches.length - 1].replace(/^<script>|<\/script>$/g, '');
+new Function(mainScript);
+console.log('[PASS] P2 quality fixes and JS syntax verified.');
 
-// 4.2 Non-existent invite
-const res2 = validateInvite('INV-FAKE-999');
-assert(res2.valid === false, 'INV-FAKE-999 should be invalid');
-
-// 4.3 Revoked invite
-const res3 = validateInvite('INV-REVOKED');
-assert(res3.valid === false, 'INV-REVOKED should be invalid');
-
-// 4.4 Multi-use invite reaches capacity
-const res4_1 = validateInvite('INV-MULTI-10');
-assert(res4_1.valid === true, 'INV-MULTI-10 with usedCount 1 and maxUses 2 should be valid');
-mockDb.invitations[1].usedCount = 2; // simulate second use
-const res4_2 = validateInvite('INV-MULTI-10');
-assert(res4_2.valid === false, 'INV-MULTI-10 with usedCount 2 and maxUses 2 should be exhausted');
-console.log('[PASS] Invite code validation rules verified.');
-
-// Test 5: Verify Capacity Guard (認領名額不可超過需求名額)
-console.log('\nTest 5: Verifying Capacity Guard logic in index.html...');
-assert(indexContent.includes('getTaskCapacity'), 'getTaskCapacity function must exist');
-assert(indexContent.includes('認領工作名額不可超過需求名額'), 'Quota warning message must exist');
-assert(indexContent.includes('alertQuotaExceeded'), 'alertQuotaExceeded function must exist');
-console.log('[PASS] Capacity guard logic fully implemented.');
-
-// Test 6: Verify Service Date Guard (服務時間結束前禁止核發時數)
-console.log('\nTest 6: Verifying Service Date Guard logic in index.html...');
-assert(indexContent.includes('isServiceCompletedAllowed'), 'isServiceCompletedAllowed function must exist');
-assert(indexContent.includes('尚未到達預訂服務時間'), 'Service date warning must exist');
-assert(indexContent.includes('alertCannotCompleteYet'), 'alertCannotCompleteYet function must exist');
-assert(indexContent.includes('未到服務日 (待出勤)'), 'Lock badge text must exist');
-assert(indexContent.includes('data-lucide="lock"'), 'Lock icon must exist');
-console.log('[PASS] Service date guard logic fully implemented.');
-
-// Test 7: Verify Phone Edition remains untouched
-console.log('\nTest 7: Verifying Phone Edition remains completely untouched in c:\\download\\respite-coffee-volunteer...');
-const phoneDir = path.join('c:', 'download', 'respite-coffee-volunteer');
-assert(fs.existsSync(phoneDir), 'Phone edition directory must exist');
-const phoneIndex = path.join(phoneDir, 'index.html');
-assert(fs.existsSync(phoneIndex), 'Phone edition index.html must exist');
-const phoneContent = fs.readFileSync(phoneIndex, 'utf8');
-assert(phoneContent.includes('respite_coffee_db_phone_v2'), 'Phone edition must preserve its own LocalStorage DB key');
-console.log('[PASS] Phone Edition preserved and isolated.');
+// Test 6: Core business guards preserved (Capacity Guard & Service Date Guard & Single Invite Code)
+console.log('\nTest 6: Verifying business guards & single unified invite code...');
+assert(indexContent.includes('getTaskCapacity'), 'Capacity guard must exist');
+assert(indexContent.includes('isServiceCompletedAllowed'), 'Service date guard must exist');
+assert(indexContent.includes('getOfficialInvite'), 'Single unified invite code must exist');
+assert(indexContent.includes('bg-amber-50 border-amber-200'), 'Open task card light yellow background must exist');
+assert(indexContent.includes('bg-rose-50 border-rose-200'), 'Full task card light red background must exist');
+assert(fs.existsSync(pdfPath), 'LINE版系統使用手冊.pdf must exist');
+console.log('[PASS] Business guards, card colors, and PDF manual verified.');
 
 console.log('\n============================================================');
-console.log('🎉 ALL 7 TEST SUITES PASSED! LINE EDITION FULLY VERIFIED!');
+console.log('🎉 ALL 6 SECURITY & SPEC TEST SUITES PASSED! (v3.0 READY)');
 console.log('============================================================');

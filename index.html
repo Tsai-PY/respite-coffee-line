@@ -249,19 +249,19 @@
     </div>
   </div>
 
-  <!-- 系統狀態橫幅 (提示 LINE Channel 與資料庫運作狀態) -->
-  <div id="sys-sync-banner" class="bg-stone-50 border-b border-stone-200 text-stone-700 text-xs py-1 px-4">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
+  <!-- 系統狀態橫幅 -->
+  <div id="sys-sync-banner" class="bg-stone-50 border-b border-stone-200 text-stone-700 text-xs py-1.5 px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2 h-2 rounded-full bg-line-500 animate-pulse"></span>
-        <span class="font-bold text-line-800">LINE 官方登入已就緒</span>
-        <span class="text-[11px] text-stone-500 hidden sm:inline">(Channel ID: <span class="font-mono font-bold">2011859834</span> · 嚴格邀請制)</span>
+        <span class="font-bold text-line-800">志工喘息咖啡 LINE 媒合平台</span>
+        <span class="text-[11px] text-stone-500 hidden sm:inline">· 專屬邀請制 · 守護家庭照顧者</span>
       </div>
       <div class="flex items-center gap-3">
         <span id="banner-auth-status" class="text-stone-500 text-[11px]">未登入狀態</span>
-        <button onclick="openLineSetupModal()" class="text-[11px] text-coffee-800 hover:text-coffee-950 underline font-semibold flex items-center gap-1">
-          <i data-lucide="help-circle" class="w-3 h-3"></i>
-          <span>LINE 設定說明</span>
+        <button onclick="openPrivacyModal()" class="text-[11px] text-coffee-800 hover:text-coffee-950 underline font-semibold flex items-center gap-1">
+          <i data-lucide="shield-check" class="w-3 h-3"></i>
+          <span>隱私與個資告知</span>
         </button>
       </div>
     </div>
@@ -280,12 +280,12 @@
         <div class="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-line-500/15 blur-3xl pointer-events-none"></div>
         <div class="absolute -left-16 -bottom-16 w-80 h-80 rounded-full bg-coffee-600/20 blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 max-w-3xl">
+        <div class="relative z-10 max-w-4xl">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 text-xs text-stone-200 mb-4">
             <span class="w-2 h-2 rounded-full bg-line-400 animate-ping"></span>
-            <span class="font-bold text-white">LINE版 全新上線 · 邀請制限定</span>
+            <span class="font-bold text-white">LINE 官方帳號專屬邀請制</span>
             <span class="text-white/40">|</span>
-            <span>Channel: 2011859834</span>
+            <span>v3.0 正式版</span>
           </div>
 
           <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight sm:leading-snug mb-3">
@@ -295,10 +295,10 @@
 
           <p class="text-sm sm:text-base text-stone-300 leading-relaxed mb-6">
             本系統為「喘息咖啡」專屬的志工長照時數認領與媒合管理系統（LINE版）。<br>
-            全面實施<strong class="text-white underline decoration-line-400 decoration-2">管理員邀請制</strong>，由系統管理員核發邀請碼，提供志工一鍵 LINE 登入、即時認領服務時段、線上出勤審核與時數榮譽累積。
+            透過<strong class="text-white underline decoration-line-400 decoration-2">LINE 官方帳號邀請與推播</strong>，提供志工一鍵 LINE 登入、即時認領服務時段、自動通知與時數榮譽累積。
           </p>
 
-          <!-- 登入卡片群 -->
+          <!-- 登入與官方帳號引導卡片群 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             
             <!-- 卡片 1: LINE 官方登入核心按鈕 -->
@@ -317,9 +317,9 @@
                 <div class="bg-black/20 rounded-xl p-3 my-3 text-[11px] text-stone-200 space-y-1">
                   <div class="flex items-center gap-1.5 text-line-300 font-semibold">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                    <span>會員必須由系統管理員邀請才能加入</span>
+                    <span>會員必須由管理員核發邀請碼才能加入</span>
                   </div>
-                  <p class="text-stone-300">若您已持有專屬邀請連結或邀請碼，登入後系統將自動為您綁定會員！</p>
+                  <p class="text-stone-300">已持有專屬邀請連結或邀請碼者，請點選下方 LINE 登入完成綁定。</p>
                 </div>
               </div>
 
@@ -332,73 +332,69 @@
                   <span>以 LINE 帳號登入 (LINE Login)</span>
                 </button>
 
-                <button id="btn-claim-line-admin" onclick="handleBindMyLineAsAdmin()"
-                  class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-stone-950 font-black rounded-xl text-xs shadow-sm flex items-center justify-center gap-2 transition">
-                  <i data-lucide="crown" class="w-4 h-4"></i>
-                  <span>以我的 LINE 帳號綁定為最高系統管理員</span>
-                </button>
-
                 <button onclick="toggleManualInviteInput()" class="w-full py-1.5 text-stone-300 hover:text-white text-xs font-medium flex items-center justify-center gap-1">
                   <i data-lucide="key" class="w-3.5 h-3.5 text-amber-400"></i>
-                  <span>手動輸入專屬邀請碼</span>
+                  <span>我有邀請碼，先輸入再登入</span>
                 </button>
 
                 <!-- 手動輸入邀請碼框 (可收合) -->
                 <div id="manual-invite-panel" class="hidden pt-2">
-                  <div class="flex gap-2">
-                    <input type="text" id="input-manual-invite-code" placeholder="請輸入志工專屬邀請碼，如 COFFEE2026" 
-                      class="flex-1 px-3 py-2 bg-white/20 border border-white/30 rounded-xl text-xs text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-line-400 font-mono uppercase">
-                    <button onclick="applyManualInviteCode()" class="px-3 py-2 bg-white text-stone-900 hover:bg-line-100 font-bold rounded-xl text-xs whitespace-nowrap transition">
-                      確認邀請
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="input-manual-invite-code" placeholder="例：COFFEE2026" 
+                      class="flex-1 min-w-0 px-3 py-2 bg-white/20 border border-white/30 rounded-xl text-white placeholder-stone-300 focus:outline-none focus:ring-2 focus:ring-line-400 font-mono uppercase">
+                    <button onclick="applyManualInviteCode()" class="px-4 py-2 bg-white text-stone-900 hover:bg-line-100 font-bold rounded-xl text-xs whitespace-nowrap transition">
+                      確認邀請碼
                     </button>
                   </div>
+                </div>
+
+                <div class="pt-1 text-center text-[11px] text-stone-300">
+                  登入即表示同意本系統之
+                  <button onclick="openPrivacyModal()" class="text-line-300 hover:text-white underline font-semibold">隱私權與個人資料告知</button>
                 </div>
               </div>
             </div>
 
-            <!-- 卡片 2: 開發與本機快速測試沙盒 (Sandbox) -->
-            <div class="bg-black/30 backdrop-blur-md border border-white/10 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <!-- 卡片 2: 官方帳號加入與無邀請碼申請管道 (P1-3 / 4.4 / 8.2) -->
+            <div class="bg-black/30 backdrop-blur-md border border-white/15 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <h3 class="font-bold text-white text-sm">快速測試與管理員入口</h3>
+                    <span class="w-2.5 h-2.5 rounded-full bg-line-400"></span>
+                    <h3 class="font-bold text-white text-sm">加入官方帳號 ＆ 申請邀請碼</h3>
                   </div>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-stone-300">Sandbox Mode</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-line-500/20 text-line-300 font-bold">免費一對一申請</span>
                 </div>
 
-                <p class="text-[11px] text-stone-300 leading-relaxed mb-3">
-                  本機預覽或未設定 LINE Redirect URI 時，可透過以下快捷入口直接體驗管理與志工功能：
-                </p>
+                <!-- 3 步驟引導 -->
+                <ol class="text-[11px] text-stone-200 space-y-1.5 mb-3 pl-4 list-decimal">
+                  <li>加入「<strong>志工喘息咖啡</strong>」LINE 官方帳號好友（接收工作與時數通知）。</li>
+                  <li>尚無邀請碼者，請於官方帳號一對一聊天留言（<strong>姓名、聯絡方式、想加入原因</strong>）。</li>
+                  <li>取得管理員回覆之邀請碼後，點左側「以 LINE 帳號登入」完成綁定即可認領工作。</li>
+                </ol>
 
-                <div class="space-y-2">
-                  <button onclick="quickLoginAsAdmin()" 
-                    class="w-full py-2.5 px-3 bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white font-bold rounded-xl text-xs flex items-center justify-between transition">
-                    <span class="flex items-center gap-2">
-                      <i data-lucide="shield" class="w-4 h-4 text-amber-400"></i>
-                      <span>系統管理員身分 (我是管理員)</span>
-                    </span>
-                    <span class="text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded font-mono">ADMIN</span>
-                  </button>
-
-                  <button onclick="quickLoginAsInvitedVolunteer()" 
-                    class="w-full py-2.5 px-3 bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white font-bold rounded-xl text-xs flex items-center justify-between transition">
-                    <span class="flex items-center gap-2">
-                      <i data-lucide="user-check" class="w-4 h-4 text-line-400"></i>
-                      <span>受邀志工 (林小芳) 示範登入</span>
-                    </span>
-                    <span class="text-[10px] bg-line-500/20 text-line-300 px-2 py-0.5 rounded font-mono">INVITED</span>
-                  </button>
+                <!-- 官方帳號加好友與 QR 區塊 -->
+                <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+                  <div id="home-oa-qr-box" class="w-16 h-16 rounded-lg bg-white flex items-center justify-center shrink-0 overflow-hidden p-1">
+                    <img id="home-oa-qr-img" src="" alt="官方帳號 QR Code" class="hidden w-full h-full object-contain">
+                    <div id="home-oa-qr-placeholder" class="text-[9px] text-stone-500 text-center leading-tight font-bold">官方帳號<br>QR Code<br>待設定</div>
+                  </div>
+                  <div class="flex-1 min-w-0 space-y-1.5">
+                    <div class="text-xs font-bold text-white truncate" id="home-oa-name">志工喘息咖啡 LINE 官方帳號</div>
+                    <div class="text-[11px] text-stone-300" id="home-oa-reply-hint">回覆時限：週一至週五 09:00–18:00（1–2 個工作天內）</div>
+                    <a id="home-oa-add-link" href="#oa-not-configured" onclick="handleOaLinkClick(event)" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-line-500 hover:bg-line-600 text-white font-bold text-[11px] transition">
+                      <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                      <span>加入官方帳號 / 申請邀請碼</span>
+                    </a>
+                  </div>
                 </div>
               </div>
 
               <div class="pt-3 border-t border-white/10 mt-3 flex items-center justify-between text-[11px] text-stone-400">
-                <button onclick="openLineSetupModal()" class="hover:text-white underline flex items-center gap-1">
-                  <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-                  <span>查看 LINE Developers Callback 網址</span>
-                </button>
-                <button onclick="openAdminPasswordModal()" class="hover:text-amber-400 underline">
-                  管理員密碼登入
+                <span id="home-oa-contact-text">聯絡方式：LINE 官方帳號一對一聊天</span>
+                <button onclick="openAdminPasswordModal()" class="hover:text-amber-300 underline">
+                  管理員登入
                 </button>
               </div>
             </div>
@@ -917,9 +913,11 @@
             </div>
 
             <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
-              <div class="text-stone-500 font-medium">LINE Channel Secret</div>
-              <div class="font-mono text-xs font-bold text-stone-700 bg-stone-200 px-2 py-1 rounded select-all">d8c236d1f86f369cd504287257764b52</div>
-              <p class="text-[11px] text-stone-400">用於 Google Apps Script 雲端憑證交換與身分認證</p>
+              <div class="text-stone-500 font-medium">LINE Channel Secret & Access Token（資安規範）</div>
+              <div class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-[11px]">
+                🔒 已依 P0 資安規範自前端完全移除，僅存放於後端環境變數（GAS Script Properties）
+              </div>
+              <p class="text-[11px] text-stone-400">切勿將 Channel Secret 或 Access Token 寫入任何前端程式碼或公開文件</p>
             </div>
           </div>
 
@@ -933,8 +931,75 @@
             </div>
             <div id="settings-current-callback-url" class="font-mono text-xs text-stone-700 break-all select-all font-bold">https://...</div>
             <p class="text-[11px] text-stone-600">
-              ※ 請至 <a href="https://developers.line.biz/console/" target="_blank" class="text-line-700 underline font-bold">LINE Developers Console</a> 點選 Channel <strong>2011859834</strong> > <strong>LINE Login</strong> > <strong>Callback URL</strong> 貼上此網址！
+              ※ 請至 <a href="https://developers.line.biz/console/" target="_blank" class="text-line-700 underline font-bold">LINE Developers Console</a> 點選 Channel <strong>2011859834</strong> &gt; <strong>LINE Login</strong> &gt; <strong>Callback URL</strong> 貼上此網址。
             </p>
+          </div>
+        </div>
+
+        <!-- LINE 官方帳號 (OA) 與 Messaging API 推播設定＆用量監控 -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+            <div class="flex items-center gap-2">
+              <i data-lucide="message-square-more" class="w-5 h-5 text-line-600"></i>
+              <h3 class="font-bold text-base text-stone-900">LINE 官方帳號 (OA) 串接與當月推播用量監控</h3>
+            </div>
+            <span id="oa-quota-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-line-100 text-line-800">輕用量 (200則/月)</span>
+          </div>
+
+          <!-- 月用量監控條 (6.5) -->
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-stone-800">當月 Push / Multicast 已用則數</span>
+              <span class="font-mono font-black text-stone-900"><span id="oa-quota-used">0</span> / <span id="oa-quota-limit">200</span> 則 (<span id="oa-quota-pct">0%</span>)</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+              <div id="oa-quota-bar" class="h-full bg-line-500 transition-all" style="width: 0%"></div>
+            </div>
+            <p id="oa-quota-warning" class="text-[11px] text-stone-500">
+              ※ 達 80% 系統警告管理員；達 95% 自動限流，僅發送重要通知（認領取消、值班提醒）。一對一聊天與 Reply 回覆免費不計則數。
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block text-stone-600 font-bold mb-1">官方帳號名稱</label>
+              <input type="text" id="setting-oa-name" placeholder="志工喘息咖啡" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-stone-800">
+            </div>
+            <div>
+              <label class="block text-stone-600 font-bold mb-1">官方帳號加好友連結 (lin.ee)</label>
+              <input type="url" id="setting-oa-add-url" placeholder="https://lin.ee/xxxxxxx" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800">
+            </div>
+            <div>
+              <label class="block text-stone-600 font-bold mb-1">官方帳號 QR Code 圖片網址（選填）</label>
+              <input type="url" id="setting-oa-qr-url" placeholder="https://..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800">
+            </div>
+            <div>
+              <label class="block text-stone-600 font-bold mb-1">回覆時限說明</label>
+              <input type="text" id="setting-oa-reply-hint" placeholder="週一至週五 09:00–18:00（1–2 個工作天內）" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-stone-800">
+            </div>
+            <div>
+              <label class="block text-stone-600 font-bold mb-1">志工群組邀請連結（綁定後才提供）</label>
+              <input type="url" id="setting-oa-group-url" placeholder="https://line.me/ti/g/..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800">
+            </div>
+            <div>
+              <label class="block text-stone-600 font-bold mb-1">每月推播方案額度（輕用量 200 / 中用量 3000 / 高用量 6000）</label>
+              <input type="number" id="setting-oa-monthly-limit" min="1" value="200" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-stone-600 font-bold mb-1">後端 Webhook / GAS Web App API 網址（供 LINE Login 憑證交換與 Messaging API 推播）</label>
+              <input type="url" id="setting-gas-url" placeholder="https://script.google.com/macros/s/....../exec" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <button onclick="saveOaAndBackendSettings()" class="px-4 py-2 bg-line-600 hover:bg-line-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>儲存官方帳號與後端設定</span>
+            </button>
+            <button onclick="triggerBroadcastAnnouncement()" class="px-4 py-2 bg-stone-900 hover:bg-black text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="send" class="w-4 h-4 text-line-400"></i>
+              <span>發送全體公告推播（含預估則數確認）</span>
+            </button>
           </div>
         </div>
 
@@ -966,7 +1031,11 @@
               <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
               <span>以 LINE 登入並設為最高管理員</span>
             </button>
-            <p class="text-[11px] text-stone-400">綁定後，只要以您的 LINE 登入即自動解鎖最高管理權限！</p>
+            <button onclick="changeAdminPasswordPrompt()" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              <span>變更管理員密碼</span>
+            </button>
+            <p class="text-[11px] text-stone-400">密碼採 SHA-256 雜湊保存，不存放明文</p>
           </div>
         </div>
 
@@ -974,11 +1043,11 @@
         <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-4">
           <div class="flex items-center gap-2 pb-3 border-b border-stone-100">
             <i data-lucide="database" class="w-5 h-5 text-coffee-700"></i>
-            <h3 class="font-bold text-base text-stone-900">Netlify Drop / 本地獨立資料庫備份與還原 (JSON)</h3>
+            <h3 class="font-bold text-base text-stone-900">GitHub Pages / 本地獨立資料庫備份與還原 (JSON)</h3>
           </div>
 
           <p class="text-xs text-stone-500">
-            本系統在 Netlify Drop 發布模式下具備本地永久獨立儲存技術（LocalStorage），登出或更換瀏覽器均完好保存。建議定期匯出 JSON 備份檔存檔。
+            本系統具備本地永久獨立儲存（LocalStorage），建議定期匯出 JSON 備份檔存檔；亦可串接 GAS 後端進行雲端同步與推播。
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1006,12 +1075,16 @@
   <!-- 頁尾 -->
   <footer class="bg-white border-t border-stone-200 py-6 text-center text-xs text-stone-500">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-stone-800">喘息咖啡志工長照時數認領與媒合管理系統（LINE版）</span>
-        <span class="text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded font-mono">v2.4 LINE Edition</span>
+      <div class="flex items-center gap-2 flex-wrap justify-center">
+        <span class="font-bold text-stone-800">志工喘息咖啡 · 長照時數認領與媒合管理系統（LINE版）</span>
+        <span class="text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded font-mono">v3.0 · 2026-12-26</span>
       </div>
-      <div>
-        LINE Channel: <strong class="font-mono text-line-700">2011859834</strong> · 專屬邀請審核制 · 守護家庭照顧者
+      <div class="flex items-center gap-3 flex-wrap justify-center">
+        <span id="footer-contact-info">聯絡方式：LINE 官方帳號一對一聊天（1–2 工作天回覆）</span>
+        <span class="text-stone-300">|</span>
+        <button onclick="openPrivacyModal()" class="text-coffee-800 hover:underline font-semibold">隱私權與個資告知</button>
+        <span class="text-stone-300">|</span>
+        <button onclick="openAdminPasswordModal()" class="text-stone-500 hover:text-stone-900 underline">管理員登入</button>
       </div>
     </div>
   </footer>
@@ -1044,9 +1117,12 @@
 
       <div class="space-y-2">
         <label class="block text-xs font-bold text-stone-700">請輸入管理員提供的專屬邀請碼：</label>
-        <input type="text" id="gate-input-invite-code" placeholder="例如：COFFEE2026" 
+        <input type="text" id="gate-input-invite-code" placeholder="例：COFFEE2026" 
           class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono uppercase tracking-wider text-stone-900 focus:outline-none focus:border-line-500">
         <p id="gate-invite-error" class="hidden text-xs text-rose-600 font-semibold"></p>
+        <p class="text-[11px] text-stone-500">
+          還沒有邀請碼？請加入本會 LINE 官方帳號於一對一聊天留言（姓名、聯絡方式、加入原因），管理員審核後將回覆邀請碼。
+        </p>
       </div>
 
       <div class="space-y-2 pt-2">
@@ -1165,7 +1241,12 @@
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-bold text-stone-700 mb-1">工作名稱 <span class="text-rose-500">*</span></label>
-          <input type="text" id="new-task-name" placeholder="例如：週末晨間手沖咖啡吧台服務" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-bold">
+          <input type="text" id="new-task-name" placeholder="例：喘息咖啡吧台助手與手沖服務" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-bold">
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">服務地點 <span class="text-rose-500">*</span></label>
+          <input type="text" id="new-task-location" placeholder="例：台北市大安區信義路三段150號（喘息咖啡館）" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -1258,64 +1339,56 @@
     </div>
   </div>
 
-  <!-- Modal 6: LINE Developers 設定指引 (modal-line-setup) -->
-  <div id="modal-line-setup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+  <!-- Modal 6: 隱私權與個人資料告知 (modal-privacy, P1-4 / 8.3) -->
+  <div id="modal-privacy" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl modal-enter space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100">
         <h3 class="font-black text-base text-stone-900 flex items-center gap-2">
-          <i data-lucide="settings" class="w-5 h-5 text-line-600"></i>
-          <span>LINE Login 官方配置設定指引</span>
+          <i data-lucide="shield-check" class="w-5 h-5 text-line-600"></i>
+          <span>隱私權與個人資料告知聲明</span>
         </h3>
-        <button onclick="closeLineSetupModal()" class="text-stone-400 hover:text-stone-600">
+        <button onclick="closePrivacyModal()" class="text-stone-400 hover:text-stone-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="text-xs space-y-3 text-stone-700 leading-relaxed">
-        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1">
-          <div class="font-bold text-stone-900">當前配置之 LINE Channel 憑證：</div>
-          <div>Channel ID: <span class="font-mono font-bold text-line-700">2011859834</span></div>
-          <div>Channel Secret: <span class="font-mono text-stone-500">d8c236d1f86f369cd504287257764b52</span></div>
+        <p>歡迎使用「<strong>志工喘息咖啡－長照時數認領與媒合管理系統（LINE版）</strong>」。在您進行 LINE 登入前，請詳閱以下個人資料蒐集與保護告知：</p>
+        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1.5">
+          <div class="font-bold text-stone-900">1. 蒐集之個人資料項目</div>
+          <p>透過 LINE Login 僅蒐集 <strong>LINE 顯示名稱、LINE 識別碼（userId）與頭像</strong>（本系統已依最小化原則移除非必要之 email 權限）；另依志工自願填寫，保存聯絡電話、通訊地址、工作認領與長照時數紀錄。</p>
         </div>
-
-        <div class="space-y-1.5">
-          <div class="font-bold text-stone-900">步驟 1：登入 LINE Developers 後台</div>
-          <p class="text-stone-500">前往 <a href="https://developers.line.biz/console/" target="_blank" class="text-line-700 underline font-bold">LINE Developers Console</a>，點選 Provider 下的 Channel ID <strong>2011859834</strong>。</p>
+        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1.5">
+          <div class="font-bold text-stone-900">2. 蒐集目的與使用範圍</div>
+          <p>僅用於志工身分驗證、服務排班媒合、透過 LINE 官方帳號發送工作與時數核發通知，以及開立志願服務長照時數證明，絕不出售或提供予無關第三方。</p>
         </div>
-
-        <div class="space-y-1.5">
-          <div class="font-bold text-stone-900">步驟 2：設定 Callback URL</div>
-          <p class="text-stone-500">切換至 <strong>LINE Login</strong> 分頁標籤，在 <strong>Callback URL</strong> 欄位點選 Edit 並貼上下方網址：</p>
-          <div class="p-2.5 bg-line-50 border border-line-300 rounded-xl font-mono text-xs text-stone-900 break-all select-all font-bold flex items-center justify-between gap-2">
-            <span id="setup-modal-callback-url">https://...</span>
-            <button onclick="copyCurrentCallbackUrl()" class="px-2 py-1 bg-line-600 hover:bg-line-700 text-white rounded text-[10px] font-bold whitespace-nowrap">複製</button>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="font-bold text-stone-900">步驟 3：發布至 GitHub Pages</div>
-          <p class="text-stone-500">本系統已透過 GitHub Pages 免費代管於正式 HTTPS 網址（<code>https://tsai-py.github.io/respite-coffee-line/</code>），將該網址加入 LINE Callback URL 即可全域運作！</p>
+        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1.5">
+          <div class="font-bold text-stone-900">3. 保存期間與刪除方式</div>
+          <p>資料保存至您退出志工服務或請求刪除為止。若需解除 LINE 綁定、查詢、更正或刪除個人資料，請透過本會 <strong>LINE 官方帳號一對一聊天</strong>聯繫管理員，我們將於 1–2 個工作天內完成處理。</p>
         </div>
       </div>
 
       <div class="pt-3 border-t border-stone-100 flex justify-end">
-        <button onclick="closeLineSetupModal()" class="px-5 py-2.5 bg-stone-900 hover:bg-black text-white font-bold text-xs rounded-xl transition">
-          我知道了
+        <button onclick="closePrivacyModal()" class="px-5 py-2.5 bg-stone-900 hover:bg-black text-white font-bold text-xs rounded-xl transition">
+          我已了解
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 7: 管理員密碼應急登入 (modal-admin-pass) -->
+  <!-- Modal 7: 系統管理員密碼登入 (modal-admin-pass, P0-2 無預設密碼提示) -->
   <div id="modal-admin-pass" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-enter space-y-4">
       <div class="text-center">
-        <h3 class="font-black text-base text-stone-900">系統管理員金鑰驗證</h3>
-        <p class="text-xs text-stone-500 mt-1">供系統最高管理者備援登入使用</p>
+        <h3 class="font-black text-base text-stone-900">系統管理員身分驗證</h3>
+        <p id="admin-pass-modal-subtitle" class="text-xs text-stone-500 mt-1">請輸入系統管理員密碼以進入管理後台</p>
       </div>
 
       <div class="space-y-2">
-        <input type="password" id="input-admin-pass-modal" placeholder="輸入管理員密碼 (預設 admin888)" class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono focus:outline-none focus:border-stone-800">
+        <input type="password" id="input-admin-pass-modal" placeholder="請輸入管理員密碼" autocomplete="current-password"
+          class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono focus:outline-none focus:border-stone-800">
+        <input type="password" id="input-admin-pass-confirm" placeholder="首次設定：請再次確認新密碼（至少 8 碼）" autocomplete="new-password"
+          class="hidden w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono focus:outline-none focus:border-stone-800">
       </div>
 
       <div class="space-y-2 pt-2">
@@ -1337,14 +1410,17 @@
   <!-- ============================================================== -->
   <script>
     // ==========================================
-    // 1. 全域配置與預設資料庫 (LINE版專用鍵值)
+    // 1. 全域配置與預設資料庫 (LINE版 v3.0 · 資安止血與官方帳號規格)
     // ==========================================
+    const APP_VERSION = 'v3.0 (2026-12-26)';
     const LINE_CONFIG = {
       channelId: '2011859834',
-      channelSecret: 'd8c236d1f86f369cd504287257764b52',
-      scope: 'profile openid email',
+      // 資安規範 P0-1：前端嚴禁存放任何 Channel Secret，密鑰僅存於後端環境變數
+      scope: 'profile openid',
       prompt: 'consent'
     };
+
+    const IS_DEMO_MODE = new URLSearchParams(window.location.search).get('demo') === '1';
 
     const STORAGE_KEY_DB = 'respite_coffee_line_db_v1';
     const STORAGE_KEY_ADMIN = 'respite_coffee_line_admin_v1';
@@ -1355,13 +1431,22 @@
     const DEFAULT_ADMIN_PROFILE = {
       name: '系統管理員',
       lineUserId: 'U_ADMIN_COFFEE_MASTER',
-      phone: '0900000000',
-      email: 'admin@respite-coffee.org',
-      address: '台北市大安區信義路三段150號',
-      channelId: '2011859834',
-      channelSecret: 'd8c236d1f86f369cd504287257764b52',
+      phone: '',
+      email: '',
+      address: '',
       requireInvitation: true,
-      adminPass: 'admin888'
+      // 資安規範 P0-2：不內建明文預設密碼，僅儲存 SHA-256 雜湊值
+      adminPassHash: '',
+      oaConfig: {
+        oaName: '志工喘息咖啡 LINE 官方帳號',
+        oaAddUrl: '',
+        oaQrUrl: '',
+        replyHint: '週一至週五 09:00–18:00（1–2 個工作天內）',
+        groupInviteUrl: '',
+        monthlyLimit: 200,
+        monthlyUsed: 0,
+        quotaMonth: new Date().toISOString().slice(0, 7)
+      }
     };
 
     const DEFAULT_DATA = {
@@ -1445,9 +1530,11 @@
         {
           工作編號: 'TASK-20261005-01',
           公佈時間: '2026/10/01 09:00',
-          工作名稱: '喘息咖啡吧台手助手與手沖服務',
+          工作名稱: '喘息咖啡吧台助手與手沖服務',
           工作類別: '吧台助手',
+          地點: '台北市大安區喘息咖啡據點',
           服務日期: '2026/10/10',
+          isDemo: true,
           服務時段: '09:00 - 12:00',
           可兌換長照時數: 3.0,
           需求志工人數: 2,
@@ -1461,7 +1548,9 @@
           公佈時間: '2026/10/01 09:30',
           工作名稱: '長者樂齡陪伴與心靈傾聽志工',
           工作類別: '陪伴關懷',
+          地點: '台北市大安區喘息咖啡據點',
           服務日期: '2026/10/12',
+          isDemo: true,
           服務時段: '14:00 - 17:00',
           可兌換長照時數: 3.0,
           需求志工人數: 2,
@@ -1475,7 +1564,9 @@
           公佈時間: '2026/10/02 11:00',
           工作名稱: '下午茶點心備料與長照衛教單張發放',
           工作類別: '點心備料',
+          地點: '台北市大安區喘息咖啡據點',
           服務日期: '2026/10/15',
+          isDemo: true,
           服務時段: '13:30 - 16:00',
           可兌換長照時數: 2.5,
           需求志工人數: 2,
@@ -1489,7 +1580,9 @@
           公佈時間: '2026/10/03 14:00',
           工作名稱: '喘息咖啡音樂吉他演奏與懷舊歡唱',
           工作類別: '活動協同',
+          地點: '台北市大安區喘息咖啡據點',
           服務日期: '2026/10/20',
+          isDemo: true,
           服務時段: '10:00 - 12:00',
           可兌換長照時數: 2.0,
           需求志工人數: 1,
@@ -1533,7 +1626,7 @@
         {
           申請編號: 'APP-20261005-003',
           工作編號: 'TASK-20261005-01',
-          工作名稱: '喘息咖啡吧台手助手與手沖服務',
+          工作名稱: '喘息咖啡吧台助手與手沖服務',
           lineUserId: 'U_VOL_LIN_001',
           志工姓名: '林小芳',
           手機號碼: '0912345678',
@@ -1609,13 +1702,25 @@
       const stored = localStorage.getItem(STORAGE_KEY_ADMIN);
       if (stored) {
         try {
-          adminProfile = { ...DEFAULT_ADMIN_PROFILE, ...JSON.parse(stored) };
+          const parsed = JSON.parse(stored);
+          // 資安止血 P0-1 / P0-2：自動清除舊版殘留之明文密鑰與明文密碼
+          delete parsed.channelSecret;
+          delete parsed.adminPass;
+          adminProfile = {
+            ...DEFAULT_ADMIN_PROFILE,
+            ...parsed,
+            oaConfig: {
+              ...DEFAULT_ADMIN_PROFILE.oaConfig,
+              ...(parsed.oaConfig || {})
+            }
+          };
+          saveAdminProfile(adminProfile);
           return adminProfile;
         } catch (e) {
           console.error(e);
         }
       }
-      adminProfile = { ...DEFAULT_ADMIN_PROFILE };
+      adminProfile = JSON.parse(JSON.stringify(DEFAULT_ADMIN_PROFILE));
       saveAdminProfile(adminProfile);
       return adminProfile;
     }
@@ -1802,6 +1907,7 @@
       appState.currentUserId = user.lineUserId;
       sessionStorage.setItem(STORAGE_KEY_AUTH, 'volunteer');
       sessionStorage.setItem(STORAGE_KEY_USER_ID, user.lineUserId);
+      renderOaSettingsAndHome();
       applyAuthState();
       showToast('歡迎回來，' + user.displayName + '！已成功登入志工工作台。', 'success');
     }
@@ -1811,6 +1917,7 @@
       appState.currentUserId = profile ? profile.lineUserId : adminProfile.lineUserId;
       sessionStorage.setItem(STORAGE_KEY_AUTH, 'admin');
       sessionStorage.setItem(STORAGE_KEY_USER_ID, appState.currentUserId);
+      renderOaSettingsAndHome();
       applyAuthState();
       showToast('歡迎，系統管理員【' + adminProfile.name + '】！已解鎖最高管理權限。', 'success');
     }
@@ -1820,22 +1927,12 @@
       appState.currentUserId = '';
       sessionStorage.removeItem(STORAGE_KEY_AUTH);
       sessionStorage.removeItem(STORAGE_KEY_USER_ID);
+      renderOaSettingsAndHome();
       applyAuthState();
       showToast('已安全登出系統。', 'info');
     }
 
-    // 快捷模擬登入 (供現場展示與本地測試)
-    function quickLoginAsAdmin() {
-      loginAsAdmin({
-        lineUserId: adminProfile.lineUserId || 'U_ADMIN_COFFEE_MASTER',
-        displayName: adminProfile.name || '系統管理員'
-      });
-    }
-
-    function quickLoginAsInvitedVolunteer() {
-      const vol = db.users.find(u => u.lineUserId === 'U_VOL_LIN_001');
-      if (vol) loginAsVolunteer(vol);
-    }
+    // 資安規範 P0-3：正式環境已移除未授權 Sandbox 管理員與志工快捷登入入口
 
     // ==========================================
     // 5. 邀請門檻彈窗邏輯
@@ -1956,8 +2053,37 @@
     }
 
     // ==========================================
-    // 7. 服務結束時間防呆檢驗核心
+    // 7. 服務結束時間防呆與過期工作判定核心 (P1-2 / 8.1)
     // ==========================================
+    function isTaskExpired(task) {
+      if (!task || !task.服務日期) return false;
+      const timeSlot = task.服務時段 || '';
+      let endHour = 23, endMinute = 59;
+      if (timeSlot.includes('-')) {
+        const endPart = timeSlot.split('-')[1].trim();
+        const m = endPart.match(/(\d{1,2}):(\d{2})/);
+        if (m) {
+          endHour = parseInt(m[1], 10);
+          endMinute = parseInt(m[2], 10);
+        }
+      }
+      const dateParts = String(task.服務日期).split(/[\/\-]/);
+      if (dateParts.length === 3) {
+        const endDt = new Date(parseInt(dateParts[0], 10), parseInt(dateParts[1], 10) - 1, parseInt(dateParts[2], 10), endHour, endMinute, 0);
+        return new Date() > endDt;
+      }
+      return false;
+    }
+
+    function getVisiblePublicTasks() {
+      // 8.1 過期工作自動移出可認領清單；正式站不顯示示範工作（僅 ?demo=1 顯示示範資料）
+      return db.tasks.filter(t => {
+        if (!IS_DEMO_MODE && t.isDemo) return false;
+        if (isTaskExpired(t)) return false;
+        return true;
+      });
+    }
+
     function isServiceCompletedAllowed(app) {
       if (!app || !app.服務日期) return { allowed: true };
       const task = db.tasks.find(t => t.工作編號 === app.工作編號);
@@ -2063,6 +2189,7 @@
         btnPreview.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-coffee-800 text-white shadow-sm';
         btnAdmin.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900 transition-all';
       }
+      renderOaSettingsAndHome();
       applyAuthState();
     }
 
@@ -2098,9 +2225,20 @@
     function renderGatewayTasks() {
       const grid = document.getElementById('gateway-tasks-grid');
       grid.innerHTML = '';
-      document.getElementById('gateway-task-total-count').textContent = db.tasks.length;
+      const visibleTasks = getVisiblePublicTasks();
+      document.getElementById('gateway-task-total-count').textContent = visibleTasks.length;
 
-      db.tasks.forEach(task => {
+      if (visibleTasks.length === 0) {
+        grid.innerHTML =
+          '<div class="col-span-full bg-white rounded-3xl p-8 border border-stone-200 text-center space-y-2">' +
+            '<div class="text-sm font-bold text-stone-700">目前尚無開放認領的服務工作</div>' +
+            '<p class="text-xs text-stone-500">所有歷史或已過期工作已自動歸檔結束。新工作開放時將由 LINE 官方帳號通知已綁定志工！</p>' +
+          '</div>';
+        lucide.createIcons();
+        return;
+      }
+
+      visibleTasks.forEach(task => {
         const cap = getTaskCapacity(task);
         const card = document.createElement('div');
         card.className = (cap.isFull
@@ -2122,7 +2260,7 @@
         card.innerHTML = 
           '<div>' +
             '<div class="flex items-center justify-between gap-2 mb-2">' +
-              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/80 text-coffee-800 border border-coffee-200/60">' + (task.工作類別 || '咖啡服務') + '</span>' +
+              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/80 text-coffee-800 border border-coffee-200/60">' + (task.isDemo ? '【示範】' : '') + (task.工作類別 || '咖啡服務') + '</span>' +
               badgeHtml +
             '</div>' +
             '<h3 class="font-bold text-base text-stone-900 group-hover:text-coffee-800 transition">' + escapeHtml(task.工作名稱) + '</h3>' +
@@ -2132,6 +2270,7 @@
                 '<i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400"></i>' +
                 '<span class="font-medium">' + task.服務日期 + ' (' + task.服務時段 + ')</span>' +
               '</div>' +
+              (task.地點 ? ('<div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-stone-400"></i><span>' + escapeHtml(task.地點) + '</span></div>') : '') +
               '<div class="flex items-center justify-between">' +
                 '<div class="flex items-center gap-1.5">' +
                   '<i data-lucide="users" class="w-3.5 h-3.5 text-stone-400"></i>' +
@@ -2200,12 +2339,22 @@
       const grid = document.getElementById('volunteer-tasks-grid');
       grid.innerHTML = '';
 
-      const tasks = db.tasks.filter(t => {
+      const tasks = getVisiblePublicTasks().filter(t => {
         const cap = getTaskCapacity(t);
         if (filter === 'open') return !cap.isFull;
         if (filter === 'full') return cap.isFull;
         return true;
       });
+
+      if (tasks.length === 0) {
+        grid.innerHTML =
+          '<div class="col-span-full bg-white rounded-3xl p-8 border border-stone-200 text-center space-y-2">' +
+            '<div class="text-sm font-bold text-stone-700">目前此分類尚無可認領之服務工作</div>' +
+            '<p class="text-xs text-stone-500">已過期之歷史工作會自動標示為已結束並移出可認領清單。</p>' +
+          '</div>';
+        lucide.createIcons();
+        return;
+      }
 
       tasks.forEach(task => {
         const cap = getTaskCapacity(task);
@@ -2238,7 +2387,7 @@
         card.innerHTML = 
           '<div>' +
             '<div class="flex items-center justify-between gap-2 mb-2">' +
-              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/80 text-coffee-800 border border-coffee-200/60">' + (task.工作類別 || '咖啡服務') + '</span>' +
+              '<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/80 text-coffee-800 border border-coffee-200/60">' + (task.isDemo ? '【示範】' : '') + (task.工作類別 || '咖啡服務') + '</span>' +
               badgeHtml +
             '</div>' +
             '<h3 class="font-bold text-base text-stone-900 group-hover:text-coffee-800 transition">' + escapeHtml(task.工作名稱) + '</h3>' +
@@ -2248,6 +2397,7 @@
                 '<i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400"></i>' +
                 '<span class="font-medium">' + task.服務日期 + ' (' + task.服務時段 + ')</span>' +
               '</div>' +
+              (task.地點 ? ('<div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-stone-400"></i><span>' + escapeHtml(task.地點) + '</span></div>') : '') +
               '<div class="flex items-center justify-between">' +
                 '<div class="flex items-center gap-1.5">' +
                   '<i data-lucide="users" class="w-3.5 h-3.5 text-stone-400"></i>' +
@@ -2629,22 +2779,25 @@
 
       db.tasks.forEach(task => {
         const cap = getTaskCapacity(task);
+        const expired = isTaskExpired(task);
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-stone-50 transition';
+        tr.className = 'hover:bg-stone-50 transition' + (expired ? ' opacity-70' : '');
+
+        const statusBadge = expired
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 text-stone-600 border border-stone-300">已結束</span>'
+          : (cap.isFull
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">已額滿</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">開放認領</span>');
 
         tr.innerHTML = 
-          '<td class="py-3 px-3 font-mono text-[11px] text-stone-500">' + task.工作編號 + '</td>' +
-          '<td class="py-3 px-3 font-bold text-stone-900">' + escapeHtml(task.工作名稱) + '</td>' +
+          '<td class="py-3 px-3 font-mono text-[11px] text-stone-500">' + task.工作編號 + (task.isDemo ? ' <span class="text-[9px] px-1 py-0.2 bg-stone-100 rounded">示範</span>' : '') + '</td>' +
+          '<td class="py-3 px-3 font-bold text-stone-900">' + escapeHtml(task.工作名稱) + (task.地點 ? ('<div class="text-[10px] text-stone-400 font-normal">📍 ' + escapeHtml(task.地點) + '</div>') : '') + '</td>' +
           '<td class="py-3 px-3 text-stone-600">' + task.服務日期 + ' <span class="font-mono text-stone-400">(' + task.服務時段 + ')</span></td>' +
           '<td class="py-3 px-3 font-bold ' + (cap.isFull ? 'text-rose-600' : 'text-stone-900') + '">' +
             cap.approvedCount + ' / ' + cap.quota + ' 人 ' + (cap.pendingCount > 0 ? ('<span class="text-amber-600 font-normal">(' + cap.pendingCount + ' 待審)</span>') : '') +
           '</td>' +
           '<td class="py-3 px-3 font-black text-care-700 num-font">+' + parseFloat(task.可兌換長照時數).toFixed(1) + ' h</td>' +
-          '<td class="py-3 px-3">' +
-            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (cap.isFull ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-line-100 text-line-800 border border-line-200') + '">' +
-              (cap.isFull ? '已額滿' : '開放認領') +
-            '</span>' +
-          '</td>' +
+          '<td class="py-3 px-3">' + statusBadge + '</td>' +
           '<td class="py-3 px-3 text-right">' +
             '<button onclick="deleteTask(\'' + task.工作編號 + '\')" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">刪除</button>' +
           '</td>';
@@ -2654,6 +2807,8 @@
 
     function openNewTaskModal() {
       document.getElementById('new-task-name').value = '';
+      const locEl = document.getElementById('new-task-location');
+      if (locEl) locEl.value = '';
       document.getElementById('new-task-date').value = '';
       document.getElementById('new-task-timeslot').value = '09:00 - 12:00';
       document.getElementById('new-task-quota').value = '2';
@@ -2669,14 +2824,16 @@
 
     function handleCreateTask() {
       const name = document.getElementById('new-task-name').value.trim();
+      const locEl = document.getElementById('new-task-location');
+      const location = locEl ? locEl.value.trim() : '';
       const dateVal = document.getElementById('new-task-date').value;
       const timeslot = document.getElementById('new-task-timeslot').value.trim();
       const quota = parseInt(document.getElementById('new-task-quota').value, 10) || 1;
       const hours = parseFloat(document.getElementById('new-task-hours').value) || 1.0;
       const desc = document.getElementById('new-task-desc').value.trim();
 
-      if (!name || !dateVal || !timeslot || !desc) {
-        alert('請填寫完整的工作名稱、服務日期、服務時段及工作說明！');
+      if (!name || !location || !dateVal || !timeslot || !desc) {
+        alert('請填寫完整的工作名稱、服務地點、服務日期、服務時段及工作說明！');
         return;
       }
 
@@ -2698,6 +2855,7 @@
         公佈時間: formatDate(now),
         工作名稱: name,
         工作類別: '志工服務',
+        地點: location,
         服務日期: formattedDate,
         服務時段: timeslot,
         可兌換長照時數: hours,
@@ -2705,7 +2863,8 @@
         已核准人數: 0,
         工作狀態: '開放認領',
         工作內容說明: desc,
-        發布管理員: adminProfile.email
+        發布管理員: adminProfile.name || '系統管理員',
+        isDemo: false
       };
 
       db.tasks.unshift(newTask);
@@ -3004,11 +3163,154 @@
       window.print();
     }
 
-    // --- 系統設定 (settings) ---
+    // --- 系統設定 (settings) & 官方帳號推播用量監控 ---
+    function renderOaSettingsAndHome() {
+      const oa = adminProfile.oaConfig || DEFAULT_ADMIN_PROFILE.oaConfig;
+      const curMonth = new Date().toISOString().slice(0, 7);
+      if (oa.quotaMonth !== curMonth) {
+        oa.quotaMonth = curMonth;
+        oa.monthlyUsed = 0;
+        saveAdminProfile(adminProfile);
+      }
+
+      // 更新首頁官方帳號卡片
+      const homeName = document.getElementById('home-oa-name');
+      if (homeName) homeName.textContent = oa.oaName || '志工喘息咖啡 LINE 官方帳號';
+      const homeReply = document.getElementById('home-oa-reply-hint');
+      if (homeReply) homeReply.textContent = '回覆時限：' + (oa.replyHint || '週一至週五 09:00–18:00（1–2 個工作天內）');
+      const homeLink = document.getElementById('home-oa-add-link');
+      if (homeLink) homeLink.href = oa.oaAddUrl || '#oa-not-configured';
+      const homeQrImg = document.getElementById('home-oa-qr-img');
+      const homeQrPlaceholder = document.getElementById('home-oa-qr-placeholder');
+      if (homeQrImg && homeQrPlaceholder) {
+        if (oa.oaQrUrl) {
+          homeQrImg.src = oa.oaQrUrl;
+          homeQrImg.classList.remove('hidden');
+          homeQrPlaceholder.classList.add('hidden');
+        } else {
+          homeQrImg.classList.add('hidden');
+          homeQrPlaceholder.classList.remove('hidden');
+        }
+      }
+      const footerContact = document.getElementById('footer-contact-info');
+      if (footerContact) footerContact.textContent = '聯絡方式：' + (oa.oaName || 'LINE 官方帳號') + ' 一對一聊天（' + (oa.replyHint || '1–2 工作天回覆') + '）';
+    }
+
+    function handleOaLinkClick(e) {
+      const oa = adminProfile.oaConfig || DEFAULT_ADMIN_PROFILE.oaConfig;
+      if (!oa.oaAddUrl) {
+        e.preventDefault();
+        alert('官方帳號加好友連結尚未設定。\n\n請管理員登入管理後台 →「系統設定」填入官方帳號加好友連結（lin.ee）與 QR Code 網址即可啟用！');
+      }
+    }
+
     function renderAdminSettings() {
       document.getElementById('settings-current-callback-url').textContent = getCurrentCallbackUrl();
       document.getElementById('setting-admin-name').value = adminProfile.name || '系統管理員';
       document.getElementById('setting-admin-line-id').value = adminProfile.lineUserId || '未綁定';
+
+      const oa = adminProfile.oaConfig || DEFAULT_ADMIN_PROFILE.oaConfig;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('setting-oa-name', oa.oaName);
+      setVal('setting-oa-add-url', oa.oaAddUrl);
+      setVal('setting-oa-qr-url', oa.oaQrUrl);
+      setVal('setting-oa-reply-hint', oa.replyHint);
+      setVal('setting-oa-group-url', oa.groupInviteUrl);
+      setVal('setting-oa-monthly-limit', oa.monthlyLimit || 200);
+      setVal('setting-gas-url', localStorage.getItem(STORAGE_KEY_GAS) || '');
+
+      const limit = Math.max(1, parseInt(oa.monthlyLimit, 10) || 200);
+      const used = parseInt(oa.monthlyUsed, 10) || 0;
+      const pct = Math.min(100, Math.round((used / limit) * 100));
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setTxt('oa-quota-used', used);
+      setTxt('oa-quota-limit', limit);
+      setTxt('oa-quota-pct', pct + '%');
+      const bar = document.getElementById('oa-quota-bar');
+      const badge = document.getElementById('oa-quota-status-badge');
+      const warn = document.getElementById('oa-quota-warning');
+      if (bar) {
+        bar.style.width = pct + '%';
+        bar.className = 'h-full transition-all ' + (pct >= 95 ? 'bg-rose-600' : (pct >= 80 ? 'bg-amber-500' : 'bg-line-500'));
+      }
+      if (badge) {
+        badge.textContent = (limit <= 200 ? '輕用量' : (limit <= 3000 ? '中用量' : '高用量')) + ' (' + limit + '則/月)';
+      }
+      if (warn) {
+        if (pct >= 100) {
+          warn.className = 'text-[11px] font-bold text-rose-700';
+          warn.textContent = '🚫 本月推播額度已用完！系統已自動改為站內通知，請於下月或升級方案後再群發。';
+        } else if (pct >= 95) {
+          warn.className = 'text-[11px] font-bold text-rose-700';
+          warn.textContent = '⚠️ 用量已達 95% 門檻！系統已啟動限流，僅發送重要推播（認領取消、值班提醒）。';
+        } else if (pct >= 80) {
+          warn.className = 'text-[11px] font-bold text-amber-700';
+          warn.textContent = '⚠️ 用量已達 80% 警告線，建議群發前先分眾或合併公告，避免超額停發。';
+        } else {
+          warn.className = 'text-[11px] text-stone-500';
+          warn.textContent = '※ 達 80% 系統警告管理員；達 95% 自動限流，僅發送重要通知。一對一聊天與 Reply 回覆免費不計則數。';
+        }
+      }
+    }
+
+    function saveOaAndBackendSettings() {
+      const oa = adminProfile.oaConfig || { ...DEFAULT_ADMIN_PROFILE.oaConfig };
+      oa.oaName = (document.getElementById('setting-oa-name').value || '').trim() || '志工喘息咖啡 LINE 官方帳號';
+      oa.oaAddUrl = (document.getElementById('setting-oa-add-url').value || '').trim();
+      oa.oaQrUrl = (document.getElementById('setting-oa-qr-url').value || '').trim();
+      oa.replyHint = (document.getElementById('setting-oa-reply-hint').value || '').trim();
+      oa.groupInviteUrl = (document.getElementById('setting-oa-group-url').value || '').trim();
+      oa.monthlyLimit = Math.max(1, parseInt(document.getElementById('setting-oa-monthly-limit').value, 10) || 200);
+      adminProfile.oaConfig = oa;
+      saveAdminProfile(adminProfile);
+
+      const gasUrl = (document.getElementById('setting-gas-url').value || '').trim();
+      if (gasUrl) {
+        localStorage.setItem(STORAGE_KEY_GAS, gasUrl);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_GAS);
+      }
+      renderOaSettingsAndHome();
+      renderAdminSettings();
+      showToast('✅ 官方帳號與後端 API 設定已儲存！', 'success');
+    }
+
+    function triggerBroadcastAnnouncement() {
+      const oa = adminProfile.oaConfig || DEFAULT_ADMIN_PROFILE.oaConfig;
+      const targets = db.users.filter(u => u.角色 === 'volunteer' && u.資格狀態 === '已核准' && !u.oaBlocked);
+      const estCount = targets.length;
+      const limit = parseInt(oa.monthlyLimit, 10) || 200;
+      const used = parseInt(oa.monthlyUsed, 10) || 0;
+      if (used + estCount > limit) {
+        alert('🚫 預估推播則數超額！\n\n本次預估發送：' + estCount + ' 則\n本月剩餘額度：' + Math.max(0, limit - used) + ' 則\n\n請改採分眾發送或下月再發送。');
+        return;
+      }
+      const msg = prompt('請輸入要群發給已綁定志工的公告內容：\n（預估消耗本月額度：' + estCount + ' 則，目前剩餘 ' + (limit - used) + ' 則）');
+      if (!msg || !msg.trim()) return;
+      if (!confirm('【群發前最終確認】\n\n收件人數：' + estCount + ' 位已核准且未封鎖志工\n預估消耗則數：' + estCount + ' 則\n\n確定立即發送嗎？')) return;
+
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS);
+      if (!gasUrl) {
+        alert('尚未設定後端 Webhook / GAS Web App API 網址。\n\n請先部署 google_apps_script/Code.gs 並在上方填入 API 網址，即可由後端呼叫 LINE Messaging API 實際推播！');
+        return;
+      }
+      fetch(gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'pushBroadcast',
+          message: msg.trim(),
+          userIds: targets.map(u => u.lineUserId)
+        })
+      }).then(r => r.json()).then(res => {
+        if (res && res.success) {
+          oa.monthlyUsed = used + estCount;
+          saveAdminProfile(adminProfile);
+          renderAdminSettings();
+          showToast('📨 全體公告推播已送出（消耗 ' + estCount + ' 則）！', 'success');
+        } else {
+          alert('推播失敗：' + ((res && res.message) || '請確認後端設定與 Channel Access Token'));
+        }
+      }).catch(() => alert('連線後端 API 失敗，請確認 GAS 網址與權限設定。'));
     }
 
     function copyCurrentCallbackUrl() {
@@ -3048,6 +3350,7 @@
         adminUser.志工姓名 = newName;
         saveDatabase(db);
       }
+      renderOaSettingsAndHome();
       applyAuthState();
       showToast('👑 已儲存最高管理員設定（LINE ID：' + newLineId + '）！', 'success');
     }
@@ -3102,7 +3405,8 @@
           if (imported.adminProfile) {
             saveAdminProfile({ ...DEFAULT_ADMIN_PROFILE, ...imported.adminProfile });
           }
-          applyAuthState();
+          renderOaSettingsAndHome();
+      applyAuthState();
           showToast('🎉 資料庫還原成功！', 'success');
         } catch (err) {
           alert('解析備份檔失敗，請確認檔案格式！');
@@ -3172,27 +3476,96 @@
     }
     function closeCertificateModal() { document.getElementById('modal-certificate').classList.add('hidden'); }
 
-    function openLineSetupModal() {
-      document.getElementById('setup-modal-callback-url').textContent = getCurrentCallbackUrl();
-      document.getElementById('modal-line-setup').classList.remove('hidden');
+    // SHA-256 密碼雜湊工具 (P0-2：前端不存放明文密碼)
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function openPrivacyModal() {
+      document.getElementById('modal-privacy').classList.remove('hidden');
       lucide.createIcons();
     }
-    function closeLineSetupModal() { document.getElementById('modal-line-setup').classList.add('hidden'); }
+    function closePrivacyModal() {
+      document.getElementById('modal-privacy').classList.add('hidden');
+    }
 
     function openAdminPasswordModal() {
-      document.getElementById('input-admin-pass-modal').value = '';
+      const passInput = document.getElementById('input-admin-pass-modal');
+      const confirmInput = document.getElementById('input-admin-pass-confirm');
+      const subtitle = document.getElementById('admin-pass-modal-subtitle');
+      passInput.value = '';
+      if (confirmInput) confirmInput.value = '';
+
+      if (!adminProfile.adminPassHash) {
+        if (subtitle) subtitle.textContent = '首次啟用管理後台：請設定一組高強度管理員密碼（至少 8 碼）';
+        if (confirmInput) confirmInput.classList.remove('hidden');
+      } else {
+        if (subtitle) subtitle.textContent = '請輸入系統管理員密碼以進入管理後台';
+        if (confirmInput) confirmInput.classList.add('hidden');
+      }
       document.getElementById('modal-admin-pass').classList.remove('hidden');
     }
     function closeAdminPasswordModal() { document.getElementById('modal-admin-pass').classList.add('hidden'); }
 
-    function submitAdminPasswordLogin() {
+    async function submitAdminPasswordLogin() {
       const val = document.getElementById('input-admin-pass-modal').value.trim();
-      if (val === adminProfile.adminPass || val === 'admin888') {
-        closeAdminPasswordModal();
-        quickLoginAsAdmin();
-      } else {
-        alert('密碼錯誤！');
+      const confirmEl = document.getElementById('input-admin-pass-confirm');
+      if (!val) {
+        alert('請輸入管理員密碼！');
+        return;
       }
+
+      // 首次設定高強度密碼（不內建任何預設密碼）
+      if (!adminProfile.adminPassHash) {
+        if (val.length < 8) {
+          alert('為確保系統安全，管理員密碼長度至少需 8 碼！');
+          return;
+        }
+        const confirmVal = confirmEl ? confirmEl.value.trim() : '';
+        if (val !== confirmVal) {
+          alert('兩次輸入的密碼不一致，請重新確認！');
+          return;
+        }
+        adminProfile.adminPassHash = await sha256Hex(val);
+        saveAdminProfile(adminProfile);
+        closeAdminPasswordModal();
+        loginAsAdmin({
+          lineUserId: adminProfile.lineUserId || 'U_ADMIN_COFFEE_MASTER',
+          displayName: adminProfile.name || '系統管理員'
+        });
+        showToast('🔒 管理員密碼已安全設定（SHA-256 雜湊儲存）並登入！', 'success');
+        return;
+      }
+
+      const inputHash = await sha256Hex(val);
+      if (inputHash === adminProfile.adminPassHash) {
+        closeAdminPasswordModal();
+        loginAsAdmin({
+          lineUserId: adminProfile.lineUserId || 'U_ADMIN_COFFEE_MASTER',
+          displayName: adminProfile.name || '系統管理員'
+        });
+      } else {
+        alert('密碼錯誤，請重新確認！');
+      }
+    }
+
+    async function changeAdminPasswordPrompt() {
+      const p1 = prompt('請輸入新的系統管理員密碼（至少 8 碼）：');
+      if (!p1) return;
+      if (p1.trim().length < 8) {
+        alert('密碼長度至少需 8 碼！');
+        return;
+      }
+      const p2 = prompt('請再次輸入新密碼以確認：');
+      if (p1.trim() !== (p2 || '').trim()) {
+        alert('兩次密碼輸入不一致，變更已取消。');
+        return;
+      }
+      adminProfile.adminPassHash = await sha256Hex(p1.trim());
+      saveAdminProfile(adminProfile);
+      showToast('🔒 管理員密碼已更新（採 SHA-256 雜湊保護）！', 'success');
     }
 
     function openVolEditProfileModal() {
@@ -3279,6 +3652,7 @@
         }
       }
 
+      renderOaSettingsAndHome();
       applyAuthState();
 
       // 註冊 PWA Service Worker 與離線偵測

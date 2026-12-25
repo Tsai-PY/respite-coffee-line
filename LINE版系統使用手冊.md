@@ -3,10 +3,10 @@
 
 > **系統名稱**：LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統  
 > **系統架構**：獨立全新系統（LINE OAuth 2.1 整合、專屬邀請審核制、純前端 Netlify Drop 秒級發布 + GAS 雲端雙軌）  
-> **LINE 官方認證參數**：Channel ID: `2011859834` / Channel Secret: `d8c236d1f86f369cd504287257764b52`  
-> **核心管理原則**：先由提案管理者擔任最高系統管理員，全體志工會員**必須由管理員邀請**（邀請碼或專屬連結）方可加入  
-> **版本**：v2.5 LINE 正式發行版  
-> **編撰日期**：2026 年 10 月  
+> **LINE 官方認證參數**：Channel ID: `2011859834`（依 P0 資安規範，Channel Secret 與 Access Token 僅存於後端環境變數，不記載於任何公開文件）  
+> **核心管理原則**：全體志工會員採單一官方邀請制加入，並串接 LINE 官方帳號 (OA) 處理邀請、群發與個別推播  
+> **版本**：v3.0 (2026-12-26) LINE 官方帳號升級版  
+> **編撰日期**：2026 年 12 月 26 日  
 
 ---
 
@@ -147,7 +147,7 @@
 ### 3.1 管理者登入與雙重視角切換（管理後台 vs 前台預覽）
 1. **最高管理者初始身分**：
    - 系統依您的需求，預設由您擔任第一位最高系統管理員。
-   - 現場或本機測試時，可隨時點擊右側 Sandbox 中的「👑 登入管理員」或點選管理者專屬金鑰輸入通行密碼（預設：`admin888`）。
+   - 登入管理員後台請點擊頁尾「管理員登入」，輸入您自行設定之高強度管理員密碼（首次啟用時設定至少 8 碼，採 SHA-256 雜湊保存，不內建預設密碼），或透過已綁定之管理員 LINE 帳號登入。
 2. **雙重視角隨意切換**：
    - 登入管理者後，頂部導覽列會常駐兩個模式按鈕：
      - **「🛡️ 管理後台」**：進行全站各項業務管理（邀請碼、志工、工作、審核、報表、設定）。
@@ -238,11 +238,11 @@
 #### 2. LINE Developers Console 設定教學
 - 本系統的 LINE 登入參數已預設為：
   - **Channel ID**：`2011859834`
-  - **Channel Secret**：`d8c236d1f86f369cd504287257764b52`
-- 當您發布到 Netlify 之後，請前往 [LINE Developers Console](https://developers.line.biz/)：
+  - **Channel Secret / Access Token**：依資安規範，**禁止寫入前端或公開文件**，請僅存放於後端環境變數（Google Apps Script 的 Script Properties）。
+- 請前往 [LINE Developers Console](https://developers.line.biz/)：
   1. 點進 Channel ID `2011859834`。
   2. 切換至「**LINE Login**」分頁。
-  3. 在「**Callback URL**」欄位填入您 Netlify 的網址（例如：`https://your-site.netlify.app/`）。
+  3. 在「**Callback URL**」欄位填入 GitHub Pages 正式網址：`https://tsai-py.github.io/respite-coffee-line/`。
   4. 儲存後，正式 LINE OAuth 登入即告完全啟用！
 
 #### 3. 資料庫完整備份與還原

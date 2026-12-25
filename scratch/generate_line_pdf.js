@@ -340,7 +340,7 @@ const htmlContent = `<!DOCTYPE html>
     <div class="cover-meta">
       <div>
         <strong>系統版本</strong>
-        v2.5 LINE 正式版
+        v3.0 (2026-12-26)
       </div>
       <div>
         <strong>LINE Channel ID</strong>
@@ -352,7 +352,7 @@ const htmlContent = `<!DOCTYPE html>
       </div>
       <div>
         <strong>編撰日期</strong>
-        2026 年 10 月
+        2026 年 12 月 26 日
       </div>
     </div>
   </div>
@@ -453,7 +453,7 @@ const htmlContent = `<!DOCTYPE html>
       志工可在公佈欄瀏覽最新發布之喘息咖啡服務項目。每張工作卡片載明：
     </p>
     <ul>
-      <li><strong>服務項目與類別</strong>：吧台手助手、陪伴關懷、點心備料、活動協同等。</li>
+      <li><strong>服務項目與類別</strong>：吧台助手、陪伴關懷、點心備料、活動協同等。</li>
       <li><strong>服務日期與時段</strong>：例如 <code>2026/10/10 09:00 - 12:00</code>。</li>
       <li><strong>可兌換長照時數</strong>：例如 <code>+3.0 h</code>。</li>
       <li><strong>招募進度</strong>：即時顯示「需求人數 / 已核准人數」。</li>
@@ -575,7 +575,7 @@ const htmlContent = `<!DOCTYPE html>
     </div>
 
     <div class="doc-footer">
-      LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統 · 系統使用手冊 (v2.5) · 守護照顧者與熱心志工
+      LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統 · 系統使用手冊 (v3.0 · 2026-12-26) · 守護照顧者與熱心志工
     </div>
   </section>
 
@@ -593,11 +593,12 @@ const artifactDir = 'C:\\Users\\tsai_\\.gemini\\antigravity\\brain\\5b4dd079-656
 const artifactPdfPath = path.join(artifactDir, 'LINE版系統使用手冊.pdf');
 
 const edgeExe = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const printCmd = `"${edgeExe}" --headless --disable-gpu --no-pdf-header-footer --run-all-compositor-stages-before-draw --print-to-pdf="${outputPdfPath}" "file:///${tempHtmlPath.replace(/\\/g, '/')}"`;
+const tmpProfile = path.join(require('os').tmpdir(), 'edge_pdf_' + Date.now());
+const printCmd = `"${edgeExe}" --headless=new --disable-gpu --no-first-run --user-data-dir="${tmpProfile}" --no-pdf-header-footer --print-to-pdf="${outputPdfPath}" "file:///${tempHtmlPath.replace(/\\/g, '/')}"`;
 
 console.log('Running Microsoft Edge headless print command...');
 try {
-  execSync(printCmd);
+  execSync(printCmd, { timeout: 25000 });
   
   if (fs.existsSync(outputPdfPath)) {
     const size = fs.statSync(outputPdfPath).size;
