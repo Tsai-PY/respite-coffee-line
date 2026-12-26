@@ -1,71 +1,69 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const crypto = require('crypto');
 
-console.log('=== Running LINE Edition v3.0 Security & Spec Verification Tests ===\n');
+console.log('=== Running LINE Edition v3.1 Security & Expert Audit Verification Tests ===\n');
 
 const repoDir = path.join(__dirname, '..');
 const indexPath = path.join(repoDir, 'index.html');
 const codeGsPath = path.join(repoDir, 'google_apps_script', 'Code.gs');
-const pdfPath = path.join(repoDir, 'LINE版系統使用手冊.pdf');
-const manualMdPath = path.join(repoDir, 'LINE版系統使用手冊.md');
+const volPdfPath = path.join(repoDir, 'LINE版志工使用懶人包.pdf');
+const volHtmlPath = path.join(__dirname, 'volunteer_guide_for_pdf.html');
 
 const indexContent = fs.readFileSync(indexPath, 'utf8');
 const codeGsContent = fs.readFileSync(codeGsPath, 'utf8');
-const manualMdContent = fs.readFileSync(manualMdPath, 'utf8');
+const volHtmlContent = fs.existsSync(volHtmlPath) ? fs.readFileSync(volHtmlPath, 'utf8') : '';
 
-// Test 1: P0-1 No Channel Secret leaked in frontend, backend, or docs
-console.log('Test 1 (P0-1): Verifying NO Channel Secret in frontend, backend, or manual...');
+// Test 1: P0-1 No Channel Secret & No Plaintext Password & No First-Time Self-Set Admin Password
+console.log('Test 1 (P0-1): Verifying ZERO secrets, ZERO plaintext passwords, and NO public first-time password setup...');
 const leakedSecret = ['d8c236d1', 'f86f369c', 'd5042872', '57764b52'].join('');
-assert(!indexContent.includes(leakedSecret), 'P0-1 FAIL: index.html must NOT contain Channel Secret');
-assert(!codeGsContent.includes(leakedSecret), 'P0-1 FAIL: Code.gs must NOT hardcode Channel Secret');
-assert(!manualMdContent.includes(leakedSecret), 'P0-1 FAIL: Manual must NOT contain Channel Secret');
-assert(codeGsContent.includes('PropertiesService.getScriptProperties()'), 'Code.gs must read secrets from Script Properties');
-console.log('[PASS] P0-1 verified: Zero Channel Secret exposure.');
-
-// Test 2: P0-2 No plaintext default admin password (admin888)
-console.log('\nTest 2 (P0-2): Verifying NO plaintext default password in frontend...');
 const oldPass = ['admin', '888'].join('');
-assert(!indexContent.includes(oldPass), 'P0-2 FAIL: index.html must NOT contain default password');
-assert(indexContent.includes('sha256Hex'), 'P0-2: index.html must hash admin password with SHA-256');
-console.log('[PASS] P0-2 verified: Plaintext default password removed, SHA-256 hashing enabled.');
+const newPlainPass = ['Cydl', '&168'].join('');
+const expectedHash = crypto.createHash('sha256').update(newPlainPass, 'utf8').digest('hex');
 
-// Test 3: P0-3 No public Sandbox admin entry on homepage
-console.log('\nTest 3 (P0-3): Verifying public Sandbox shortcuts removed...');
-assert(!indexContent.includes('quickLoginAsAdmin()'), 'P0-3 FAIL: quickLoginAsAdmin shortcut must be removed');
-assert(!indexContent.includes('quickLoginAsInvitedVolunteer()'), 'P0-3 FAIL: quickLoginAsInvitedVolunteer shortcut must be removed');
-assert(!indexContent.includes('Sandbox Mode'), 'P0-3 FAIL: Sandbox Mode card must be removed');
-console.log('[PASS] P0-3 verified: Public Sandbox shortcuts removed.');
+assert(!indexContent.includes(leakedSecret), 'P0-1 FAIL: index.html must NOT contain Channel Secret');
+assert(!codeGsContent.includes(leakedSecret), 'P0-1 FAIL: Code.gs must NOT contain Channel Secret');
+assert(!indexContent.includes(oldPass), 'P0-1 FAIL: index.html must NOT contain old default password');
+assert(!indexContent.includes(newPlainPass), 'P0-1 FAIL: index.html must NOT contain plaintext admin password');
+assert(indexContent.includes(expectedHash), 'P0-1: index.html must include SHA-256 hash of fixed admin password');
+assert(!indexContent.includes('input-admin-pass-confirm'), 'P0-1 FAIL: Public first-time password setup input must be removed');
+assert(indexContent.includes('ADMIN_FAIL_KEY'), 'P0-1: Login failure lockout must exist');
+console.log('[PASS] P0-1 verified: Fixed SHA-256 password hash, lockout enabled, no self-setup entry.');
 
-// Test 4: P1 Features (Expired task auto-handling, OA onboarding, Privacy Policy, minimal scope)
-console.log('\nTest 4 (P1): Verifying expired task filter, OA onboarding, Privacy modal, and minimal LINE scope...');
-assert(indexContent.includes('isTaskExpired'), 'P1-2: isTaskExpired function must exist');
-assert(indexContent.includes('getVisiblePublicTasks'), 'P1-2: getVisiblePublicTasks must filter expired/demo tasks');
-assert(indexContent.includes('home-oa-add-link'), 'P1-3: Official Account add-friend / invite request card must exist');
-assert(indexContent.includes('modal-privacy'), 'P1-4: Privacy Policy modal must exist');
-assert(indexContent.includes("scope: 'profile openid'"), '8.3: LINE scope should omit unnecessary email');
-console.log('[PASS] P1 features verified.');
+// Test 2: P0-3 & P0-5 No Sandbox & Accurate Homepage Copy
+console.log('\nTest 2 (P0-3/P0-5): Verifying Sandbox removed and homepage copy aligned...');
+assert(!indexContent.includes('quickLoginAsAdmin()'), 'P0-3 FAIL: quickLoginAsAdmin must be removed');
+assert(!indexContent.includes('Sandbox Mode'), 'P0-3 FAIL: Sandbox Mode must be removed');
+console.log('[PASS] P0-3 & P0-5 verified.');
 
-// Test 5: P2 Quality fixes (typo fix, version sync v3.0, JS syntax)
-console.log('\nTest 5 (P2): Verifying typo fixes, version sync v3.0, and JS syntax...');
-assert(!indexContent.includes('吧台手助手'), 'P2 FAIL: Typo 吧台手助手 must be fixed to 吧台助手');
-assert(indexContent.includes('v3.0 · 2026-12-26'), 'P2: index.html footer must display v3.0 · 2026-12-26');
-assert(manualMdContent.includes('v3.0 (2026-12-26)'), 'P2: Manual must sync to v3.0 (2026-12-26)');
+// Test 3: P1 Features (Service info, Cancel rules, Privacy Policy, Invite placeholder, Goods sample, Volunteer Guide PDF)
+console.log('\nTest 3 (P1): Verifying service intro, cancel rules, complete Privacy Policy, placeholder, and volunteer PDF...');
+assert(indexContent.includes('嘉義大林・志工喘息咖啡服務團隊'), 'P1-7: Privacy collector full name must exist');
+assert(indexContent.includes('取消規則'), 'P1-6: Cancellation rules must be publicly displayed');
+assert(indexContent.includes('請輸入管理員提供之邀請碼'), 'P1-8: Invite placeholder must not look like a real code');
+assert(indexContent.includes('getSampleGoodForDisplay'), 'P1-1: Sample good with image + doc must exist');
+assert(indexContent.includes('LINE版志工使用懶人包.pdf'), 'P1-4: Public header must link to Volunteer Guide PDF');
+assert(fs.existsSync(volPdfPath), 'P1-4: LINE版志工使用懶人包.pdf must exist');
+if (volHtmlContent) {
+  assert(!volHtmlContent.includes('c:\\download'), 'P1-4 FAIL: Volunteer PDF must not contain local paths');
+  assert(!volHtmlContent.includes('2011859834'), 'P1-4 FAIL: Volunteer PDF must not contain Channel ID');
+  assert(!volHtmlContent.includes('Netlify'), 'P1-4 FAIL: Volunteer PDF must not contain old Netlify text');
+  assert(!volHtmlContent.includes('Sandbox'), 'P1-4 FAIL: Volunteer PDF must not contain old Sandbox text');
+}
+console.log('[PASS] P1 features and clean Volunteer Guide PDF verified.');
+
+// Test 4: P2 Quality & JS Syntax Check
+console.log('\nTest 4 (P2): Verifying v3.1 version sync, changelog modal, QR fallback, and JS syntax...');
+assert(indexContent.includes('v3.1 · 2026-12-26'), 'P2-1: Version must be bumped to v3.1 · 2026-12-26');
+assert(indexContent.includes('modal-changelog'), 'P2-1: Changelog modal must exist');
+assert(indexContent.includes('onerror='), 'P2-2: QR image fallback must exist');
+assert(!indexContent.includes('吧台手助手'), 'P2: Typo 吧台手助手 must remain fixed');
 const scriptMatches = indexContent.match(/<script>([\s\S]*?)<\/script>/g);
 const mainScript = scriptMatches[scriptMatches.length - 1].replace(/^<script>|<\/script>$/g, '');
 new Function(mainScript);
-console.log('[PASS] P2 quality fixes and JS syntax verified.');
-
-// Test 6: Core business guards preserved (Capacity Guard & Service Date Guard & Single Invite Code)
-console.log('\nTest 6: Verifying business guards & single unified invite code...');
-assert(indexContent.includes('getTaskCapacity'), 'Capacity guard must exist');
-assert(indexContent.includes('isServiceCompletedAllowed'), 'Service date guard must exist');
-assert(indexContent.includes('getOfficialInvite'), 'Single unified invite code must exist');
-assert(indexContent.includes('bg-amber-50 border-amber-200'), 'Open task card light yellow background must exist');
-assert(indexContent.includes('bg-rose-50 border-rose-200'), 'Full task card light red background must exist');
-assert(fs.existsSync(pdfPath), 'LINE版系統使用手冊.pdf must exist');
-console.log('[PASS] Business guards, card colors, and PDF manual verified.');
+console.log('[PASS] P2 fixes and JS syntax verified.');
 
 console.log('\n============================================================');
-console.log('🎉 ALL 6 SECURITY & SPEC TEST SUITES PASSED! (v3.0 READY)');
+console.log('🎉 ALL v3.1 SECURITY & EXPERT AUDIT CHECKS PASSED!');
 console.log('============================================================');

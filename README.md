@@ -1,8 +1,10 @@
-# LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統
+# LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統 (v3.1 · 2026-12-26)
 
-> 守護家庭照顧者 · 咖啡陪伴志願服務 · LINE 專屬邀請制長照時數媒合平台（支援 iPhone / iPad 原生風格 PWA）
+> 嘉義大林・守護家庭照顧者 · 咖啡陪伴志願服務 · LINE 官方帳號邀請制媒合平台（支援 iPhone / iPad 原生風格 PWA）
 
-🌐 **GitHub Pages 正式公開網址**：https://tsai-py.github.io/respite-coffee-line/
+🌐 **GitHub Pages 正式公開網址**：https://tsai-py.github.io/respite-coffee-line/  
+💬 **LINE 官方帳號加好友**：https://lin.ee/NdMnFXB  
+📄 **志工公開使用懶人包**：`LINE版志工使用懶人包.pdf`
 
 ---
 

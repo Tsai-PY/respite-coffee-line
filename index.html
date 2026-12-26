@@ -164,13 +164,13 @@
         <!-- 頂部右側功能區 -->
         <div class="flex items-center gap-2 sm:gap-3">
 
-          <!-- 系統使用手冊下載快捷按鈕 -->
-          <a href="LINE版系統使用手冊.pdf" download="LINE版_喘息咖啡志工長照時數認領與媒合管理系統_使用手冊.pdf" target="_blank"
+          <!-- 志工公開使用懶人包下載快捷按鈕 (P1-4：與管理員手冊分離) -->
+          <a href="LINE版志工使用懶人包.pdf" download="嘉義大林_志工喘息咖啡_志工使用懶人包.pdf" target="_blank"
             class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-coffee-200 bg-coffee-50 hover:bg-coffee-100 text-coffee-900 text-xs font-bold transition shadow-2xs group"
-            title="下載系統使用手冊 (PDF 繁體中文正式版)">
+            title="下載志工使用懶人包 (PDF 公開版)">
             <i data-lucide="book-open" class="w-3.5 h-3.5 text-coffee-700 group-hover:scale-110 transition-transform"></i>
-            <span class="hidden sm:inline">使用手冊 (PDF)</span>
-            <span class="sm:hidden">手冊</span>
+            <span class="hidden sm:inline">志工懶人包 (PDF)</span>
+            <span class="sm:hidden">懶人包</span>
           </a>
 
           <!-- 1. 未登入狀態 (Guest) -->
@@ -283,9 +283,9 @@
         <div class="relative z-10 max-w-4xl">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 text-xs text-stone-200 mb-4">
             <span class="w-2 h-2 rounded-full bg-line-400 animate-ping"></span>
-            <span class="font-bold text-white">LINE 官方帳號專屬邀請制</span>
+            <span class="font-bold text-white">嘉義大林・LINE 官方帳號專屬邀請制</span>
             <span class="text-white/40">|</span>
-            <span>v3.0 正式版</span>
+            <span>v3.1 正式版</span>
           </div>
 
           <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight sm:leading-snug mb-3">
@@ -294,8 +294,8 @@
           </h1>
 
           <p class="text-sm sm:text-base text-stone-300 leading-relaxed mb-6">
-            本系統為「喘息咖啡」專屬的志工長照時數認領與媒合管理系統（LINE版）。<br>
-            透過<strong class="text-white underline decoration-line-400 decoration-2">LINE 官方帳號邀請與推播</strong>，提供志工一鍵 LINE 登入、即時認領服務時段、自動通知與時數榮譽累積。
+            本系統為嘉義大林「志工喘息咖啡」專屬的志工長照時數認領與媒合平台（LINE版）。<br>
+            由管理員透過<strong class="text-white underline decoration-line-400 decoration-2">LINE 官方帳號</strong>進行邀請審核與重要公告通知，提供志工 LINE 登入、線上認領服務時段與累計長照時數。
           </p>
 
           <!-- 登入與官方帳號引導卡片群 -->
@@ -340,7 +340,7 @@
                 <!-- 手動輸入邀請碼框 (可收合) -->
                 <div id="manual-invite-panel" class="hidden pt-2">
                   <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="input-manual-invite-code" placeholder="例：COFFEE2026" 
+                    <input type="text" id="input-manual-invite-code" placeholder="請輸入管理員提供之邀請碼" 
                       class="flex-1 min-w-0 px-3 py-2 bg-white/20 border border-white/30 rounded-xl text-white placeholder-stone-300 focus:outline-none focus:ring-2 focus:ring-line-400 font-mono uppercase">
                     <button onclick="applyManualInviteCode()" class="px-4 py-2 bg-white text-stone-900 hover:bg-line-100 font-bold rounded-xl text-xs whitespace-nowrap transition">
                       確認邀請碼
@@ -366,18 +366,20 @@
                   <span class="text-[10px] px-2 py-0.5 rounded bg-line-500/20 text-line-300 font-bold">免費一對一申請</span>
                 </div>
 
-                <!-- 3 步驟引導 -->
+                <!-- 3 步驟引導 (P2-4：全站統一順序) -->
                 <ol class="text-[11px] text-stone-200 space-y-1.5 mb-3 pl-4 list-decimal">
-                  <li>加入「<strong>志工喘息咖啡</strong>」LINE 官方帳號好友（接收工作與時數通知）。</li>
-                  <li>尚無邀請碼者，請於官方帳號一對一聊天留言（<strong>姓名、聯絡方式、想加入原因</strong>）。</li>
-                  <li>取得管理員回覆之邀請碼後，點左側「以 LINE 帳號登入」完成綁定即可認領工作。</li>
+                  <li>加入「<strong>志工喘息咖啡</strong>」LINE 官方帳號好友，並於一對一聊天留言申請（姓名、聯絡方式、想加入原因）。</li>
+                  <li>經管理員審核後，於一對一聊天取得專屬邀請碼。</li>
+                  <li>回到本網站輸入邀請碼並點左側「以 LINE 帳號登入」完成綁定，即可認領服務工作。</li>
                 </ol>
 
-                <!-- 官方帳號加好友與 QR 區塊 -->
+                <!-- 官方帳號加好友與 QR 區塊 (P2-2 載入備援) -->
                 <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
                   <div id="home-oa-qr-box" class="w-16 h-16 rounded-lg bg-white flex items-center justify-center shrink-0 overflow-hidden p-1">
-                    <img id="home-oa-qr-img" src="" alt="官方帳號 QR Code" class="hidden w-full h-full object-contain">
-                    <div id="home-oa-qr-placeholder" class="text-[9px] text-stone-500 text-center leading-tight font-bold">官方帳號<br>QR Code<br>待設定</div>
+                    <img id="home-oa-qr-img" src="./icons/oa-qr.png" alt="志工喘息咖啡官方帳號 QR Code"
+                      onerror="this.classList.add('hidden'); document.getElementById('home-oa-qr-placeholder').classList.remove('hidden');"
+                      class="w-full h-full object-contain">
+                    <div id="home-oa-qr-placeholder" class="hidden text-[9px] text-stone-600 text-center leading-tight font-bold">志工喘息咖啡<br>請點右側<br>按鈕加好友</div>
                   </div>
                   <div class="flex-1 min-w-0 space-y-1.5">
                     <div class="text-xs font-bold text-white truncate" id="home-oa-name">志工喘息咖啡 LINE 官方帳號</div>
@@ -400,6 +402,46 @@
             </div>
 
           </div>
+        </div>
+      </div>
+
+      <!-- 服務簡介、取消規則與志工感謝區 (P1-5 / P1-6) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
+            <i data-lucide="map-pin" class="w-4 h-4 text-coffee-700"></i>
+            <span>服務資格、地點與常見時段</span>
+          </div>
+          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+            <li><strong>招募資格：</strong>年滿 18 歲、具關懷照顧者熱忱（無需餐飲證照，行前提供引導；未滿 18 歲須經法定代理人同意）。</li>
+            <li><strong>服務地點：</strong>嘉義縣大林鎮喘息咖啡實體服務據點。</li>
+            <li><strong>常見時段：</strong>單次約 2–3 小時（例：上午 09:00–12:00、下午 14:00–17:00）。</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
+            <i data-lucide="clock-alert" class="w-4 h-4 text-amber-600"></i>
+            <span>取消規則 ＆ 緊急聯絡方式</span>
+          </div>
+          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+            <li><strong>一般取消：</strong>請至少於服務前 <strong>24 小時</strong>於 LINE 官方帳號一對一聊天通知管理員，以便釋出名額。</li>
+            <li><strong>當日臨時請假：</strong>請立即於官方帳號留言「<strong>緊急請假＋姓名＋時段</strong>」，管理員將儘速協助調度。</li>
+            <li><strong>一般回覆時限：</strong>週一至週五 09:00–18:00（1–2 個工作天內）。</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
+            <i data-lucide="heart-handshake" class="w-4 h-4 text-rose-600"></i>
+            <span>志工感謝與榮譽分享</span>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            感謝每一位走進嘉義大林喘息咖啡的志工夥伴！您的一杯手沖咖啡與溫暖傾聽，讓家庭照顧者得以安心喘息，並同步累積長照志願服務時數。
+          </p>
+          <p class="text-[11px] text-stone-400">
+            ※ 志工榮譽榜與活動照片公開展示，均須先經當事人同意後始得刊登。
+          </p>
         </div>
       </div>
 
@@ -546,6 +588,46 @@
               <span>檢視我的長照時數證明</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- 服務簡介、取消規則與志工感謝區 (P1-5 / P1-6) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
+            <i data-lucide="map-pin" class="w-4 h-4 text-coffee-700"></i>
+            <span>服務資格、地點與常見時段</span>
+          </div>
+          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+            <li><strong>招募資格：</strong>年滿 18 歲、具關懷照顧者熱忱（無需餐飲證照，行前提供引導；未滿 18 歲須經法定代理人同意）。</li>
+            <li><strong>服務地點：</strong>嘉義縣大林鎮喘息咖啡實體服務據點。</li>
+            <li><strong>常見時段：</strong>單次約 2–3 小時（例：上午 09:00–12:00、下午 14:00–17:00）。</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
+            <i data-lucide="clock-alert" class="w-4 h-4 text-amber-600"></i>
+            <span>取消規則 ＆ 緊急聯絡方式</span>
+          </div>
+          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+            <li><strong>一般取消：</strong>請至少於服務前 <strong>24 小時</strong>於 LINE 官方帳號一對一聊天通知管理員，以便釋出名額。</li>
+            <li><strong>當日臨時請假：</strong>請立即於官方帳號留言「<strong>緊急請假＋姓名＋時段</strong>」，管理員將儘速協助調度。</li>
+            <li><strong>一般回覆時限：</strong>週一至週五 09:00–18:00（1–2 個工作天內）。</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
+            <i data-lucide="heart-handshake" class="w-4 h-4 text-rose-600"></i>
+            <span>志工感謝與榮譽分享</span>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            感謝每一位走進嘉義大林喘息咖啡的志工夥伴！您的一杯手沖咖啡與溫暖傾聽，讓家庭照顧者得以安心喘息，並同步累積長照志願服務時數。
+          </p>
+          <p class="text-[11px] text-stone-400">
+            ※ 志工榮譽榜與活動照片公開展示，均須先經當事人同意後始得刊登。
+          </p>
         </div>
       </div>
 
@@ -1205,8 +1287,10 @@
   <footer class="bg-white border-t border-stone-200 py-6 text-center text-xs text-stone-500">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-2 flex-wrap justify-center">
-        <span class="font-bold text-stone-800">志工喘息咖啡 · 長照時數認領與媒合管理系統（LINE版）</span>
-        <span class="text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded font-mono">v3.0 · 2026-12-26</span>
+        <span class="font-bold text-stone-800">嘉義大林・志工喘息咖啡（LINE版）</span>
+        <button onclick="openChangelogModal()" class="text-[10px] bg-stone-100 hover:bg-stone-200 text-stone-700 px-2 py-0.5 rounded font-mono transition" title="檢視版本更新紀錄">
+          v3.1 · 2026-12-26（更新紀錄）
+        </button>
       </div>
       <div class="flex items-center gap-3 flex-wrap justify-center">
         <span id="footer-contact-info">聯絡方式：LINE 官方帳號一對一聊天（1–2 工作天回覆）</span>
@@ -1246,7 +1330,7 @@
 
       <div class="space-y-2">
         <label class="block text-xs font-bold text-stone-700">請輸入管理員提供的專屬邀請碼：</label>
-        <input type="text" id="gate-input-invite-code" placeholder="例：COFFEE2026" 
+        <input type="text" id="gate-input-invite-code" placeholder="請輸入管理員提供之邀請碼" 
           class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono uppercase tracking-wider text-stone-900 focus:outline-none focus:border-line-500">
         <p id="gate-invite-error" class="hidden text-xs text-rose-600 font-semibold"></p>
         <p class="text-[11px] text-stone-500">
@@ -1510,8 +1594,9 @@
           <textarea id="new-good-desc" rows="3" placeholder="介紹商品成分、特色、規格或適合對象..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"></textarea>
         </div>
 
-        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900">
-          ⚠️ <strong>非線上交易聲明</strong>：本網頁僅提供新品與好物消息分享，不提供線上金錢或物品交易，發布後將自動附帶「請至喘息咖啡服務點購買」提醒。
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 space-y-1">
+          <div>⚠️ <strong>非線上交易聲明</strong>：本網頁僅提供新品與好物消息分享，不提供線上金錢或物品交易，發布後將自動附帶「請至喘息咖啡服務點購買」提醒。</div>
+          <div>📌 <strong>附件規範</strong>：僅限管理員上架/下架；圖片支援 JPG/PNG/WebP（自動最佳化），文檔支援 PDF/Word/TXT/MD（單檔上限 1.5 MB），<strong>請勿上傳含個人資料之文檔</strong>。</div>
         </div>
       </div>
 
@@ -1569,7 +1654,7 @@
     </div>
   </div>
 
-  <!-- Modal 6: 隱私權與個人資料告知 (modal-privacy, P1-4 / 8.3) -->
+  <!-- Modal 6: 隱私權與個人資料告知 (modal-privacy, P1-7 完整口徑一致版) -->
   <div id="modal-privacy" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl modal-enter space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100">
@@ -1583,18 +1668,22 @@
       </div>
 
       <div class="text-xs space-y-3 text-stone-700 leading-relaxed">
-        <p>歡迎使用「<strong>志工喘息咖啡－長照時數認領與媒合管理系統（LINE版）</strong>」。在您進行 LINE 登入前，請詳閱以下個人資料蒐集與保護告知：</p>
-        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1.5">
-          <div class="font-bold text-stone-900">1. 蒐集之個人資料項目</div>
-          <p>透過 LINE Login 僅蒐集 <strong>LINE 顯示名稱、LINE 識別碼（userId）與頭像</strong>（本系統已依最小化原則移除非必要之 email 權限）；另依志工自願填寫，保存聯絡電話、通訊地址、工作認領與長照時數紀錄。</p>
+        <p>本系統由<strong>「嘉義大林・志工喘息咖啡服務團隊」</strong>（以下簡稱本團隊）維運。請於進行 LINE 登入或申請邀請碼前詳閱以下告知事項：</p>
+        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1">
+          <div class="font-bold text-stone-900">1. 蒐集之個人資料項目與必要性</div>
+          <p><strong>• LINE Login 登入：</strong>僅蒐集 LINE 顯示名稱、LINE 識別碼（userId）與大頭貼（不蒐集 email）。</p>
+          <p><strong>• 邀請碼申請與志工資料維護：</strong>真實姓名、聯絡方式（手機電話，供服務聯繫與緊急調度）、選填之通訊地址（僅供就近通知服務），以及工作認領與長照時數紀錄。</p>
+          <p><strong>• 拒絕提供之後果：</strong>若拒絕提供必要之姓名、聯絡方式或 LINE 身分驗證，將無法完成邀請碼審核、工作排班與時數登錄。</p>
         </div>
-        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1.5">
-          <div class="font-bold text-stone-900">2. 蒐集目的與使用範圍</div>
-          <p>僅用於志工身分驗證、服務排班媒合、透過 LINE 官方帳號發送工作與時數核發通知，以及開立志願服務長照時數證明，絕不出售或提供予無關第三方。</p>
+        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1">
+          <div class="font-bold text-stone-900">2. 蒐集目的、未成年人與照片使用</div>
+          <p>僅用於志工身分驗證、服務排班、透過 LINE 官方帳號發送通知及開立長照時數證明，絕不出售或提供無關第三方。未滿 18 歲參與服務須經法定代理人同意；活動照片或榮譽榜公開姓名／照片均須另經當事人書面或訊息同意。</p>
         </div>
-        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1.5">
-          <div class="font-bold text-stone-900">3. 保存期間與刪除方式</div>
-          <p>資料保存至您退出志工服務或請求刪除為止。若需解除 LINE 綁定、查詢、更正或刪除個人資料，請透過本會 <strong>LINE 官方帳號一對一聊天</strong>聯繫管理員，我們將於 1–2 個工作天內完成處理。</p>
+        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1">
+          <div class="font-bold text-stone-900">3. 儲存地點、保存期間與查詢刪除方式</div>
+          <p><strong>• 儲存地點：</strong>現階段資料保存於使用者瀏覽器本機儲存空間及本團隊受權管理之 Google Apps Script／Google 試算表後端。</p>
+          <p><strong>• 保存期間：</strong>自加入日起至志工退出服務或提出刪除請求為止。</p>
+          <p><strong>• 權利行使：</strong>如需查詢、更正、解除 LINE 綁定或刪除個人資料，請透過<strong>「志工喘息咖啡」LINE 官方帳號一對一聊天</strong>留言申請，管理員將於週一至週五 09:00–18:00（1–2 個工作天內）完成處理並回覆確認。</p>
         </div>
       </div>
 
@@ -1606,7 +1695,38 @@
     </div>
   </div>
 
-  <!-- Modal 7: 系統管理員密碼登入 (modal-admin-pass, P0-2 無預設密碼提示) -->
+  <!-- Modal 6-2: 版本更新紀錄 (modal-changelog, P2-1) -->
+  <div id="modal-changelog" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl modal-enter space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+        <h3 class="font-black text-base text-stone-900">系統版本與更新紀錄</h3>
+        <button onclick="closeChangelogModal()" class="text-stone-400 hover:text-stone-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="text-xs space-y-3 text-stone-700 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-line-50 border border-line-200 space-y-1">
+          <div class="font-black text-line-900">v3.1 · 2026-12-26（目前版本）</div>
+          <ul class="list-disc pl-4 space-y-0.5 text-[11px]">
+            <li>P0 資安強化：關閉公開首次自設密碼入口，固定管理員密碼採 SHA-256 雜湊比對並加入失敗鎖定。</li>
+            <li>拆分「志工使用懶人包 (PDF)」公開版與管理員內部手冊。</li>
+            <li>首頁新增嘉義大林服務簡介、取消規則、緊急聯絡與志工感謝區。</li>
+            <li>好物分享支援圖片/文檔上傳與範例展示；全體推播升級為圖片＋多行文字視窗。</li>
+            <li>完整修訂隱私權與個人資料告知聲明與統一 3 步驟加入文案。</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1">
+          <div class="font-bold text-stone-800">v3.0 · 2026-12-26</div>
+          <p class="text-[11px] text-stone-600">移除前端密鑰與 Sandbox、串接 LINE 官方帳號 QR/加好友連結與 GAS Webhook、加入過期工作自動歸檔。</p>
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeChangelogModal()" class="px-4 py-2 bg-stone-900 text-white font-bold text-xs rounded-xl">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: 系統管理員密碼登入 (modal-admin-pass, P0-1 已關閉首次自設密碼) -->
   <div id="modal-admin-pass" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-enter space-y-4">
       <div class="text-center">
@@ -1615,10 +1735,10 @@
       </div>
 
       <div class="space-y-2">
-        <input type="password" id="input-admin-pass-modal" placeholder="請輸入管理員密碼" autocomplete="current-password"
+        <input type="password" id="input-admin-pass-modal" placeholder="請輸入系統管理員密碼" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter') submitAdminPasswordLogin();"
           class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono focus:outline-none focus:border-stone-800">
-        <input type="password" id="input-admin-pass-confirm" placeholder="首次設定：請再次確認新密碼（至少 8 碼）" autocomplete="new-password"
-          class="hidden w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono focus:outline-none focus:border-stone-800">
+        <p id="admin-pass-lockout-msg" class="hidden text-xs text-rose-600 font-bold text-center"></p>
       </div>
 
       <div class="space-y-2 pt-2">
@@ -1713,7 +1833,9 @@
     // ==========================================
     // 1. 全域配置與預設資料庫 (LINE版 v3.0 · 資安止血與官方帳號規格)
     // ==========================================
-    const APP_VERSION = 'v3.0 (2026-12-26)';
+    const APP_VERSION = 'v3.1 (2026-12-26)';
+    // 資安規範 P0-1：固定系統管理員密碼之 SHA-256 雜湊值（嚴禁存放明文，亦不再接受訪客首次自行設定密碼）
+    const FIXED_ADMIN_PASS_HASH = 'adfb7ae6a78d7b000285d454599557cae9b669635f82301af70e8df9b667bcf2';
     const LINE_CONFIG = {
       channelId: '2011859834',
       // 資安規範 P0-1：前端嚴禁存放任何 Channel Secret，密鑰僅存於後端環境變數
@@ -1741,8 +1863,8 @@
       email: '',
       address: '',
       requireInvitation: true,
-      // 資安規範 P0-2：不內建明文預設密碼，僅儲存 SHA-256 雜湊值
-      adminPassHash: '',
+      // 資安規範 P0-1/P0-2：預設即鎖定為固定密碼 SHA-256 雜湊值，不允許未授權訪客首次自設密碼
+      adminPassHash: FIXED_ADMIN_PASS_HASH,
       oaConfig: {
         oaName: '志工喘息咖啡 LINE 官方帳號',
         oaAddUrl: 'https://lin.ee/NdMnFXB',
@@ -2056,6 +2178,7 @@
           adminProfile = {
             ...DEFAULT_ADMIN_PROFILE,
             ...parsed,
+            adminPassHash: parsed.adminPassHash || FIXED_ADMIN_PASS_HASH,
             oaConfig: {
               ...DEFAULT_ADMIN_PROFILE.oaConfig,
               ...(parsed.oaConfig || {})
@@ -2578,9 +2701,24 @@
 
       if (visibleTasks.length === 0) {
         grid.innerHTML =
-          '<div class="col-span-full bg-white rounded-3xl p-8 border border-stone-200 text-center space-y-2">' +
-            '<div class="text-sm font-bold text-stone-700">目前尚無開放認領的服務工作</div>' +
-            '<p class="text-xs text-stone-500">所有歷史或已過期工作已自動歸檔結束。新工作開放時將由 LINE 官方帳號通知已綁定志工！</p>' +
+          '<div class="col-span-full bg-white rounded-3xl p-5 border border-orange-200/80 space-y-3">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700 border border-stone-200">服務內容範例（目前暫無開放認領梯次）</span>' +
+              '<span class="text-[11px] text-stone-400">以管理員公告為準</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">' +
+              '<div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">' +
+                '<div class="font-bold text-stone-900">☕ 吧台助手與手沖服務（範例）</div>' +
+                '<div class="text-stone-600">地點：嘉義縣大林鎮喘息咖啡據點</div>' +
+                '<div class="text-stone-500">常見時段：09:00–12:00（約 3 小時）</div>' +
+              '</div>' +
+              '<div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">' +
+                '<div class="font-bold text-stone-900">💛 長者樂齡陪伴與傾聽（範例）</div>' +
+                '<div class="text-stone-600">地點：嘉義縣大林鎮喘息咖啡據點</div>' +
+                '<div class="text-stone-500">常見時段：14:00–17:00（約 3 小時）</div>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-[11px] text-stone-500 text-center">已過期工作已自動結束歸檔；新梯次開放時將由管理員於 LINE 官方帳號通知已綁定志工。</p>' +
           '</div>';
         lucide.createIcons();
         return;
@@ -3297,15 +3435,37 @@
       });
     }
 
+    function getSampleGoodForDisplay() {
+      const sampleText = '【嘉義大林・志工喘息咖啡 好物分享範例說明】\n品名：大林手沖濾掛咖啡包（中深焙 10入）\n分類：咖啡豆 / 咖啡包\n實體購買據點：嘉義縣大林鎮喘息咖啡實體服務點\n\n※ 聲明：本網頁僅提供好物與新品消息分享，不提供任何線上金錢或物品交易，請親洽喘息咖啡實體服務點選購。';
+      const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(sampleText);
+      return {
+        id: 'GOOD-SAMPLE-PREVIEW',
+        name: '大林手沖濾掛咖啡包（中深焙 10入）',
+        category: '咖啡豆 / 咖啡包',
+        location: '嘉義縣大林鎮喘息咖啡服務點',
+        imageUrl: './icons/icon-512.png',
+        docDataUrl: dataUrl,
+        docName: '大林手沖濾掛咖啡_商品說明範例.txt (1 KB)',
+        docUrl: '',
+        description: '【展示範例】嚴選台灣高山水洗豆新鮮烘焙，香氣溫潤回甘，適合長輩與照顧者午後共享喘息時光。管理員於後台發布正式好物後將自動取代此範例。',
+        status: 'active',
+        createdAt: '展示範例',
+        isDemo: true
+      };
+    }
+
     function renderGatewayGoods(category = 'all') {
       updateGoodFilterButtons('gateway-good-filters', category);
       const grid = document.getElementById('gateway-goods-grid');
       if (!grid) return;
+      const realAll = getVisibleGoods('all');
       const items = getVisibleGoods(category);
       const countEl = document.getElementById('gateway-good-total-count');
-      if (countEl) countEl.textContent = getVisibleGoods('all').length;
+      if (countEl) countEl.textContent = realAll.length;
 
-      if (items.length === 0) {
+      if (realAll.length === 0 && (category === 'all' || category === '咖啡豆 / 咖啡包')) {
+        grid.innerHTML = buildGoodCardHtml(getSampleGoodForDisplay());
+      } else if (items.length === 0) {
         grid.innerHTML =
           '<div class="bg-white rounded-3xl p-6 border border-stone-200 text-center space-y-1.5">' +
             '<div class="text-sm font-bold text-stone-700">目前尚無此分類之好物新品消息</div>' +
@@ -4255,63 +4415,89 @@
       document.getElementById('modal-privacy').classList.add('hidden');
     }
 
+    function openChangelogModal() {
+      document.getElementById('modal-changelog').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeChangelogModal() {
+      document.getElementById('modal-changelog').classList.add('hidden');
+    }
+
+    const ADMIN_FAIL_KEY = 'respite_coffee_admin_fail_state_v1';
+    function getAdminFailState() {
+      try {
+        return JSON.parse(localStorage.getItem(ADMIN_FAIL_KEY) || '{"count":0,"lockUntil":0}');
+      } catch (e) { return { count: 0, lockUntil: 0 }; }
+    }
+    function saveAdminFailState(st) {
+      localStorage.setItem(ADMIN_FAIL_KEY, JSON.stringify(st));
+    }
+
     function openAdminPasswordModal() {
       const passInput = document.getElementById('input-admin-pass-modal');
-      const confirmInput = document.getElementById('input-admin-pass-confirm');
-      const subtitle = document.getElementById('admin-pass-modal-subtitle');
+      const lockEl = document.getElementById('admin-pass-lockout-msg');
       passInput.value = '';
-      if (confirmInput) confirmInput.value = '';
-
-      if (!adminProfile.adminPassHash) {
-        if (subtitle) subtitle.textContent = '首次啟用管理後台：請設定一組高強度管理員密碼（至少 8 碼）';
-        if (confirmInput) confirmInput.classList.remove('hidden');
-      } else {
-        if (subtitle) subtitle.textContent = '請輸入系統管理員密碼以進入管理後台';
-        if (confirmInput) confirmInput.classList.add('hidden');
+      const st = getAdminFailState();
+      if (st.lockUntil && Date.now() < st.lockUntil) {
+        const sec = Math.ceil((st.lockUntil - Date.now()) / 1000);
+        if (lockEl) {
+          lockEl.textContent = '🔒 登入失敗次數過多，請於 ' + sec + ' 秒後再試。';
+          lockEl.classList.remove('hidden');
+        }
+      } else if (lockEl) {
+        lockEl.classList.add('hidden');
       }
       document.getElementById('modal-admin-pass').classList.remove('hidden');
+      setTimeout(() => passInput.focus(), 80);
     }
     function closeAdminPasswordModal() { document.getElementById('modal-admin-pass').classList.add('hidden'); }
 
     async function submitAdminPasswordLogin() {
+      const st = getAdminFailState();
+      const lockEl = document.getElementById('admin-pass-lockout-msg');
+      if (st.lockUntil && Date.now() < st.lockUntil) {
+        const sec = Math.ceil((st.lockUntil - Date.now()) / 1000);
+        if (lockEl) {
+          lockEl.textContent = '🔒 登入失敗次數過多，請於 ' + sec + ' 秒後再試。';
+          lockEl.classList.remove('hidden');
+        }
+        return;
+      }
+
       const val = document.getElementById('input-admin-pass-modal').value.trim();
-      const confirmEl = document.getElementById('input-admin-pass-confirm');
       if (!val) {
-        alert('請輸入管理員密碼！');
+        alert('請輸入系統管理員密碼！');
         return;
       }
 
-      // 首次設定高強度密碼（不內建任何預設密碼）
-      if (!adminProfile.adminPassHash) {
-        if (val.length < 8) {
-          alert('為確保系統安全，管理員密碼長度至少需 8 碼！');
-          return;
-        }
-        const confirmVal = confirmEl ? confirmEl.value.trim() : '';
-        if (val !== confirmVal) {
-          alert('兩次輸入的密碼不一致，請重新確認！');
-          return;
-        }
-        adminProfile.adminPassHash = await sha256Hex(val);
-        saveAdminProfile(adminProfile);
-        closeAdminPasswordModal();
-        loginAsAdmin({
-          lineUserId: adminProfile.lineUserId || 'U_ADMIN_COFFEE_MASTER',
-          displayName: adminProfile.name || '系統管理員'
-        });
-        showToast('🔒 管理員密碼已安全設定（SHA-256 雜湊儲存）並登入！', 'success');
-        return;
-      }
-
+      // 資安規範 P0-1：一律比對 SHA-256 雜湊值，不再接受訪客首次自設密碼
+      const expectedHash = adminProfile.adminPassHash || FIXED_ADMIN_PASS_HASH;
       const inputHash = await sha256Hex(val);
-      if (inputHash === adminProfile.adminPassHash) {
+      if (inputHash === expectedHash) {
+        saveAdminFailState({ count: 0, lockUntil: 0 });
+        if (lockEl) lockEl.classList.add('hidden');
         closeAdminPasswordModal();
         loginAsAdmin({
           lineUserId: adminProfile.lineUserId || 'U_ADMIN_COFFEE_MASTER',
           displayName: adminProfile.name || '系統管理員'
         });
       } else {
-        alert('密碼錯誤，請重新確認！');
+        st.count = (st.count || 0) + 1;
+        if (st.count >= 5) {
+          st.lockUntil = Date.now() + 60 * 1000;
+          st.count = 0;
+          saveAdminFailState(st);
+          if (lockEl) {
+            lockEl.textContent = '🔒 密碼連續錯誤 5 次，已暫時鎖定 60 秒！';
+            lockEl.classList.remove('hidden');
+          }
+        } else {
+          saveAdminFailState(st);
+          if (lockEl) {
+            lockEl.textContent = '密碼錯誤（尚餘 ' + (5 - st.count) + ' 次嘗試機會）';
+            lockEl.classList.remove('hidden');
+          }
+        }
       }
     }
 
