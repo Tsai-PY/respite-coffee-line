@@ -403,24 +403,66 @@
         </div>
       </div>
 
-      <!-- 即時工作公佈欄 (訪客瀏覽與預覽) -->
-      <div>
-        <div class="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
-          <div>
-            <h2 class="text-xl font-black text-stone-900 tracking-tight flex items-center gap-2">
-              <i data-lucide="clipboard-list" class="w-5 h-5 text-coffee-700"></i>
-              <span>即時服務工作看板</span>
-            </h2>
-            <p class="text-xs text-stone-500">歡迎點閱各項長照喘息咖啡服務內容，登入後即可線上認領</p>
+      <!-- 雙欄公佈欄：左側志工工作發布 ＆ 右側好物分享發布 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左欄：志工工作發布公佈欄 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+            <div>
+              <h2 class="text-xl font-black text-stone-900 tracking-tight flex items-center gap-2">
+                <i data-lucide="clipboard-list" class="w-5 h-5 text-coffee-700"></i>
+                <span>志工工作發布</span>
+              </h2>
+              <p class="text-xs text-stone-500">點閱長照喘息咖啡服務內容，登入後即可線上認領</p>
+            </div>
+            <div class="text-xs font-bold text-stone-500">
+              共 <span id="gateway-task-total-count" class="text-stone-900 font-black">0</span> 項工作
+            </div>
           </div>
-          <div class="text-xs font-bold text-stone-500">
-            共 <span id="gateway-task-total-count" class="text-stone-900 font-black">0</span> 項工作
+
+          <div id="gateway-tasks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 動態載入工作卡片 -->
           </div>
         </div>
 
-        <div id="gateway-tasks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <!-- 動態載入工作卡片 -->
+        <!-- 右欄：好物分享發布公佈欄 -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+            <div>
+              <h2 class="text-xl font-black text-stone-900 tracking-tight flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-700"></i>
+                <span>好物分享發布</span>
+              </h2>
+              <p class="text-xs text-stone-500">有機營養商品 · 長照優選物件 · 咖啡豆 / 咖啡包新品消息</p>
+            </div>
+            <div class="text-xs font-bold text-stone-500">
+              共 <span id="gateway-good-total-count" class="text-emerald-700 font-black">0</span> 則分享
+            </div>
+          </div>
+
+          <!-- 非線上交易重要聲明條 -->
+          <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 text-xs leading-relaxed flex items-start gap-2.5 shadow-2xs">
+            <i data-lucide="store" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+            <div>
+              <span class="font-black text-amber-900">【公益消息分享聲明】</span>
+              本網頁<strong>僅提供好物與新品消息分享，不提供任何線上金錢或物品交易</strong>；如需購買，請親洽<strong>喘息咖啡實體服務點</strong>選購。
+            </div>
+          </div>
+
+          <!-- 好物分類篩選 -->
+          <div class="flex flex-wrap items-center gap-1.5" id="gateway-good-filters">
+            <button onclick="renderGatewayGoods('all')" data-gcat="all" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-900 text-white transition">全部</button>
+            <button onclick="renderGatewayGoods('有機營養商品')" data-gcat="有機營養商品" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">有機營養</button>
+            <button onclick="renderGatewayGoods('長照優選物件')" data-gcat="長照優選物件" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">長照優選</button>
+            <button onclick="renderGatewayGoods('咖啡豆 / 咖啡包')" data-gcat="咖啡豆 / 咖啡包" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">咖啡豆/包</button>
+          </div>
+
+          <div id="gateway-goods-grid" class="space-y-4">
+            <!-- 動態載入好物分享卡片 -->
+          </div>
         </div>
+
       </div>
 
     </section>
@@ -507,29 +549,67 @@
         </div>
       </div>
 
-      <!-- 志工認領工作區塊 -->
-      <div class="space-y-4">
-        
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-stone-200">
-          <div>
-            <h2 class="text-xl font-black text-stone-900 tracking-tight flex items-center gap-2">
-              <i data-lucide="calendar-check" class="w-5 h-5 text-coffee-700"></i>
-              <span>喘息咖啡志工工作公佈欄</span>
-            </h2>
-            <p class="text-xs text-stone-500">點選合適服務時段進行認領，嚴格落實名額控管防呆</p>
+      <!-- 雙欄公佈欄：左側志工工作發布 ＆ 右側好物分享發布 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左欄：志工工作公佈欄 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
+            <div>
+              <h2 class="text-xl font-black text-stone-900 tracking-tight flex items-center gap-2">
+                <i data-lucide="calendar-check" class="w-5 h-5 text-coffee-700"></i>
+                <span>志工工作發布</span>
+              </h2>
+              <p class="text-xs text-stone-500">點選合適服務時段進行認領，嚴格落實名額控管防呆</p>
+            </div>
+
+            <!-- 分類篩選按鈕 -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="filterVolunteerTasks('all')" id="filter-btn-all" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white transition">全部</button>
+              <button onclick="filterVolunteerTasks('open')" id="filter-btn-open" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">開放認領</button>
+              <button onclick="filterVolunteerTasks('full')" id="filter-btn-full" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">已額滿</button>
+            </div>
           </div>
 
-          <!-- 分類篩選按鈕 -->
-          <div class="flex items-center gap-2">
-            <button onclick="filterVolunteerTasks('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white transition">全部工作</button>
-            <button onclick="filterVolunteerTasks('open')" id="filter-btn-open" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">開放認領</button>
-            <button onclick="filterVolunteerTasks('full')" id="filter-btn-full" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">已額滿</button>
+          <!-- 志工工作卡片網格 -->
+          <div id="volunteer-tasks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 動態載入志工工作卡片 -->
           </div>
         </div>
 
-        <!-- 志工工作卡片網格 -->
-        <div id="volunteer-tasks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <!-- 動態載入志工工作卡片 -->
+        <!-- 右欄：好物分享公佈欄 -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+            <div>
+              <h2 class="text-xl font-black text-stone-900 tracking-tight flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-700"></i>
+                <span>好物分享發布</span>
+              </h2>
+              <p class="text-xs text-stone-500">有機營養商品 · 長照優選物件 · 咖啡豆 / 咖啡包</p>
+            </div>
+            <div class="text-xs font-bold text-stone-500">
+              共 <span id="volunteer-good-total-count" class="text-emerald-700 font-black">0</span> 則分享
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 text-xs leading-relaxed flex items-start gap-2.5 shadow-2xs">
+            <i data-lucide="store" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+            <div>
+              <span class="font-black text-amber-900">【公益消息分享聲明】</span>
+              本網頁<strong>僅提供消息分享，不提供線上金錢或物品交易</strong>，請至<strong>喘息咖啡服務點</strong>現場購買。
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" id="volunteer-good-filters">
+            <button onclick="renderVolunteerGoods('all')" data-gcat="all" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-900 text-white transition">全部</button>
+            <button onclick="renderVolunteerGoods('有機營養商品')" data-gcat="有機營養商品" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">有機營養</button>
+            <button onclick="renderVolunteerGoods('長照優選物件')" data-gcat="長照優選物件" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">長照優選</button>
+            <button onclick="renderVolunteerGoods('咖啡豆 / 咖啡包')" data-gcat="咖啡豆 / 咖啡包" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition">咖啡豆/包</button>
+          </div>
+
+          <div id="volunteer-goods-grid" class="space-y-4">
+            <!-- 動態載入好物分享卡片 -->
+          </div>
         </div>
 
       </div>
@@ -591,6 +671,12 @@
           class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
           <i data-lucide="calendar" class="w-4 h-4"></i>
           <span>工作公告發布</span>
+        </button>
+
+        <button onclick="switchAdminTab('goods')" id="admin-tab-btn-goods" 
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-700"></i>
+          <span>好物分享發布</span>
         </button>
 
         <button onclick="switchAdminTab('claims')" id="admin-tab-btn-claims" 
@@ -821,6 +907,49 @@
           </div>
         </div>
 
+      </div>
+
+      <!-- 分頁 3-2: 好物分享發布管理 (goods) -->
+      <div id="admin-view-goods" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-black text-lg text-stone-900 flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-700"></i>
+                <span>好物分享消息發布管理</span>
+              </h3>
+              <p class="text-xs text-stone-500">分享有機營養商品、長照優選物件、咖啡豆或咖啡包新訊（僅供消息分享，不提供線上交易，請至喘息咖啡服務點購買）</p>
+            </div>
+
+            <button onclick="openNewGoodModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>發布新好物消息</span>
+            </button>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0"></i>
+            <span>所有好物分享卡片均會自動標示「僅供消息分享，本網頁不提供線上金錢或物品交易，請至喘息咖啡服務點購買」。</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-stone-200 text-stone-500 font-medium bg-stone-50">
+                  <th class="py-3 px-3">商品名稱與簡介</th>
+                  <th class="py-3 px-3">商品分類</th>
+                  <th class="py-3 px-3">實體購買服務點</th>
+                  <th class="py-3 px-3">發布時間</th>
+                  <th class="py-3 px-3">顯示狀態</th>
+                  <th class="py-3 px-3 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="admin-goods-tbody" class="divide-y divide-stone-100">
+                <!-- 動態載入好物分享清單 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <!-- 分頁 4: 認領派工與時數審核 (claims) -->
@@ -1296,6 +1425,66 @@
     </div>
   </div>
 
+  <!-- Modal 4-2: 發布新好物分享消息 (modal-new-good) -->
+  <div id="modal-new-good" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl modal-enter space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+        <h3 class="font-black text-base text-stone-900 flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-700"></i>
+          <span>發布好物分享新消息</span>
+        </h3>
+        <button onclick="closeNewGoodModal()" class="text-stone-400 hover:text-stone-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">好物名稱 <span class="text-rose-500">*</span></label>
+          <input type="text" id="new-good-name" placeholder="例：阿里山手沖濾掛咖啡包（中深焙 10入）" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-bold">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">商品分類 <span class="text-rose-500">*</span></label>
+            <select id="new-good-category" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl">
+              <option value="有機營養商品">有機營養商品</option>
+              <option value="長照優選物件">長照優選物件</option>
+              <option value="咖啡豆 / 咖啡包">咖啡豆 / 咖啡包</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">實體購買服務點 <span class="text-rose-500">*</span></label>
+            <input type="text" id="new-good-location" value="喘息咖啡服務點" placeholder="例：大林喘息咖啡服務點" class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">商品照片網址（選填）</label>
+          <input type="url" id="new-good-image" placeholder="https://..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono">
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">特色與新品說明 <span class="text-rose-500">*</span></label>
+          <textarea id="new-good-desc" rows="3" placeholder="介紹商品成分、特色、規格或適合對象..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl"></textarea>
+        </div>
+
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900">
+          ⚠️ <strong>非線上交易聲明</strong>：本網頁僅提供新品與好物消息分享，不提供線上金錢或物品交易，發布後將自動附帶「請至喘息咖啡服務點購買」提醒。
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-stone-100 flex gap-2">
+        <button onclick="handleCreateGood()" class="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition shadow-sm">
+          確認發布好物消息
+        </button>
+        <button onclick="closeNewGoodModal()" class="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition">
+          取消
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal 5: 長照時數榮譽卡與證明書 (modal-certificate) -->
   <div id="modal-certificate" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl modal-enter space-y-5 text-center relative border-4 border-double border-coffee-200">
@@ -1658,6 +1847,44 @@
           完成時間: '',
           審核備註: '志工線上提出認領申請'
         }
+      ],
+      goods: [
+        {
+          id: 'GOOD-DEMO-01',
+          name: '大林手沖濾掛咖啡包（中深焙 10入）',
+          category: '咖啡豆 / 咖啡包',
+          location: '喘息咖啡實體服務點',
+          imageUrl: '',
+          description: '嚴選台灣高山水洗豆新鮮烘焙，香氣溫潤回甘，適合長輩與照顧者午後共享喘息時光。',
+          status: 'active',
+          createdAt: '2026/12/26 10:00',
+          createdBy: '系統管理員',
+          isDemo: true
+        },
+        {
+          id: 'GOOD-DEMO-02',
+          name: '有機黑芝麻高鈣營養沖泡粉',
+          category: '有機營養商品',
+          location: '喘息咖啡實體服務點',
+          imageUrl: '',
+          description: '100% 無糖有機低溫研磨，無人工添加物，適合銀髮族日常補充鈣質與膳食纖維。',
+          status: 'active',
+          createdAt: '2026/12/26 10:05',
+          createdBy: '系統管理員',
+          isDemo: true
+        },
+        {
+          id: 'GOOD-DEMO-03',
+          name: '防滑好握長照輔具湯匙組',
+          category: '長照優選物件',
+          location: '喘息咖啡實體服務點',
+          imageUrl: '',
+          description: '加粗人體工學矽膠防滑握柄，減輕長輩手部施力負擔，可調整角度方便日常進食。',
+          status: 'active',
+          createdAt: '2026/12/26 10:10',
+          createdBy: '系統管理員',
+          isDemo: true
+        }
       ]
     };
 
@@ -1685,6 +1912,9 @@
           if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.tasks)) {
             if (!Array.isArray(parsed.invitations)) {
               parsed.invitations = JSON.parse(JSON.stringify(DEFAULT_DATA.invitations));
+            }
+            if (!Array.isArray(parsed.goods)) {
+              parsed.goods = JSON.parse(JSON.stringify(DEFAULT_DATA.goods));
             }
             db = parsed;
             return db;
@@ -2153,6 +2383,7 @@
           claimAdminBtn.classList.toggle('hidden', !!adminProfile.isBound);
         }
         renderGatewayTasks();
+        renderGatewayGoods('all');
       } else if (appState.authRole === 'volunteer') {
         gatewayEl.classList.add('hidden');
         volunteerEl.classList.remove('hidden');
@@ -2200,7 +2431,7 @@
 
     function switchAdminTab(tab) {
       appState.adminTab = tab;
-      const tabs = ['invitations', 'volunteers', 'tasks', 'claims', 'weekly', 'settings'];
+      const tabs = ['invitations', 'volunteers', 'tasks', 'goods', 'claims', 'weekly', 'settings'];
       tabs.forEach(t => {
         const btn = document.getElementById('admin-tab-btn-' + t);
         const view = document.getElementById('admin-view-' + t);
@@ -2337,6 +2568,7 @@
       document.getElementById('vol-task-count').textContent = approvedApps.length;
 
       renderVolunteerTaskCards('all');
+      renderVolunteerGoods('all');
       renderMyClaims(user);
     }
 
@@ -2546,6 +2778,7 @@
       renderAdminInvitations();
       renderAdminVolunteers();
       renderAdminTasks();
+      renderAdminGoods();
       renderAdminClaims();
       renderAdminSettings();
       renderAdminWeeklyReport();
@@ -2885,6 +3118,202 @@
       saveDatabase(db);
       renderAdminTasks();
       showToast('工作公告已刪除。', 'info');
+    }
+
+    // --- 好物分享發布與渲染 (僅供消息分享，不提供線上交易) ---
+    function getVisibleGoods(category = 'all') {
+      const list = Array.isArray(db.goods) ? db.goods : [];
+      return list.filter(g => {
+        if (g.status !== 'active') return false;
+        if (!IS_DEMO_MODE && g.isDemo) return false;
+        if (category !== 'all' && g.category !== category) return false;
+        return true;
+      });
+    }
+
+    function buildGoodCardHtml(good) {
+      let catStyle = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (good.category === '長照優選物件') catStyle = 'bg-sky-100 text-sky-800 border-sky-200';
+      else if (good.category === '咖啡豆 / 咖啡包') catStyle = 'bg-coffee-100 text-coffee-900 border-coffee-200';
+
+      return (
+        '<div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200 hover:shadow-md transition space-y-3">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' + catStyle + '">' + (good.isDemo ? '【示範】' : '') + escapeHtml(good.category) + '</span>' +
+            '<span class="text-[11px] text-stone-400 font-mono">' + escapeHtml(good.createdAt || '') + '</span>' +
+          '</div>' +
+          (good.imageUrl ? ('<div class="rounded-2xl overflow-hidden border border-stone-100 bg-stone-50 max-h-44 flex items-center justify-center"><img src="' + escapeHtml(good.imageUrl) + '" alt="' + escapeHtml(good.name) + '" class="w-full h-44 object-cover"></div>') : '') +
+          '<div>' +
+            '<h3 class="font-black text-base text-stone-900">' + escapeHtml(good.name) + '</h3>' +
+            '<p class="text-xs text-stone-600 mt-1 leading-relaxed">' + escapeHtml(good.description) + '</p>' +
+          '</div>' +
+          '<div class="pt-2.5 border-t border-stone-100 space-y-1.5 text-xs">' +
+            '<div class="flex items-center gap-1.5 text-stone-700 font-bold">' +
+              '<i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>' +
+              '<span>實體購買據點：' + escapeHtml(good.location || '喘息咖啡服務點') + '</span>' +
+            '</div>' +
+            '<div class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-semibold flex items-center gap-1.5">' +
+              '<i data-lucide="info" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>' +
+              '<span>僅提供消息分享，無線上交易 · 請至喘息咖啡服務點現場購買</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function updateGoodFilterButtons(containerId, activeCat) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.querySelectorAll('button[data-gcat]').forEach(btn => {
+        const isAct = btn.getAttribute('data-gcat') === activeCat;
+        btn.className = isAct
+          ? 'px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-900 text-white transition'
+          : 'px-2.5 py-1 rounded-xl text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition';
+      });
+    }
+
+    function renderGatewayGoods(category = 'all') {
+      updateGoodFilterButtons('gateway-good-filters', category);
+      const grid = document.getElementById('gateway-goods-grid');
+      if (!grid) return;
+      const items = getVisibleGoods(category);
+      const countEl = document.getElementById('gateway-good-total-count');
+      if (countEl) countEl.textContent = getVisibleGoods('all').length;
+
+      if (items.length === 0) {
+        grid.innerHTML =
+          '<div class="bg-white rounded-3xl p-6 border border-stone-200 text-center space-y-1.5">' +
+            '<div class="text-sm font-bold text-stone-700">目前尚無此分類之好物新品消息</div>' +
+            '<p class="text-xs text-stone-500">管理員發布新好物後將即時顯示於此，歡迎親臨喘息咖啡服務點參觀選購！</p>' +
+          '</div>';
+      } else {
+        grid.innerHTML = items.map(buildGoodCardHtml).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function renderVolunteerGoods(category = 'all') {
+      updateGoodFilterButtons('volunteer-good-filters', category);
+      const grid = document.getElementById('volunteer-goods-grid');
+      if (!grid) return;
+      const items = getVisibleGoods(category);
+      const countEl = document.getElementById('volunteer-good-total-count');
+      if (countEl) countEl.textContent = getVisibleGoods('all').length;
+
+      if (items.length === 0) {
+        grid.innerHTML =
+          '<div class="bg-white rounded-3xl p-6 border border-stone-200 text-center space-y-1.5">' +
+            '<div class="text-sm font-bold text-stone-700">目前尚無此分類之好物新品消息</div>' +
+            '<p class="text-xs text-stone-500">本網頁僅供消息分享、不提供線上交易，請至喘息咖啡服務點選購。</p>' +
+          '</div>';
+      } else {
+        grid.innerHTML = items.map(buildGoodCardHtml).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function renderAdminGoods() {
+      const tbody = document.getElementById('admin-goods-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      const list = Array.isArray(db.goods) ? db.goods : [];
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-stone-400">尚未發布任何好物分享消息</td></tr>';
+        return;
+      }
+      list.forEach(good => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-stone-50 transition';
+        const isActive = good.status === 'active';
+        tr.innerHTML =
+          '<td class="py-3 px-3">' +
+            '<div class="font-bold text-stone-900">' + escapeHtml(good.name) + (good.isDemo ? ' <span class="text-[9px] px-1 bg-stone-100 rounded">示範</span>' : '') + '</div>' +
+            '<div class="text-[11px] text-stone-400 line-clamp-1">' + escapeHtml(good.description) + '</div>' +
+          '</td>' +
+          '<td class="py-3 px-3 font-semibold text-stone-700">' + escapeHtml(good.category) + '</td>' +
+          '<td class="py-3 px-3 text-stone-600">' + escapeHtml(good.location || '喘息咖啡服務點') + '</td>' +
+          '<td class="py-3 px-3 font-mono text-[11px] text-stone-400">' + escapeHtml(good.createdAt || '-') + '</td>' +
+          '<td class="py-3 px-3">' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600') + '">' +
+              (isActive ? '公開分享中' : '已下架') +
+            '</span>' +
+          '</td>' +
+          '<td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">' +
+            '<button onclick="toggleGoodStatus(\'' + good.id + '\')" class="text-coffee-700 hover:text-coffee-900 text-[11px] font-semibold">' + (isActive ? '下架' : '重新上架') + '</button>' +
+            '<button onclick="deleteGood(\'' + good.id + '\')" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">刪除</button>' +
+          '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openNewGoodModal() {
+      document.getElementById('new-good-name').value = '';
+      document.getElementById('new-good-category').value = '有機營養商品';
+      document.getElementById('new-good-location').value = '喘息咖啡服務點';
+      document.getElementById('new-good-image').value = '';
+      document.getElementById('new-good-desc').value = '';
+      document.getElementById('modal-new-good').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeNewGoodModal() {
+      document.getElementById('modal-new-good').classList.add('hidden');
+    }
+
+    function handleCreateGood() {
+      const name = document.getElementById('new-good-name').value.trim();
+      const category = document.getElementById('new-good-category').value;
+      const location = document.getElementById('new-good-location').value.trim();
+      const imageUrl = document.getElementById('new-good-image').value.trim();
+      const description = document.getElementById('new-good-desc').value.trim();
+
+      if (!name || !location || !description) {
+        alert('請填寫完整的好物名稱、實體購買服務點及特色說明！');
+        return;
+      }
+
+      if (!Array.isArray(db.goods)) db.goods = [];
+      const newGood = {
+        id: 'GOOD-' + formatDate(new Date(), 'compactDate') + '-' + Math.floor(100 + Math.random() * 900),
+        name,
+        category,
+        location,
+        imageUrl,
+        description,
+        status: 'active',
+        createdAt: formatDate(new Date()),
+        createdBy: adminProfile.name || '系統管理員',
+        isDemo: false
+      };
+
+      db.goods.unshift(newGood);
+      saveDatabase(db);
+      closeNewGoodModal();
+      renderAdminGoods();
+      renderGatewayGoods('all');
+      renderVolunteerGoods('all');
+      showToast('🛍️ 好物分享【' + name + '】已發布！（僅供消息分享，無線上交易）', 'success');
+    }
+
+    function toggleGoodStatus(goodId) {
+      const g = (db.goods || []).find(x => x.id === goodId);
+      if (!g) return;
+      g.status = g.status === 'active' ? 'hidden' : 'active';
+      saveDatabase(db);
+      renderAdminGoods();
+      renderGatewayGoods('all');
+      renderVolunteerGoods('all');
+      showToast('已更新好物狀態為：' + (g.status === 'active' ? '公開分享中' : '已下架'), 'info');
+    }
+
+    function deleteGood(goodId) {
+      if (!confirm('確定要刪除此則好物分享消息嗎？')) return;
+      db.goods = (db.goods || []).filter(x => x.id !== goodId);
+      saveDatabase(db);
+      renderAdminGoods();
+      renderGatewayGoods('all');
+      renderVolunteerGoods('all');
+      showToast('已刪除該則好物分享消息。', 'info');
     }
 
     // --- 認領派工與時數審核 (claims) ---
