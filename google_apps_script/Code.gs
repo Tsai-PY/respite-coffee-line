@@ -138,7 +138,15 @@ function doPost(e) {
     const action = payload.action;
     switch (action) {
       case 'pushBroadcast':
-        return handlePushBroadcast(ss, payload.userIds || [], payload.message || '', payload.eventId);
+        return handlePushBroadcast(
+          ss,
+          payload.userIds || [],
+          payload.message || '',
+          payload.eventId,
+          payload.imageUrl || '',
+          payload.imageBase64 || '',
+          payload.imageMime || 'image/jpeg'
+        );
       case 'pushClaimEvent':
         return handlePushClaimEvent(ss, payload);
       case 'registerLineUser':
@@ -291,7 +299,18 @@ function isDuplicatePush(ss, eventId, recipientId) {
   return logs.some(l => String(l.事件ID) === String(eventId) && String(l.收件人ID) === String(recipientId) && l.結果狀態 === 'SUCCESS');
 }
 
-function handlePushBroadcast(ss, userIds, message, eventId) {
+function saveBase64ImageToDrivePublicUrl(base64Data, mimeType) {
+  const folderName = '志工喘息咖啡_推播圖片';
+  const folders = DriveApp.getFoldersByName(folderName);
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+  const decoded = Utilities.base64Decode(base64Data);
+  const blob = Utilities.newBlob(decoded, mimeType || 'image/jpeg', 'broadcast_' + Date.now() + '.jpg');
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://lh3.googleusercontent.com/d/' + file.getId();
+}
+
+function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase64, imageMime) {
   const accessToken = getEnv('LINE_OA_ACCESS_TOKEN', '');
   if (!accessToken) {
     return jsonResponse({ success: false, message: '後端尚未設定 LINE_OA_ACCESS_TOKEN' });
@@ -317,19 +336,39 @@ function handlePushBroadcast(ss, userIds, message, eventId) {
     return jsonResponse({ success: false, message: '發送則數超過本月剩餘額度！' });
   }
 
+  // 組裝 LINE 訊息陣列（同一次 Multicast 含圖片＋文字仍只計 1 則/人）
+  const messages = [];
+  let finalImageUrl = String(imageUrl || '').trim();
+  if (!finalImageUrl && imageBase64) {
+    finalImageUrl = saveBase64ImageToDrivePublicUrl(imageBase64, imageMime);
+  }
+  if (finalImageUrl && finalImageUrl.indexOf('https://') === 0) {
+    messages.push({
+      type: 'image',
+      originalContentUrl: finalImageUrl,
+      previewImageUrl: finalImageUrl
+    });
+  }
+  if (message && String(message).trim()) {
+    messages.push({ type: 'text', text: String(message).trim() });
+  }
+  if (messages.length === 0) {
+    return jsonResponse({ success: false, message: '公告文字與圖片不可同時為空！' });
+  }
+
   const resp = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/multicast', {
     method: 'post',
     contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + accessToken },
     payload: JSON.stringify({
       to: validIds,
-      messages: [{ type: 'text', text: message }]
+      messages: messages
     }),
     muteHttpExceptions: true
   });
   const ok = resp.getResponseCode() === 200;
-  logPushEvent(ss, eventId || ('BC_' + Date.now()), 'Multicast', 'BATCH(' + validIds.length + ')', ok ? validIds.length : 0, ok ? 'SUCCESS' : 'FAILED', ok ? '' : resp.getContentText());
-  return jsonResponse({ success: ok, sentCount: ok ? validIds.length : 0, message: ok ? '推播成功' : resp.getContentText() });
+  logPushEvent(ss, eventId || ('BC_' + Date.now()), finalImageUrl ? 'Multicast(圖+文)' : 'Multicast', 'BATCH(' + validIds.length + ')', ok ? validIds.length : 0, ok ? 'SUCCESS' : 'FAILED', ok ? '' : resp.getContentText());
+  return jsonResponse({ success: ok, sentCount: ok ? validIds.length : 0, imageUrl: finalImageUrl, message: ok ? '推播成功' : resp.getContentText() });
 }
 
 function handlePushClaimEvent(ss, payload) {
