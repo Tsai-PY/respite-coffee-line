@@ -1445,7 +1445,7 @@
       oaConfig: {
         oaName: '志工喘息咖啡 LINE 官方帳號',
         oaAddUrl: 'https://lin.ee/NdMnFXB',
-        oaQrUrl: './icons/oa-qr.png',
+        oaQrUrl: 'https://tsai-py.github.io/respite-coffee-line/icons/oa-qr.png',
         replyHint: '週一至週五 09:00–18:00（1–2 個工作天內）',
         groupInviteUrl: '',
         monthlyLimit: 200,
@@ -3215,7 +3215,7 @@
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
       setVal('setting-oa-name', oa.oaName);
       setVal('setting-oa-add-url', oa.oaAddUrl || 'https://lin.ee/NdMnFXB');
-      setVal('setting-oa-qr-url', oa.oaQrUrl);
+      setVal('setting-oa-qr-url', oa.oaQrUrl || 'https://tsai-py.github.io/respite-coffee-line/icons/oa-qr.png');
       setVal('setting-oa-reply-hint', oa.replyHint);
       setVal('setting-oa-group-url', oa.groupInviteUrl);
       setVal('setting-oa-monthly-limit', oa.monthlyLimit || 200);
