@@ -1459,9 +1459,50 @@
           </div>
         </div>
 
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">商品照片網址（選填）</label>
-          <input type="url" id="new-good-image" placeholder="https://..." class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono">
+        <!-- 新增圖片（支援本機上傳自動壓縮或貼上網址） -->
+        <div class="p-3 bg-stone-50 border border-stone-200 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="font-bold text-stone-700 flex items-center gap-1.5">
+              <i data-lucide="image" class="w-4 h-4 text-emerald-700"></i>
+              <span>商品圖片（選填）</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="document.getElementById('new-good-image-file').click()" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold transition">
+                📷 選擇圖片檔
+              </button>
+              <button type="button" id="btn-clear-good-image" onclick="clearGoodImageUpload()" class="hidden px-2 py-1 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-lg text-[11px] font-bold transition">
+                清除
+              </button>
+            </div>
+            <input type="file" id="new-good-image-file" accept="image/*" onchange="handleGoodImageFileChange(event)" class="hidden">
+          </div>
+          <div id="new-good-image-preview-wrap" class="hidden rounded-xl overflow-hidden border border-stone-200 bg-white">
+            <img id="new-good-image-preview" src="" alt="商品圖片預覽" class="w-full max-h-40 object-cover">
+          </div>
+          <input type="url" id="new-good-image" placeholder="或貼上外部圖片網址 https://..." class="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl font-mono">
+        </div>
+
+        <!-- 新增文檔附件（支援上傳 PDF / Word / TXT / MD 或貼上雲端連結） -->
+        <div class="p-3 bg-stone-50 border border-stone-200 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="font-bold text-stone-700 flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-4 h-4 text-coffee-700"></i>
+              <span>商品說明文檔（選填，PDF / Word / TXT / MD）</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="document.getElementById('new-good-doc-file').click()" class="px-2.5 py-1 bg-stone-900 hover:bg-black text-white rounded-lg text-[11px] font-bold transition">
+                📄 選擇文檔
+              </button>
+              <button type="button" id="btn-clear-good-doc" onclick="clearGoodDocUpload()" class="hidden px-2 py-1 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-lg text-[11px] font-bold transition">
+                清除
+              </button>
+            </div>
+            <input type="file" id="new-good-doc-file" accept=".pdf,.doc,.docx,.txt,.md,.odt" onchange="handleGoodDocFileChange(event)" class="hidden">
+          </div>
+          <div id="new-good-doc-info" class="hidden px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold flex items-center justify-between gap-2">
+            <span id="new-good-doc-name" class="truncate"></span>
+          </div>
+          <input type="url" id="new-good-doc-url" placeholder="或貼上雲端文檔連結（如 Google Drive / PDF 網址，大於 1.5MB 建議用連結）" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl font-mono">
         </div>
 
         <div>
@@ -3136,17 +3177,30 @@
       if (good.category === '長照優選物件') catStyle = 'bg-sky-100 text-sky-800 border-sky-200';
       else if (good.category === '咖啡豆 / 咖啡包') catStyle = 'bg-coffee-100 text-coffee-900 border-coffee-200';
 
+      const docHtml = good.docDataUrl
+        ? ('<a href="' + good.docDataUrl + '" download="' + escapeHtml(good.docName || (good.name + '_說明文檔')) + '" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-coffee-50 hover:bg-coffee-100 text-coffee-900 border border-coffee-200 text-[11px] font-bold transition">' +
+            '<i data-lucide="file-text" class="w-3.5 h-3.5 text-coffee-700"></i>' +
+            '<span>下載 / 檢視說明文檔：' + escapeHtml(good.docName || '商品說明檔') + '</span>' +
+          '</a>')
+        : (good.docUrl
+            ? ('<a href="' + escapeHtml(good.docUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-coffee-50 hover:bg-coffee-100 text-coffee-900 border border-coffee-200 text-[11px] font-bold transition">' +
+                '<i data-lucide="external-link" class="w-3.5 h-3.5 text-coffee-700"></i>' +
+                '<span>開啟商品說明文檔</span>' +
+              '</a>')
+            : '');
+
       return (
         '<div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200 hover:shadow-md transition space-y-3">' +
           '<div class="flex items-center justify-between gap-2">' +
             '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' + catStyle + '">' + (good.isDemo ? '【示範】' : '') + escapeHtml(good.category) + '</span>' +
             '<span class="text-[11px] text-stone-400 font-mono">' + escapeHtml(good.createdAt || '') + '</span>' +
           '</div>' +
-          (good.imageUrl ? ('<div class="rounded-2xl overflow-hidden border border-stone-100 bg-stone-50 max-h-44 flex items-center justify-center"><img src="' + escapeHtml(good.imageUrl) + '" alt="' + escapeHtml(good.name) + '" class="w-full h-44 object-cover"></div>') : '') +
+          (good.imageUrl ? ('<div class="rounded-2xl overflow-hidden border border-stone-100 bg-stone-50 max-h-48 flex items-center justify-center"><img src="' + escapeHtml(good.imageUrl) + '" alt="' + escapeHtml(good.name) + '" class="w-full max-h-48 object-cover"></div>') : '') +
           '<div>' +
             '<h3 class="font-black text-base text-stone-900">' + escapeHtml(good.name) + '</h3>' +
-            '<p class="text-xs text-stone-600 mt-1 leading-relaxed">' + escapeHtml(good.description) + '</p>' +
+            '<p class="text-xs text-stone-600 mt-1 leading-relaxed whitespace-pre-line">' + escapeHtml(good.description) + '</p>' +
           '</div>' +
+          (docHtml ? ('<div>' + docHtml + '</div>') : '') +
           '<div class="pt-2.5 border-t border-stone-100 space-y-1.5 text-xs">' +
             '<div class="flex items-center gap-1.5 text-stone-700 font-bold">' +
               '<i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>' +
@@ -3227,7 +3281,12 @@
         const isActive = good.status === 'active';
         tr.innerHTML =
           '<td class="py-3 px-3">' +
-            '<div class="font-bold text-stone-900">' + escapeHtml(good.name) + (good.isDemo ? ' <span class="text-[9px] px-1 bg-stone-100 rounded">示範</span>' : '') + '</div>' +
+            '<div class="font-bold text-stone-900 flex items-center gap-1.5 flex-wrap">' +
+              '<span>' + escapeHtml(good.name) + '</span>' +
+              (good.isDemo ? '<span class="text-[9px] px-1 bg-stone-100 rounded">示範</span>' : '') +
+              (good.imageUrl ? '<span class="text-[9px] px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded">🖼️ 含圖</span>' : '') +
+              ((good.docDataUrl || good.docUrl) ? '<span class="text-[9px] px-1.5 py-0.5 bg-coffee-50 text-coffee-800 border border-coffee-200 rounded">📄 含文檔</span>' : '') +
+            '</div>' +
             '<div class="text-[11px] text-stone-400 line-clamp-1">' + escapeHtml(good.description) + '</div>' +
           '</td>' +
           '<td class="py-3 px-3 font-semibold text-stone-700">' + escapeHtml(good.category) + '</td>' +
@@ -3246,12 +3305,89 @@
       });
     }
 
+    let pendingGoodImageDataUrl = '';
+    let pendingGoodDocDataUrl = '';
+    let pendingGoodDocName = '';
+
+    function handleGoodImageFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('請選擇圖片檔案（JPG / PNG / WebP）！');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 720;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingGoodImageDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('new-good-image-preview').src = pendingGoodImageDataUrl;
+          document.getElementById('new-good-image-preview-wrap').classList.remove('hidden');
+          document.getElementById('btn-clear-good-image').classList.remove('hidden');
+          showToast('📷 商品圖片已載入並自動最佳化！', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearGoodImageUpload() {
+      pendingGoodImageDataUrl = '';
+      const f = document.getElementById('new-good-image-file');
+      if (f) f.value = '';
+      document.getElementById('new-good-image-preview').src = '';
+      document.getElementById('new-good-image-preview-wrap').classList.add('hidden');
+      document.getElementById('btn-clear-good-image').classList.add('hidden');
+    }
+
+    function handleGoodDocFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const maxBytes = 1.5 * 1024 * 1024; // 1.5 MB
+      if (file.size > maxBytes) {
+        alert('此文檔大小超過 1.5 MB（目前 ' + (file.size / 1024 / 1024).toFixed(2) + ' MB）。\n\n為確保瀏覽器儲存穩定，請將大型文檔上傳至 Google Drive 後，把分享連結貼在下方的「雲端文檔連結」欄位即可！');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingGoodDocDataUrl = e.target.result;
+        pendingGoodDocName = file.name;
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        document.getElementById('new-good-doc-name').textContent = '📄 已附加文檔：' + file.name + ' (' + sizeKb + ' KB)';
+        document.getElementById('new-good-doc-info').classList.remove('hidden');
+        document.getElementById('btn-clear-good-doc').classList.remove('hidden');
+        showToast('📄 說明文檔【' + file.name + '】已附加！', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearGoodDocUpload() {
+      pendingGoodDocDataUrl = '';
+      pendingGoodDocName = '';
+      const f = document.getElementById('new-good-doc-file');
+      if (f) f.value = '';
+      document.getElementById('new-good-doc-name').textContent = '';
+      document.getElementById('new-good-doc-info').classList.add('hidden');
+      document.getElementById('btn-clear-good-doc').classList.add('hidden');
+    }
+
     function openNewGoodModal() {
       document.getElementById('new-good-name').value = '';
       document.getElementById('new-good-category').value = '有機營養商品';
       document.getElementById('new-good-location').value = '喘息咖啡服務點';
       document.getElementById('new-good-image').value = '';
+      document.getElementById('new-good-doc-url').value = '';
       document.getElementById('new-good-desc').value = '';
+      clearGoodImageUpload();
+      clearGoodDocUpload();
       document.getElementById('modal-new-good').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -3264,7 +3400,8 @@
       const name = document.getElementById('new-good-name').value.trim();
       const category = document.getElementById('new-good-category').value;
       const location = document.getElementById('new-good-location').value.trim();
-      const imageUrl = document.getElementById('new-good-image').value.trim();
+      const imageUrlInput = document.getElementById('new-good-image').value.trim();
+      const docUrlInput = document.getElementById('new-good-doc-url').value.trim();
       const description = document.getElementById('new-good-desc').value.trim();
 
       if (!name || !location || !description) {
@@ -3278,7 +3415,10 @@
         name,
         category,
         location,
-        imageUrl,
+        imageUrl: pendingGoodImageDataUrl || imageUrlInput,
+        docDataUrl: pendingGoodDocDataUrl || '',
+        docName: pendingGoodDocName || '',
+        docUrl: docUrlInput,
         description,
         status: 'active',
         createdAt: formatDate(new Date()),
@@ -3286,8 +3426,16 @@
         isDemo: false
       };
 
-      db.goods.unshift(newGood);
-      saveDatabase(db);
+      try {
+        db.goods.unshift(newGood);
+        saveDatabase(db);
+      } catch (err) {
+        db.goods.shift();
+        alert('儲存空間不足，請縮減附件大小或改用雲端連結貼上！');
+        return;
+      }
+      clearGoodImageUpload();
+      clearGoodDocUpload();
       closeNewGoodModal();
       renderAdminGoods();
       renderGatewayGoods('all');
