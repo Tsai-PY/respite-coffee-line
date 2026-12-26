@@ -1,11 +1,12 @@
-const CACHE_NAME = 'respite-coffee-line-pwa-v3';
+const CACHE_NAME = 'respite-coffee-line-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/oa-qr.png'
 ];
 
 self.addEventListener('install', (event) => {

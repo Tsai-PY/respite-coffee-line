@@ -1440,7 +1440,7 @@
       oaConfig: {
         oaName: '志工喘息咖啡 LINE 官方帳號',
         oaAddUrl: '',
-        oaQrUrl: '',
+        oaQrUrl: './icons/oa-qr.png',
         replyHint: '週一至週五 09:00–18:00（1–2 個工作天內）',
         groupInviteUrl: '',
         monthlyLimit: 200,
@@ -3183,14 +3183,10 @@
       const homeQrImg = document.getElementById('home-oa-qr-img');
       const homeQrPlaceholder = document.getElementById('home-oa-qr-placeholder');
       if (homeQrImg && homeQrPlaceholder) {
-        if (oa.oaQrUrl) {
-          homeQrImg.src = oa.oaQrUrl;
-          homeQrImg.classList.remove('hidden');
-          homeQrPlaceholder.classList.add('hidden');
-        } else {
-          homeQrImg.classList.add('hidden');
-          homeQrPlaceholder.classList.remove('hidden');
-        }
+        const qrSrc = oa.oaQrUrl || './icons/oa-qr.png';
+        homeQrImg.src = qrSrc;
+        homeQrImg.classList.remove('hidden');
+        homeQrPlaceholder.classList.add('hidden');
       }
       const footerContact = document.getElementById('footer-contact-info');
       if (footerContact) footerContact.textContent = '聯絡方式：' + (oa.oaName || 'LINE 官方帳號') + ' 一對一聊天（' + (oa.replyHint || '1–2 工作天回覆') + '）';
