@@ -846,23 +846,29 @@
         </div>
 
         <!-- 數據統計卡片 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
-            <div class="text-xs text-stone-500 font-medium">官方志工邀請碼</div>
-            <div class="text-2xl font-black text-line-800 mt-1 font-mono tracking-wider" id="metric-invites-code">COFFEE2026</div>
-            <div class="text-[11px] text-stone-400 mt-1">全系統單一通用專屬碼</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white px-4 py-2 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
+              <span class="text-xs text-stone-500 font-medium shrink-0">官方志工邀請碼</span>
+              <span class="text-[11px] text-stone-400 truncate">· 全系統單一通用專屬碼</span>
+            </div>
+            <div class="text-xl font-black text-line-800 mt-0.5 leading-tight font-mono tracking-wider truncate" id="metric-invites-code">COFFEE2026</div>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
-            <div class="text-xs text-stone-500 font-medium">已透過此邀請碼加入志工</div>
-            <div class="text-2xl font-black text-line-700 mt-1 num-font" id="metric-invites-joined">0</div>
-            <div class="text-[11px] text-line-600 mt-1">已成功綁定之 LINE 會員</div>
+          <div class="bg-white px-4 py-2 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
+              <span class="text-xs text-stone-500 font-medium shrink-0">已透過此邀請碼加入志工</span>
+              <span class="text-[11px] text-line-600 truncate">· 已成功綁定之 LINE 會員</span>
+            </div>
+            <div class="text-xl font-black text-line-700 mt-0.5 leading-tight num-font truncate" id="metric-invites-joined">0</div>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs">
-            <div class="text-xs text-stone-500 font-medium">邀請碼管理狀態</div>
-            <div class="text-2xl font-black text-emerald-600 mt-1" id="metric-invites-active">正常使用中</div>
-            <div class="text-[11px] text-stone-400 mt-1">單一邀請碼驗證模式</div>
+          <div class="bg-white px-4 py-2 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
+              <span class="text-xs text-stone-500 font-medium shrink-0">邀請碼管理狀態</span>
+              <span class="text-[11px] text-stone-400 truncate">· 單一邀請碼驗證模式</span>
+            </div>
+            <div class="text-xl font-black text-emerald-600 mt-0.5 leading-tight truncate" id="metric-invites-active">正常使用中</div>
           </div>
         </div>
 
