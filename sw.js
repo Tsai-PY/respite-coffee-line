@@ -1,4 +1,4 @@
-const CACHE_NAME = 'respite-coffee-line-pwa-v25';
+const CACHE_NAME = 'respite-coffee-line-pwa-v26';
 const APP_SHELL = [
   './',
   './index.html',
