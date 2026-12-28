@@ -87,7 +87,7 @@ const htmlContent = `<!DOCTYPE html>
       <ol>
         <li><strong>加入官方帳號申請：</strong>掃描首頁 QR Code 或點選 <code>https://lin.ee/NdMnFXB</code> 加入「志工喘息咖啡」LINE 官方帳號，於一對一聊天留言（真實姓名、聯絡方式、想加入原因）。</li>
         <li><strong>取得專屬邀請碼：</strong>經管理員審核後，將於一對一聊天回覆您專屬邀請碼（回覆時限：週一至週五 09:00–18:00，1–2 個工作天內）。</li>
-        <li><strong>回網站輸入邀請碼並以 LINE 登入綁定：</strong>開啟網站輸入邀請碼並點選「以 LINE 帳號登入」，完成綁定即可認領服務工作。</li>
+        <li><strong>回網站輸入邀請碼並以 LINE 登入綁定：</strong>開啟網站輸入邀請碼並點選「以 LINE 帳號登入」（若尚未加官方帳號好友，登入畫面會自動引導點選「加入好友」，以確保收得到所有公告推播），完成綁定即可認領服務工作。</li>
       </ol>
     </div>
 

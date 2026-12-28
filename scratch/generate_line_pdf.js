@@ -327,7 +327,7 @@ const htmlContent = `<!DOCTYPE html>
     <h2>2.1 加入官方帳號與 LINE 登入綁定</h2>
     <ol>
       <li><strong>加入官方帳號申請邀請碼：</strong>掃描首頁 QR Code 或點選 <code>https://lin.ee/NdMnFXB</code> 加入「志工喘息咖啡」LINE 官方帳號，於一對一聊天室留言（真實姓名、聯絡方式、想加入原因），管理員審核後將回覆官方專屬邀請碼。</li>
-      <li><strong>LINE 一鍵登入：</strong>開啟 <code>https://tsai-py.github.io/respite-coffee-line/</code>，點擊「LINE 帳號登入」並授權讀取顯示名稱、大頭貼與 User ID（不蒐集 Email）。</li>
+      <li><strong>LINE 一鍵登入與自動引導加好友：</strong>開啟 <code>https://tsai-py.github.io/respite-coffee-line/</code>，點擊「LINE 帳號登入」並授權讀取顯示名稱、大頭貼與 User ID（不蒐集 Email）；若尚未加入「志工喘息咖啡」官方帳號好友，系統已啟用 <code>bot_prompt=aggressive</code> 自動跳出加好友提示頁，點選「加入好友」即可同步接收後續群發與私訊通知。</li>
       <li><strong>輸入邀請碼開通：</strong>若點擊管理員分享的專屬連結（含 <code>?invite=...</code>）將自動開通；直接登入者請於彈窗輸入邀請碼並點選「驗證邀請碼並正式加入」，加入後資料立即自動同步至雲端。</li>
     </ol>
 
@@ -396,7 +396,7 @@ const htmlContent = `<!DOCTYPE html>
     <h2>3.6 統計報表與系統設定</h2>
     <ul>
       <li><strong>統計報表：</strong>自動彙整總核發時數、出勤人次與待結算時數，支援 <strong>UTF-8 BOM Excel (CSV) 匯出</strong>（繁體中文不亂碼）與 A4 橫向列印。</li>
-      <li><strong>系統設定：</strong>管理官方帳號連結與 QR Code、GAS 雲端後端網址、每月推播額度、管理員 LINE 帳號綁定，以及完整 JSON 資料庫備份與還原。</li>
+      <li><strong>系統設定：</strong>管理官方帳號連結與 QR Code、GAS 雲端後端網址、每月推播額度、管理員 LINE 帳號綁定與 JSON 資料庫備份還原；另請於 LINE Developers Console 的 LINE Login 頻道（<code>2011859834</code>）→「Basic settings」→「Linked LINE Official Account」連結「志工喘息咖啡」，以啟用登入時自動引導加好友。</li>
     </ul>
   </section>
 
@@ -419,8 +419,13 @@ const htmlContent = `<!DOCTYPE html>
       因系統支援 PWA 離線快取，電腦版請按 <code>Ctrl + F5</code> 強制重新整理，手機版請完全關閉網頁分頁後重新開啟即可載入最新版本。
     </div>
 
+    <div class="alert-box tip">
+      <div class="alert-title">Q4：為什麼志工已經登入網站，卻沒有收到 LINE 官方帳號群發推播？</div>
+      依 LINE 規定，必須先將「志工喘息咖啡」官方帳號（<code>https://lin.ee/NdMnFXB</code>）加為好友才收得到推播。請對方點擊加好友連結，或重新按一次「LINE 帳號登入」依自動跳出的引導加入好友即可。
+    </div>
+
     <div class="alert-box pink">
-      <div class="alert-title">Q4：好物分享區可以在網路上直接付款購買嗎？</div>
+      <div class="alert-title">Q5：好物分享區可以在網路上直接付款購買嗎？</div>
       絕對不行！⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙。如需了解或選購，請親洽喘息咖啡實體服務據點。
     </div>
 
