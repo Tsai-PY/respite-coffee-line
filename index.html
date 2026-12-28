@@ -1010,10 +1010,16 @@
               <p class="text-xs text-stone-500">分享有機營養商品、長照優選物件、咖啡豆或咖啡包新訊（僅供消息分享，不提供線上交易，請至喘息咖啡服務點購買）</p>
             </div>
 
-            <button onclick="openNewGoodModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>發布新好物消息</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="openNewGoodModal()" class="px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-sm">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>發布新好物消息</span>
+              </button>
+              <button onclick="triggerBroadcastAnnouncement()" class="px-5 py-3 rounded-2xl bg-stone-900 hover:bg-black text-white font-black text-base sm:text-lg flex items-center justify-center gap-2 transition shadow-md">
+                <i data-lucide="send" class="w-5 h-5 text-line-400"></i>
+                <span>發送全體公告推播（含預估則數確認）</span>
+              </button>
+            </div>
           </div>
 
           <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center gap-2">
@@ -1213,10 +1219,6 @@
             <button onclick="saveOaAndBackendSettings()" class="px-4 py-2 bg-line-600 hover:bg-line-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
               <i data-lucide="save" class="w-4 h-4"></i>
               <span>儲存官方帳號與後端設定</span>
-            </button>
-            <button onclick="triggerBroadcastAnnouncement()" class="px-4 py-2 bg-stone-900 hover:bg-black text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="send" class="w-4 h-4 text-line-400"></i>
-              <span>發送全體公告推播（含預估則數確認）</span>
             </button>
           </div>
         </div>
@@ -1767,24 +1769,24 @@
     </div>
   </div>
 
-  <!-- Modal 7-2: 發送全體公告推播 (modal-broadcast，支援圖片＋多行文字) -->
+  <!-- Modal 7-2: 發送全體公告推播 (modal-broadcast，支援圖片＋多行文字，大字體版) -->
   <div id="modal-broadcast" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl modal-enter space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl modal-enter space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100">
-        <h3 class="font-black text-base text-stone-900 flex items-center gap-2">
-          <i data-lucide="send" class="w-5 h-5 text-line-600"></i>
+        <h3 class="font-black text-lg sm:text-xl text-stone-900 flex items-center gap-2">
+          <i data-lucide="send" class="w-6 h-6 text-line-600"></i>
           <span>發送全體公告推播（支援圖片＋文字）</span>
         </h3>
         <button onclick="closeBroadcastModal()" class="text-stone-400 hover:text-stone-600">
-          <i data-lucide="x" class="w-5 h-5"></i>
+          <i data-lucide="x" class="w-6 h-6"></i>
         </button>
       </div>
 
       <!-- 預估則數與發送範圍提示卡 -->
-      <div class="p-3.5 rounded-2xl bg-line-50 border border-line-200 text-xs text-line-950 space-y-2">
+      <div class="p-4 rounded-2xl bg-line-50 border border-line-200 text-sm text-line-950 space-y-2">
         <div>
           <label class="block font-bold text-line-900 mb-1">推播發送範圍：</label>
-          <select id="bc-send-mode" onchange="updateBroadcastTargetInfo()" class="w-full px-3 py-2 bg-white border border-line-300 rounded-xl font-bold text-stone-800">
+          <select id="bc-send-mode" onchange="updateBroadcastTargetInfo()" class="w-full px-3 py-2.5 bg-white border border-line-300 rounded-xl font-bold text-stone-800">
             <option value="oa_all">LINE 官方帳號全體好友（推薦，自動涵蓋所有已加好友者）</option>
             <option value="bound_only">僅系統已綁定之真實 LINE 志工（自動排除示範帳號）</option>
           </select>
@@ -1797,57 +1799,57 @@
           <span>本月剩餘推播額度：</span>
           <span class="font-mono">剩餘 <span id="bc-remain-count" class="text-line-800">200</span> 則（已用 <span id="bc-est-count" class="text-amber-700">0</span> 則）</span>
         </div>
-        <p class="text-[11px] text-stone-600 pt-0.5">💡 同一則推播同時附加「圖片＋文字」在 LINE 計費中仍只算 <strong>1 則 / 人</strong>。</p>
+        <p class="text-xs text-stone-600 pt-0.5">💡 同一則推播同時附加「圖片＋文字」在 LINE 計費中仍只算 <strong>1 則 / 人</strong>。</p>
       </div>
 
-      <div class="space-y-3 text-xs">
+      <div class="space-y-4 text-sm">
         <!-- 公告文字 -->
         <div>
-          <label class="block font-bold text-stone-700 mb-1">公告文字內容 <span class="text-stone-400 font-normal">（文字與圖片至少填寫一項）</span></label>
+          <label class="block font-bold text-stone-800 mb-1.5">公告文字內容 <span class="text-stone-400 font-normal text-xs">（文字與圖片至少填寫一項）</span></label>
           <textarea id="bc-message-text" rows="4" oninput="updateBroadcastPreview()" placeholder="請輸入要發送給全體志工的公告內容（支援換行）..."
-            class="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl leading-relaxed"></textarea>
+            class="w-full px-3.5 py-3 bg-stone-50 border border-stone-200 rounded-xl leading-relaxed"></textarea>
         </div>
 
         <!-- 自動附加之固定防詐騙句預覽（唯讀，管理員無法刪除或修改） -->
-        <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
-          <div class="flex items-center justify-between text-[11px] font-black text-amber-950">
-            <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-700"></i>系統自動附加防詐騙句（不可修改或刪除）</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px]">強制附加</span>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-2">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-black text-amber-950">
+            <span class="flex items-center gap-1.5"><i data-lucide="lock" class="w-4 h-4 text-amber-700"></i>系統自動附加防詐騙句（不可修改或刪除）</span>
+            <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-xs">強制附加</span>
           </div>
-          <pre id="bc-final-preview" class="whitespace-pre-wrap font-sans text-[11px] text-stone-800 bg-white/90 border border-amber-200 rounded-xl p-2.5 leading-relaxed select-none">⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙</pre>
+          <pre id="bc-final-preview" class="whitespace-pre-wrap font-sans text-sm text-stone-900 bg-white/95 border border-amber-200 rounded-xl p-3 leading-relaxed select-none">⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙</pre>
         </div>
 
         <!-- 附加圖片 -->
-        <div class="p-3 bg-stone-50 border border-stone-200 rounded-2xl space-y-2">
+        <div class="p-3.5 bg-stone-50 border border-stone-200 rounded-2xl space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <label class="font-bold text-stone-700 flex items-center gap-1.5">
-              <i data-lucide="image" class="w-4 h-4 text-line-600"></i>
+            <label class="font-bold text-stone-800 flex items-center gap-1.5">
+              <i data-lucide="image" class="w-5 h-5 text-line-600"></i>
               <span>附加公告圖片（選填）</span>
             </label>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="document.getElementById('bc-image-file').click()" class="px-2.5 py-1 bg-line-600 hover:bg-line-700 text-white rounded-lg text-[11px] font-bold transition">
+              <button type="button" onclick="document.getElementById('bc-image-file').click()" class="px-3.5 py-1.5 bg-line-600 hover:bg-line-700 text-white rounded-xl text-xs sm:text-sm font-bold transition">
                 📷 選擇圖片檔
               </button>
-              <button type="button" id="btn-clear-bc-image" onclick="clearBroadcastImage()" class="hidden px-2 py-1 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-lg text-[11px] font-bold transition">
+              <button type="button" id="btn-clear-bc-image" onclick="clearBroadcastImage()" class="hidden px-3 py-1.5 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-xl text-xs sm:text-sm font-bold transition">
                 清除
               </button>
             </div>
             <input type="file" id="bc-image-file" accept="image/*" onchange="handleBroadcastImageFileChange(event)" class="hidden">
           </div>
           <div id="bc-image-preview-wrap" class="hidden rounded-xl overflow-hidden border border-stone-200 bg-white">
-            <img id="bc-image-preview" src="" alt="推播圖片預覽" class="w-full max-h-44 object-contain bg-stone-100">
+            <img id="bc-image-preview" src="" alt="推播圖片預覽" class="w-full max-h-48 object-contain bg-stone-100">
           </div>
           <input type="url" id="bc-image-url" oninput="previewBroadcastImageUrl()" placeholder="或貼上公開 HTTPS 圖片網址 https://..."
-            class="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl font-mono">
+            class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl font-mono">
         </div>
       </div>
 
-      <div class="pt-3 border-t border-stone-100 flex gap-2">
-        <button id="btn-submit-broadcast" onclick="submitBroadcastAnnouncement()" class="flex-1 py-2.5 bg-stone-900 hover:bg-black text-white font-bold text-xs rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
-          <i data-lucide="send" class="w-3.5 h-3.5 text-line-400"></i>
+      <div class="pt-3 border-t border-stone-100 flex gap-2.5">
+        <button id="btn-submit-broadcast" onclick="submitBroadcastAnnouncement()" class="flex-1 py-3 bg-stone-900 hover:bg-black text-white font-black text-base rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-5 h-5 text-line-400"></i>
           <span>確認發送全體公告推播</span>
         </button>
-        <button onclick="closeBroadcastModal()" class="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition">
+        <button onclick="closeBroadcastModal()" class="px-5 py-3 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm rounded-2xl transition">
           取消
         </button>
       </div>
