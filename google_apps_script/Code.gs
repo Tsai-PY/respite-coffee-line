@@ -119,6 +119,8 @@ function doGet(e) {
     switch (action) {
       case 'getPublicData':
         return handleGetPublicData(ss);
+      case 'getCloudState':
+        return handleGetCloudState(ss);
       case 'verifyInviteCode':
         return handleVerifyInviteCode(ss, e.parameter.code);
       case 'lineOAuthExchange':
@@ -164,6 +166,12 @@ function doPost(e) {
         return handlePushClaimEvent(ss, payload);
       case 'registerLineUser':
         return handleRegisterLineUser(ss, payload);
+      case 'saveCloudState':
+        return handleSaveCloudState(ss, payload);
+      case 'upsertVolunteer':
+        return handleUpsertVolunteer(ss, payload);
+      case 'upsertApplication':
+        return handleUpsertApplication(ss, payload);
       default:
         return jsonResponse({ success: false, message: '未知的 POST 請求動作: ' + action });
     }
@@ -521,4 +529,217 @@ function getSheetDataAsObjects(sheet) {
 
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ==========================================
+// 7. 跨裝置雲端資料庫同步 (AppState + 試算表同步)
+// ==========================================
+function getOrCreateAppStateSheet(ss) {
+  let sheet = ss.getSheetByName('AppState');
+  if (!sheet) {
+    sheet = ss.insertSheet('AppState');
+    sheet.getRange(1, 1, 1, 4).setValues([['key', 'chunk', 'updatedAt', 'version']]);
+    sheet.getRange(1, 1, 1, 4).setBackground('#1c1917').setFontColor('#ffffff').setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function readCloudStateObject(ss) {
+  const sheet = ss.getSheetByName('AppState');
+  if (!sheet) return { state: null, updatedAt: '' };
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { state: null, updatedAt: '' };
+  const rows = sheet.getRange(2, 1, lastRow - 1, 4).getValues();
+  let jsonStr = '';
+  let updatedAt = '';
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === 'db_chunk') {
+      jsonStr += String(rows[i][1] || '');
+      if (rows[i][2]) updatedAt = String(rows[i][2]);
+    }
+  }
+  if (!jsonStr) return { state: null, updatedAt: '' };
+  try {
+    return { state: JSON.parse(jsonStr), updatedAt: updatedAt };
+  } catch (e) {
+    return { state: null, updatedAt: '' };
+  }
+}
+
+function writeCloudStateObject(ss, stateObj) {
+  const sheet = getOrCreateAppStateSheet(ss);
+  const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
+  const jsonStr = JSON.stringify(stateObj);
+  const CHUNK_SIZE = 40000; // 安全低於 Google 試算表單一儲存格 50,000 字元上限
+  const rows = [];
+  for (let offset = 0; offset < jsonStr.length; offset += CHUNK_SIZE) {
+    rows.push(['db_chunk', jsonStr.substring(offset, offset + CHUNK_SIZE), nowStr, 'v3.2']);
+  }
+  if (rows.length === 0) {
+    rows.push(['db_chunk', '{}', nowStr, 'v3.2']);
+  }
+  if (sheet.getLastRow() > 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).clearContent();
+  }
+  sheet.getRange(2, 1, rows.length, 4).setValues(rows);
+  syncSummarySheets(ss, stateObj);
+  return nowStr;
+}
+
+function syncSummarySheets(ss, stateObj) {
+  try {
+    if (!stateObj) return;
+    // 同步 Invitations 工作表（供管理員在試算表直接檢視）
+    const sheetInvites = ss.getSheetByName('Invitations');
+    if (sheetInvites && Array.isArray(stateObj.invitations) && stateObj.invitations.length > 0) {
+      const inv = stateObj.invitations[0];
+      if (sheetInvites.getLastRow() > 1) {
+        sheetInvites.getRange(2, 1, sheetInvites.getLastRow() - 1, 10).clearContent();
+      }
+      sheetInvites.getRange(2, 1, 1, 10).setValues([[
+        inv.code || 'DALINCOFFEE2027',
+        inv.title || '官方唯一志工專屬邀請碼',
+        inv.type || 'unified',
+        0,
+        Number(inv.usedCount || 0),
+        inv.createdAt || '',
+        inv.createdBy || '系統管理員',
+        inv.status || 'active',
+        inv.note || '',
+        JSON.stringify(inv.usedBy || [])
+      ]]);
+    }
+    // 同步 Users 工作表（供管理員在試算表直接檢視志工名單）
+    const sheetUsers = ss.getSheetByName('Users');
+    if (sheetUsers && Array.isArray(stateObj.users)) {
+      const volunteers = stateObj.users.filter(u => u && u.角色 === 'volunteer');
+      if (sheetUsers.getLastRow() > 1) {
+        sheetUsers.getRange(2, 1, sheetUsers.getLastRow() - 1, 14).clearContent();
+      }
+      if (volunteers.length > 0) {
+        const userRows = volunteers.map(u => [
+          u.lineUserId || '',
+          u.displayName || '',
+          u.pictureUrl || '',
+          u.志工姓名 || u.displayName || '',
+          u.手機號碼 || '',
+          u.通訊地址 || '',
+          u.生日 || '',
+          u.角色 || 'volunteer',
+          u.資格狀態 || '已核准',
+          u.邀請碼 || 'DALINCOFFEE2027',
+          u.加入時間 || '',
+          Number(u.累計已兌換長照時數 || 0),
+          Number(u.進行中未兌換時數 || 0),
+          '已綁定'
+        ]);
+        sheetUsers.getRange(2, 1, userRows.length, 14).setValues(userRows);
+      }
+    }
+  } catch (e) {
+    // 摘要同步失敗不影響主狀態儲存
+  }
+}
+
+function handleGetCloudState(ss) {
+  const result = readCloudStateObject(ss);
+  return jsonResponse({
+    success: true,
+    hasData: !!result.state,
+    state: result.state,
+    updatedAt: result.updatedAt
+  });
+}
+
+function handleSaveCloudState(ss, payload) {
+  const state = payload && payload.state;
+  if (!state || typeof state !== 'object') {
+    return jsonResponse({ success: false, message: '缺少要同步的資料庫狀態 (state)' });
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const updatedAt = writeCloudStateObject(ss, state);
+    return jsonResponse({ success: true, updatedAt: updatedAt });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleUpsertVolunteer(ss, payload) {
+  const vol = payload && payload.user;
+  if (!vol || !vol.lineUserId) {
+    return jsonResponse({ success: false, message: '缺少志工資料 (user.lineUserId)' });
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    let existing = readCloudStateObject(ss).state;
+    if (!existing && payload.fallbackState && typeof payload.fallbackState === 'object') {
+      existing = payload.fallbackState;
+    }
+    if (!existing) {
+      existing = { invitations: [], users: [], tasks: [], applications: [], goods: [] };
+    }
+    if (!Array.isArray(existing.users)) existing.users = [];
+    const idx = existing.users.findIndex(u => u && u.lineUserId === vol.lineUserId);
+    if (idx >= 0) {
+      existing.users[idx] = Object.assign({}, existing.users[idx], vol);
+    } else {
+      existing.users.push(vol);
+    }
+    if (Array.isArray(existing.invitations) && existing.invitations.length > 0) {
+      const inv = existing.invitations[0];
+      if (!Array.isArray(inv.usedBy)) inv.usedBy = [];
+      if (!inv.usedBy.some(u => u && u.lineUserId === vol.lineUserId)) {
+        inv.usedBy.push({
+          lineUserId: vol.lineUserId,
+          displayName: vol.displayName || vol.志工姓名 || '',
+          pictureUrl: vol.pictureUrl || '',
+          usedAt: vol.加入時間 || Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm')
+        });
+        inv.usedCount = inv.usedBy.length;
+      }
+    }
+    const updatedAt = writeCloudStateObject(ss, existing);
+    return jsonResponse({ success: true, updatedAt: updatedAt, state: existing });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleUpsertApplication(ss, payload) {
+  const app = payload && payload.application;
+  if (!app || !app.申請編號) {
+    return jsonResponse({ success: false, message: '缺少認領紀錄 (application)' });
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    let existing = readCloudStateObject(ss).state;
+    if (!existing && payload.fallbackState && typeof payload.fallbackState === 'object') {
+      existing = payload.fallbackState;
+    }
+    if (!existing) {
+      existing = { invitations: [], users: [], tasks: [], applications: [], goods: [] };
+    }
+    if (!Array.isArray(existing.applications)) existing.applications = [];
+    const idx = existing.applications.findIndex(a => a && a.申請編號 === app.申請編號);
+    if (idx >= 0) {
+      existing.applications[idx] = Object.assign({}, existing.applications[idx], app);
+    } else {
+      existing.applications.push(app);
+    }
+    if (payload.volunteerUpdate && payload.volunteerUpdate.lineUserId && Array.isArray(existing.users)) {
+      const uIdx = existing.users.findIndex(u => u && u.lineUserId === payload.volunteerUpdate.lineUserId);
+      if (uIdx >= 0) {
+        existing.users[uIdx] = Object.assign({}, existing.users[uIdx], payload.volunteerUpdate);
+      }
+    }
+    const updatedAt = writeCloudStateObject(ss, existing);
+    return jsonResponse({ success: true, updatedAt: updatedAt, state: existing });
+  } finally {
+    lock.releaseLock();
+  }
 }
