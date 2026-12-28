@@ -805,7 +805,7 @@
                   <span>官方志工邀請碼</span>
                 </span>
                 <span id="display-unified-invite-code" class="text-xl sm:text-2xl font-black font-mono tracking-widest text-white px-3.5 py-1 rounded-xl bg-black/40 border border-line-500/50 shadow-inner select-all">
-                  COFFEE2026
+                  DALINCOFFEE2027
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-line-600 text-white inline-flex items-center gap-1 shadow-sm">
                   <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
@@ -852,7 +852,7 @@
               <span class="text-stone-500 font-medium shrink-0">官方志工邀請碼</span>
               <span class="text-stone-400 font-medium truncate">· 全系統單一通用專屬碼</span>
             </div>
-            <div class="text-xl font-black text-line-800 mt-0.5 leading-tight font-mono tracking-wider truncate" id="metric-invites-code">COFFEE2026</div>
+            <div class="text-xl font-black text-line-800 mt-0.5 leading-tight font-mono tracking-wider truncate" id="metric-invites-code">DALINCOFFEE2027</div>
           </div>
 
           <div class="bg-white px-4 py-2 rounded-2xl border border-stone-200 shadow-2xs">
@@ -1379,9 +1379,9 @@
 
         <div>
           <label class="block font-bold text-stone-700 mb-1">新的志工邀請碼代號 <span class="text-rose-500">*</span></label>
-          <input type="text" id="input-new-unified-code" value="COFFEE2026" 
+          <input type="text" id="input-new-unified-code" value="DALINCOFFEE2027" 
             class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-xl font-mono uppercase font-black text-lg text-stone-900 tracking-wider focus:outline-none focus:border-line-500">
-          <p class="text-[11px] text-stone-400 mt-1">英文字母將自動轉為大寫，例如：COFFEE2026、COFFEE-VIP</p>
+          <p class="text-[11px] text-stone-400 mt-1">英文字母將自動轉為大寫，例如：DALINCOFFEE2027、COFFEE-VIP</p>
         </div>
       </div>
 
@@ -1970,10 +1970,12 @@
       }
     };
 
+    const DEFAULT_OFFICIAL_INVITE_CODE = 'DALINCOFFEE2027';
+
     const DEFAULT_DATA = {
       invitations: [
         {
-          code: 'COFFEE2026',
+          code: DEFAULT_OFFICIAL_INVITE_CODE,
           title: '官方唯一志工專屬邀請碼',
           type: 'unified',
           createdAt: '2026/10/01 08:00',
@@ -2239,6 +2241,11 @@
           if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.tasks)) {
             if (!Array.isArray(parsed.invitations)) {
               parsed.invitations = JSON.parse(JSON.stringify(DEFAULT_DATA.invitations));
+            } else if (parsed.invitations[0] && String(parsed.invitations[0].code || '').toUpperCase() === 'COFFEE2026') {
+              // 自動將舊預設邀請碼 COFFEE2026 升級同步為現行官方邀請碼 DALINCOFFEE2027
+              parsed.invitations[0].code = DEFAULT_OFFICIAL_INVITE_CODE;
+              parsed.invitations[0].status = 'active';
+              localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(parsed));
             }
             if (!Array.isArray(parsed.goods)) {
               parsed.goods = JSON.parse(JSON.stringify(DEFAULT_DATA.goods));
@@ -2305,7 +2312,7 @@
       if (!Array.isArray(db.invitations) || db.invitations.length === 0) {
         db.invitations = [
           {
-            code: 'COFFEE2026',
+            code: DEFAULT_OFFICIAL_INVITE_CODE,
             title: '官方唯一志工專屬邀請碼',
             type: 'unified',
             createdAt: '2026/10/01 08:00',

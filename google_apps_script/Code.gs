@@ -46,7 +46,7 @@ function initializeDatabase() {
     sheetInvites.setFrozenRows(1);
     sheetInvites.getRange('A:A').setNumberFormat('@');
     sheetInvites.appendRow([
-      'COFFEE2026', '官方唯一志工專屬邀請碼', 'unified', 0, 0,
+      'DALINCOFFEE2027', '官方唯一志工專屬邀請碼', 'unified', 0, 0,
       Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm'),
       '系統管理員', 'active', '全系統單一官方志工邀請碼', '[]'
     ]);
@@ -501,7 +501,7 @@ function handleRegisterLineUser(ss, data) {
   sheetUsers.appendRow([
     data.lineUserId || '', data.displayName || '', data.pictureUrl || '',
     data.displayName || '', data.phone || '', data.address || '', data.birthday || '',
-    'volunteer', '已核准', data.inviteCode || 'COFFEE2026', nowStr, 0, 0, '已綁定'
+    'volunteer', '已核准', data.inviteCode || 'DALINCOFFEE2027', nowStr, 0, 0, '已綁定'
   ]);
   return jsonResponse({ success: true, message: '綁定成功' });
 }
