@@ -1780,17 +1780,24 @@
         </button>
       </div>
 
-      <!-- 預估則數提示卡 -->
-      <div class="p-3.5 rounded-2xl bg-line-50 border border-line-200 text-xs text-line-950 space-y-1">
-        <div class="flex items-center justify-between font-bold">
-          <span>收件對象（已核准且未封鎖志工）：</span>
-          <span class="font-mono text-line-800"><span id="bc-target-count">0</span> 位</span>
+      <!-- 預估則數與發送範圍提示卡 -->
+      <div class="p-3.5 rounded-2xl bg-line-50 border border-line-200 text-xs text-line-950 space-y-2">
+        <div>
+          <label class="block font-bold text-line-900 mb-1">推播發送範圍：</label>
+          <select id="bc-send-mode" onchange="updateBroadcastTargetInfo()" class="w-full px-3 py-2 bg-white border border-line-300 rounded-xl font-bold text-stone-800">
+            <option value="oa_all">LINE 官方帳號全體好友（推薦，自動涵蓋所有已加好友者）</option>
+            <option value="bound_only">僅系統已綁定之真實 LINE 志工（自動排除示範帳號）</option>
+          </select>
         </div>
         <div class="flex items-center justify-between font-bold">
-          <span>本次預估消耗 / 本月剩餘額度：</span>
-          <span class="font-mono"><span id="bc-est-count" class="text-amber-700">0</span> 則 / 剩餘 <span id="bc-remain-count" class="text-line-800">200</span> 則</span>
+          <span>收件對象摘要：</span>
+          <span class="font-mono text-line-800" id="bc-target-summary">官方帳號全體好友</span>
         </div>
-        <p class="text-[11px] text-stone-600 pt-1">💡 同一則推播同時附加「圖片＋文字」在 LINE 計費中仍只算 <strong>1 則 / 人</strong>。</p>
+        <div class="flex items-center justify-between font-bold">
+          <span>本月剩餘推播額度：</span>
+          <span class="font-mono">剩餘 <span id="bc-remain-count" class="text-line-800">200</span> 則（已用 <span id="bc-est-count" class="text-amber-700">0</span> 則）</span>
+        </div>
+        <p class="text-[11px] text-stone-600 pt-0.5">💡 同一則推播同時附加「圖片＋文字」在 LINE 計費中仍只算 <strong>1 則 / 人</strong>。</p>
       </div>
 
       <div class="space-y-3 text-xs">
@@ -4233,6 +4240,31 @@
       document.getElementById('btn-clear-bc-image').classList.add('hidden');
     }
 
+    function isValidRealLineUserId(id) {
+      return /^U[0-9a-f]{32}$/i.test(String(id || '').trim());
+    }
+
+    function getRealBoundVolunteerTargets() {
+      return db.users.filter(u =>
+        u.角色 === 'volunteer' &&
+        u.資格狀態 === '已核准' &&
+        !u.oaBlocked &&
+        isValidRealLineUserId(u.lineUserId)
+      );
+    }
+
+    function updateBroadcastTargetInfo() {
+      const modeEl = document.getElementById('bc-send-mode');
+      const mode = modeEl ? modeEl.value : 'oa_all';
+      const summaryEl = document.getElementById('bc-target-summary');
+      const realTargets = getRealBoundVolunteerTargets();
+      if (summaryEl) {
+        summaryEl.textContent = mode === 'oa_all'
+          ? '官方帳號全體好友（Broadcast）'
+          : ('真實已綁定志工 ' + realTargets.length + ' 位（Multicast）');
+      }
+    }
+
     function updateBroadcastPreview() {
       const raw = (document.getElementById('bc-message-text').value || '').trim();
       const el = document.getElementById('bc-final-preview');
@@ -4245,22 +4277,22 @@
 
     function triggerBroadcastAnnouncement() {
       const oa = adminProfile.oaConfig || DEFAULT_ADMIN_PROFILE.oaConfig;
-      const targets = db.users.filter(u => u.角色 === 'volunteer' && u.資格狀態 === '已核准' && !u.oaBlocked);
-      const estCount = targets.length;
       const limit = parseInt(oa.monthlyLimit, 10) || 200;
       const used = parseInt(oa.monthlyUsed, 10) || 0;
       const remain = Math.max(0, limit - used);
 
-      if (used + estCount > limit) {
-        alert('🚫 預估推播則數超額！\n\n本次預估發送：' + estCount + ' 則\n本月剩餘額度：' + remain + ' 則\n\n請改採分眾發送或下月再發送。');
+      if (remain <= 0) {
+        alert('🚫 本月推播額度已用完！請於下月或升級方案後再發送。');
         return;
       }
 
-      document.getElementById('bc-target-count').textContent = estCount;
-      document.getElementById('bc-est-count').textContent = estCount;
+      const modeEl = document.getElementById('bc-send-mode');
+      if (modeEl) modeEl.value = 'oa_all';
+      document.getElementById('bc-est-count').textContent = used;
       document.getElementById('bc-remain-count').textContent = remain;
       document.getElementById('bc-message-text').value = '';
       clearBroadcastImage();
+      updateBroadcastTargetInfo();
       updateBroadcastPreview();
       document.getElementById('modal-broadcast').classList.remove('hidden');
       lucide.createIcons();
@@ -4268,8 +4300,9 @@
 
     function submitBroadcastAnnouncement() {
       const oa = adminProfile.oaConfig || DEFAULT_ADMIN_PROFILE.oaConfig;
-      const targets = db.users.filter(u => u.角色 === 'volunteer' && u.資格狀態 === '已核准' && !u.oaBlocked);
-      const estCount = targets.length;
+      const modeEl = document.getElementById('bc-send-mode');
+      const mode = modeEl ? modeEl.value : 'oa_all';
+      const realTargets = getRealBoundVolunteerTargets();
       const limit = parseInt(oa.monthlyLimit, 10) || 200;
       const used = parseInt(oa.monthlyUsed, 10) || 0;
 
@@ -4285,19 +4318,18 @@
         alert('LINE 推播外部圖片網址必須以 https:// 開頭！');
         return;
       }
-      if (estCount === 0) {
-        alert('目前尚無已核准且未封鎖的志工收件對象！');
-        return;
-      }
-      if (used + estCount > limit) {
-        alert('🚫 本次發送將超過本月剩餘推播額度！');
+      if (mode === 'bound_only' && realTargets.length === 0) {
+        alert('目前系統內尚無「真實 LINE 登入綁定」的志工帳號（示範帳號如 U_VOL_LIN_001 無法推播）。\n\n👉 請將上方發送範圍改選為「LINE 官方帳號全體好友」，即可立即群發給所有已加官方帳號好友的志工！');
         return;
       }
 
       // 送出前自動在訊息最後空一行附加固定防詐騙句
       const finalMsg = appendAntiScamNotice(rawMsg);
+      const targetDesc = mode === 'oa_all'
+        ? 'LINE 官方帳號全體好友（Broadcast）'
+        : ('系統已綁定真實志工 ' + realTargets.length + ' 位（Multicast）');
       const summary = (hasImage ? '【含圖片】' : '') + '「' + finalMsg.slice(0, 50) + (finalMsg.length > 50 ? '...' : '') + '」';
-      if (!confirm('【群發前最終確認】\n\n內容摘要：' + summary + '\n收件人數：' + estCount + ' 位已核准且未封鎖志工\n預估消耗則數：' + estCount + ' 則\n（已自動附加固定防詐騙句）\n\n確定立即發送嗎？')) return;
+      if (!confirm('【群發前最終確認】\n\n內容摘要：' + summary + '\n發送範圍：' + targetDesc + '\n（已自動附加固定防詐騙句）\n\n確定立即發送嗎？')) return;
 
       const gasUrl = getActiveGasUrl();
       if (!gasUrl) {
@@ -4312,20 +4344,22 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'pushBroadcast',
+          mode: mode,
           message: finalMsg,
           imageUrl: imageUrl,
           imageBase64: pendingBroadcastImageBase64,
           imageMime: pendingBroadcastImageMime,
-          userIds: targets.map(u => u.lineUserId)
+          userIds: realTargets.map(u => u.lineUserId)
         })
       }).then(r => r.json()).then(res => {
         if (res && res.success) {
-          oa.monthlyUsed = used + estCount;
+          const sent = parseInt(res.sentCount, 10) || (mode === 'bound_only' ? realTargets.length : 1);
+          oa.monthlyUsed = used + sent;
           saveAdminProfile(adminProfile);
           clearBroadcastImage();
           closeBroadcastModal();
           renderAdminSettings();
-          showToast('📨 全體公告推播已送出（已自動附加防詐騙句，消耗 ' + estCount + ' 則）！', 'success');
+          showToast('📨 全體公告推播已成功送出（已自動附加防詐騙句）！', 'success');
         } else {
           alert('推播失敗：' + ((res && res.message) || '請確認後端設定與 Channel Access Token'));
         }
@@ -4339,6 +4373,10 @@
     let currentDmTarget = { userId: '', name: '' };
 
     function openDirectMsgModal(userId, displayName) {
+      if (!isValidRealLineUserId(userId)) {
+        alert('此志工（' + (displayName || userId) + '）目前為示範資料或非真實 LINE User ID（格式須為 U 開頭 33 碼），無法發送 LINE 私訊推播。\n\n請待志工實際透過 LINE Login 登入綁定後即可私訊！');
+        return;
+      }
       currentDmTarget = { userId: userId, name: displayName };
       document.getElementById('dm-target-name').textContent = displayName || '志工夥伴';
       document.getElementById('dm-target-id').textContent = userId || '-';

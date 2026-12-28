@@ -155,7 +155,8 @@ function doPost(e) {
           payload.eventId,
           payload.imageUrl || '',
           payload.imageBase64 || '',
-          payload.imageMime || 'image/jpeg'
+          payload.imageMime || 'image/jpeg',
+          payload.mode || 'oa_all'
         );
       case 'pushDirectMessage':
         return handlePushDirectMessage(ss, payload.userId || '', payload.message || '', payload.eventId);
@@ -322,7 +323,11 @@ function saveBase64ImageToDrivePublicUrl(base64Data, mimeType) {
   return 'https://lh3.googleusercontent.com/d/' + file.getId();
 }
 
-function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase64, imageMime) {
+function isValidLineUserId(id) {
+  return /^U[0-9a-f]{32}$/i.test(String(id || '').trim());
+}
+
+function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase64, imageMime, mode) {
   const accessToken = getEnv('LINE_OA_ACCESS_TOKEN', '');
   if (!accessToken) {
     return jsonResponse({ success: false, message: '後端尚未設定 LINE_OA_ACCESS_TOKEN' });
@@ -332,23 +337,7 @@ function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase6
     return jsonResponse({ success: false, message: '本月推播用量已達 95% 門檻，已暫停非重要群發以保留額度。' });
   }
 
-  // 過濾已封鎖志工
-  const sheetUsers = ss.getSheetByName('Users');
-  const blockedSet = {};
-  if (sheetUsers) {
-    getSheetDataAsObjects(sheetUsers).forEach(u => {
-      if (u.官方帳號狀態 === '已封鎖') blockedSet[u.LINE_User_ID] = true;
-    });
-  }
-  const validIds = userIds.filter(id => id && !blockedSet[id]);
-  if (validIds.length === 0) {
-    return jsonResponse({ success: false, message: '沒有可發送之有效志工對象（或均已封鎖）' });
-  }
-  if (quota.used + validIds.length > quota.limit) {
-    return jsonResponse({ success: false, message: '發送則數超過本月剩餘額度！' });
-  }
-
-  // 組裝 LINE 訊息陣列（同一次 Multicast 含圖片＋文字仍只計 1 則/人）
+  // 組裝 LINE 訊息陣列（同一次推播含圖片＋文字仍只計 1 則/人）
   const messages = [];
   let finalImageUrl = String(imageUrl || '').trim();
   if (!finalImageUrl && imageBase64) {
@@ -364,6 +353,36 @@ function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase6
   // 後端送出前雙重檢查：無論原本有無文字，一律確保附上完整固定防詐騙句
   const finalBroadcastText = ensureAntiScamNotice(message);
   messages.push({ type: 'text', text: finalBroadcastText });
+
+  // 模式 A：發送給官方帳號全體好友（LINE Broadcast API，完全避免假 ID 造成 to[0] invalid）
+  if (mode === 'oa_all') {
+    const resp = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/broadcast', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + accessToken },
+      payload: JSON.stringify({ messages: messages }),
+      muteHttpExceptions: true
+    });
+    const ok = resp.getResponseCode() === 200;
+    logPushEvent(ss, eventId || ('BC_' + Date.now()), finalImageUrl ? 'Broadcast(圖+文)' : 'Broadcast', 'OA_ALL_FRIENDS', ok ? 1 : 0, ok ? 'SUCCESS' : 'FAILED', ok ? '' : resp.getContentText());
+    return jsonResponse({ success: ok, sentCount: ok ? 1 : 0, imageUrl: finalImageUrl, message: ok ? '全體好友廣播推播成功' : resp.getContentText() });
+  }
+
+  // 模式 B：僅發送給系統已綁定之真實 LINE 志工（過濾已封鎖與非真實 33 碼 LINE User ID）
+  const sheetUsers = ss.getSheetByName('Users');
+  const blockedSet = {};
+  if (sheetUsers) {
+    getSheetDataAsObjects(sheetUsers).forEach(u => {
+      if (u.官方帳號狀態 === '已封鎖') blockedSet[u.LINE_User_ID] = true;
+    });
+  }
+  const validIds = (userIds || []).filter(id => isValidLineUserId(id) && !blockedSet[id]);
+  if (validIds.length === 0) {
+    return jsonResponse({ success: false, message: '沒有有效之真實 LINE 志工 User ID（示範帳號已自動排除）。請改用「官方帳號全體好友」模式發送！' });
+  }
+  if (quota.used + validIds.length > quota.limit) {
+    return jsonResponse({ success: false, message: '發送則數超過本月剩餘額度！' });
+  }
 
   const resp = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/multicast', {
     method: 'post',
@@ -383,7 +402,9 @@ function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase6
 function handlePushDirectMessage(ss, recipientId, message, eventId) {
   const accessToken = getEnv('LINE_OA_ACCESS_TOKEN', '');
   if (!accessToken) return jsonResponse({ success: false, message: '後端尚未設定 LINE_OA_ACCESS_TOKEN' });
-  if (!recipientId) return jsonResponse({ success: false, message: '缺少收件志工 LINE User ID' });
+  if (!isValidLineUserId(recipientId)) {
+    return jsonResponse({ success: false, message: '收件人不是有效的真實 LINE User ID（須為 U 開頭 33 碼）' });
+  }
 
   const quota = getMonthlyPushQuotaStatus(ss);
   if (quota.used >= quota.limit) {
