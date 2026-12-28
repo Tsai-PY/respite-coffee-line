@@ -873,17 +873,17 @@
         </div>
 
         <!-- 透過此邀請碼加入之志工名冊清單 -->
-        <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <h3 class="font-black text-lg text-stone-900 flex items-center gap-2">
-                <i data-lucide="users" class="w-5 h-5 text-line-600"></i>
+        <div class="bg-white rounded-3xl px-5 py-3 shadow-sm border border-stone-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h3 class="font-black text-base text-stone-900 flex items-center gap-1.5 leading-tight">
+                <i data-lucide="users" class="w-4 h-4 text-line-600"></i>
                 <span>透過此邀請碼加入之志工名冊</span>
               </h3>
-              <p class="text-xs text-stone-500 mt-0.5">所有受邀加入本系統之志工夥伴清單與加入時間紀錄</p>
+              <p class="text-xs text-stone-500">所有受邀加入本系統之志工夥伴清單與加入時間紀錄</p>
             </div>
 
-            <div class="text-xs font-bold text-stone-500">
+            <div class="text-xs font-bold text-stone-500 shrink-0">
               共計 <span id="joined-vol-count" class="text-line-700 font-black num-font">0</span> 位志工
             </div>
           </div>
@@ -893,13 +893,13 @@
             <table class="w-full text-left text-xs">
               <thead>
                 <tr class="border-b border-stone-200 text-stone-500 font-medium bg-stone-50">
-                  <th class="py-3 px-3">受邀志工頭像與姓名</th>
-                  <th class="py-3 px-3">LINE 識別 ID</th>
-                  <th class="py-3 px-3">使用之邀請碼</th>
-                  <th class="py-3 px-3">受邀加入時間</th>
-                  <th class="py-3 px-3">累計長照時數</th>
-                  <th class="py-3 px-3">會員資格狀態</th>
-                  <th class="py-3 px-3 text-right">管理操作</th>
+                  <th class="py-1.5 px-3">受邀志工頭像與姓名</th>
+                  <th class="py-1.5 px-3">LINE 識別 ID</th>
+                  <th class="py-1.5 px-3">使用之邀請碼</th>
+                  <th class="py-1.5 px-3">受邀加入時間</th>
+                  <th class="py-1.5 px-3">累計長照時數</th>
+                  <th class="py-1.5 px-3">會員資格狀態</th>
+                  <th class="py-1.5 px-3 text-right">管理操作</th>
                 </tr>
               </thead>
               <tbody id="admin-invitations-tbody" class="divide-y divide-stone-100">
@@ -3202,24 +3202,24 @@
         const totalHours = (user.累計已兌換長照時數 || 0).toFixed(1);
 
         tr.innerHTML =
-          '<td class="py-3 px-3">' +
+          '<td class="py-1.5 px-3">' +
             '<div class="flex items-center gap-2">' +
-              '<img src="' + (user.pictureUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60') + '" class="w-8 h-8 rounded-full object-cover border border-stone-200">' +
-              '<div>' +
+              '<img src="' + (user.pictureUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60') + '" class="w-7 h-7 rounded-full object-cover border border-stone-200">' +
+              '<div class="leading-tight">' +
                 '<div class="font-bold text-stone-900">' + escapeHtml(user.displayName) + '</div>' +
                 '<div class="text-[10px] text-stone-400">' + escapeHtml(user.手機號碼 || '未填手機') + '</div>' +
               '</div>' +
             '</div>' +
           '</td>' +
-          '<td class="py-3 px-3 font-mono text-[11px] text-line-800">' + escapeHtml(user.lineUserId) + '</td>' +
-          '<td class="py-3 px-3 font-mono font-bold text-amber-700">' + escapeHtml(user.邀請碼 || official.code) + '</td>' +
-          '<td class="py-3 px-3 font-mono text-[11px] text-stone-500">' + escapeHtml(user.加入時間 || '-') + '</td>' +
-          '<td class="py-3 px-3 font-black text-care-700 num-font">' + totalHours + ' h</td>' +
-          '<td class="py-3 px-3">' + statusBadge + '</td>' +
-          '<td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">' +
-            '<button onclick="openDirectMsgModal(\'' + user.lineUserId + '\', \'' + escapeHtml(user.displayName) + '\')" class="px-2.5 py-1 bg-stone-800 hover:bg-black text-white rounded-lg text-[11px] font-bold transition">私訊推播</button>' +
-            (!isApproved ? ('<button onclick="approveVolunteerMember(\'' + user.lineUserId + '\')" class="px-2.5 py-1 bg-line-600 hover:bg-line-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">同意加入</button>') : '') +
-            '<button onclick="deleteVolunteerMember(\'' + user.lineUserId + '\')" class="px-2 py-1 text-rose-600 hover:text-rose-800 text-[11px] font-semibold">刪除</button>' +
+          '<td class="py-1.5 px-3 font-mono text-[11px] text-line-800">' + escapeHtml(user.lineUserId) + '</td>' +
+          '<td class="py-1.5 px-3 font-mono font-bold text-amber-700">' + escapeHtml(user.邀請碼 || official.code) + '</td>' +
+          '<td class="py-1.5 px-3 font-mono text-[11px] text-stone-500">' + escapeHtml(user.加入時間 || '-') + '</td>' +
+          '<td class="py-1.5 px-3 font-black text-care-700 num-font">' + totalHours + ' h</td>' +
+          '<td class="py-1.5 px-3">' + statusBadge + '</td>' +
+          '<td class="py-1.5 px-3 text-right space-x-1 whitespace-nowrap">' +
+            '<button onclick="openDirectMsgModal(\'' + user.lineUserId + '\', \'' + escapeHtml(user.displayName) + '\')" class="px-2.5 py-0.5 bg-stone-800 hover:bg-black text-white rounded-lg text-[11px] font-bold transition">私訊推播</button>' +
+            (!isApproved ? ('<button onclick="approveVolunteerMember(\'' + user.lineUserId + '\')" class="px-2.5 py-0.5 bg-line-600 hover:bg-line-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">同意加入</button>') : '') +
+            '<button onclick="deleteVolunteerMember(\'' + user.lineUserId + '\')" class="px-2 py-0.5 text-rose-600 hover:text-rose-800 text-[11px] font-semibold">刪除</button>' +
           '</td>';
         tbody.appendChild(tr);
       });
