@@ -1,19 +1,19 @@
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { execSync } = require('child_process');
 
-console.log('=== Generating High-Quality PDF Manual for LINE Edition ===');
+console.log('=== Generating High-Quality PDF Manual for LINE Edition (v3.2) ===');
 
-// HTML Template with professional A4 print styling (LINE Theme: LINE Green + Warm Coffee)
 const htmlContent = `<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統 系統使用手冊</title>
+  <title>LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統 系統使用手冊 (v3.2)</title>
   <style>
     @page {
       size: A4 portrait;
-      margin: 16mm 14mm 16mm 14mm;
+      margin: 15mm 14mm 15mm 14mm;
     }
 
     * {
@@ -24,558 +24,408 @@ const htmlContent = `<!DOCTYPE html>
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
-      font-size: 10.5pt;
-      line-height: 1.6;
+      font-size: 10pt;
+      line-height: 1.58;
       color: #1f2937;
       background: #ffffff;
       margin: 0;
       padding: 0;
     }
 
-    /* 封面樣式 */
     .cover-page {
       height: 98vh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       page-break-after: always;
-      padding: 35px 20px 25px 20px;
+      padding: 32px 22px 24px 22px;
       text-align: center;
       border: 3px double #06C755;
-      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 60%, #fdfbf7 100%);
-    }
-
-    .cover-header {
-      margin-top: 20px;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 58%, #fdfbf7 100%);
     }
 
     .cover-badge-row {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
     }
 
     .cover-tag-line {
       display: inline-block;
-      padding: 6px 16px;
+      padding: 5px 15px;
       background: #00B900;
       color: #ffffff;
       border-radius: 9999px;
-      font-size: 11pt;
+      font-size: 10.5pt;
       font-weight: 700;
-      letter-spacing: 1.5px;
+      letter-spacing: 1px;
     }
 
     .cover-tag-coffee {
       display: inline-block;
-      padding: 6px 16px;
+      padding: 5px 15px;
       background: #78350f;
       color: #ffffff;
       border-radius: 9999px;
-      font-size: 11pt;
+      font-size: 10.5pt;
       font-weight: 700;
-      letter-spacing: 1.5px;
-    }
-
-    .cover-title {
-      font-size: 25pt;
-      font-weight: 900;
-      color: #065e00;
-      margin: 15px 0 10px 0;
-      line-height: 1.35;
       letter-spacing: 1px;
     }
 
+    .cover-title {
+      font-size: 24pt;
+      font-weight: 900;
+      color: #065e00;
+      margin: 12px 0 8px 0;
+      line-height: 1.35;
+    }
+
     .cover-subtitle {
-      font-size: 15pt;
-      font-weight: 600;
+      font-size: 14pt;
+      font-weight: 700;
       color: #8b5338;
-      margin: 10px 0 20px 0;
+      margin: 6px 0 16px 0;
       border-bottom: 2px solid #bbf7d0;
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       display: inline-block;
     }
 
     .cover-desc {
-      font-size: 10.5pt;
+      font-size: 10pt;
       color: #374151;
-      max-width: 620px;
+      max-width: 600px;
       margin: 0 auto;
-      line-height: 1.75;
+      line-height: 1.7;
+    }
+
+    .scam-banner {
+      background: #facc15;
+      color: #1c1917;
+      border: 2px solid #eab308;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 16px auto;
+      font-weight: 900;
+      font-size: 9.8pt;
+      max-width: 620px;
+      text-align: center;
     }
 
     .cover-features {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin: 30px 0;
+      gap: 10px;
+      margin: 18px 0;
       flex-wrap: wrap;
     }
 
     .feature-card {
       flex: 1;
-      min-width: 130px;
-      max-width: 170px;
+      min-width: 125px;
+      max-width: 160px;
       background: #ffffff;
       border: 1px solid #dcfce7;
       border-radius: 12px;
-      padding: 15px 10px;
+      padding: 12px 10px;
       box-shadow: 0 2px 4px rgba(6, 199, 85, 0.08);
     }
 
-    .feature-card .icon {
-      font-size: 22pt;
-      margin-bottom: 6px;
-    }
-
-    .feature-card .title {
-      font-size: 11pt;
-      font-weight: 800;
-      color: #166534;
-      margin-bottom: 4px;
-    }
-
-    .feature-card .text {
-      font-size: 9pt;
-      color: #4b5563;
-      line-height: 1.4;
-    }
+    .feature-card .icon { font-size: 20pt; margin-bottom: 4px; }
+    .feature-card .title { font-size: 10.5pt; font-weight: 800; color: #166534; margin-bottom: 3px; }
+    .feature-card .text { font-size: 8.6pt; color: #4b5563; line-height: 1.4; }
 
     .cover-meta {
       border-top: 1px solid #e5e7eb;
-      padding-top: 16px;
+      padding: 12px 10px;
       display: flex;
       justify-content: space-around;
-      font-size: 9.5pt;
+      font-size: 9pt;
       color: #4b5563;
       background: #f9fafb;
       border-radius: 8px;
-      margin: 0 10px;
+      margin: 0 8px;
     }
 
-    .cover-meta div strong {
-      color: #111827;
-      display: block;
-      margin-bottom: 2px;
-    }
+    .cover-meta div strong { color: #111827; display: block; margin-bottom: 2px; }
 
-    /* 內頁標題與階層 */
     h1 {
-      font-size: 17pt;
+      font-size: 16pt;
       color: #065e00;
       border-bottom: 2.5px solid #00B900;
-      padding-bottom: 6px;
-      margin-top: 26px;
-      margin-bottom: 14px;
+      padding-bottom: 5px;
+      margin-top: 22px;
+      margin-bottom: 12px;
       page-break-after: avoid;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     h2 {
-      font-size: 13.5pt;
+      font-size: 12.5pt;
       color: #78350f;
       border-left: 4px solid #00B900;
-      padding-left: 10px;
-      margin-top: 20px;
-      margin-bottom: 10px;
-      page-break-after: avoid;
-    }
-
-    h3 {
-      font-size: 11pt;
-      color: #166534;
-      margin-top: 14px;
+      padding-left: 9px;
+      margin-top: 16px;
       margin-bottom: 8px;
       page-break-after: avoid;
     }
 
-    p {
-      margin: 0 0 10px 0;
-      text-align: justify;
+    h3 {
+      font-size: 10.5pt;
+      color: #166534;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
     }
 
-    ul, ol {
-      margin: 0 0 12px 0;
-      padding-left: 22px;
-    }
+    p { margin: 0 0 8px 0; text-align: justify; }
+    ul, ol { margin: 0 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 4px; }
 
-    li {
-      margin-bottom: 5px;
-    }
-
-    /* 表格樣式 */
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 12px 0 18px 0;
-      font-size: 9.5pt;
+      margin: 10px 0 14px 0;
+      font-size: 9.2pt;
       page-break-inside: avoid;
     }
 
     th, td {
       border: 1px solid #d1d5db;
-      padding: 7px 10px;
+      padding: 6px 9px;
       text-align: left;
     }
 
-    th {
-      background-color: #065e00;
-      color: #ffffff;
-      font-weight: 700;
-    }
+    th { background-color: #065e00; color: #ffffff; font-weight: 700; }
+    tr:nth-child(even) { background-color: #f0fdf4; }
 
-    tr:nth-child(even) {
-      background-color: #f0fdf4;
-    }
-
-    /* 提示方塊 */
     .alert-box {
       border-radius: 8px;
-      padding: 10px 14px;
-      margin: 12px 0;
-      font-size: 9.5pt;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-size: 9.2pt;
       page-break-inside: avoid;
     }
 
-    .alert-box.important {
-      background-color: #eff6ff;
-      border-left: 4px solid #2563eb;
-      color: #1e3a8a;
-    }
+    .alert-box.important { background-color: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+    .alert-box.tip { background-color: #f0fdf4; border-left: 4px solid #16a34a; color: #14532d; }
+    .alert-box.caution { background-color: #fffbeb; border-left: 4px solid #d97706; color: #78350f; }
+    .alert-box.pink { background-color: #fdf2f8; border-left: 4px solid #db2777; color: #831843; }
+    .alert-title { font-weight: 800; margin-bottom: 3px; }
 
-    .alert-box.tip {
-      background-color: #f0fdf4;
-      border-left: 4px solid #00B900;
-      color: #14532d;
-    }
-
-    .alert-box.caution {
-      background-color: #fffbeb;
-      border-left: 4px solid #d97706;
-      color: #92400e;
-    }
-
-    .alert-title {
-      font-weight: 800;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .code-tag {
+    code {
+      font-family: Consolas, Monaco, monospace;
       background: #f3f4f6;
-      border: 1px solid #e5e7eb;
+      padding: 1px 4px;
       border-radius: 4px;
-      padding: 1px 6px;
-      font-family: Consolas, monospace;
-      font-size: 9pt;
-      color: #c2410c;
+      font-size: 8.8pt;
+      color: #065e00;
     }
 
-    /* 分頁控制 */
-    .page-break-before {
-      page-break-before: always;
-    }
-
-    .keep-together {
-      page-break-inside: avoid;
-    }
+    .page-break-before { page-break-before: always; }
+    .keep-together { page-break-inside: avoid; }
 
     .doc-footer {
-      margin-top: 30px;
+      margin-top: 20px;
+      padding-top: 8px;
       border-top: 1px solid #e5e7eb;
-      padding-top: 10px;
+      text-align: center;
       font-size: 8.5pt;
       color: #6b7280;
-      text-align: center;
     }
   </style>
 </head>
 <body>
 
-  <!-- 封面頁面 -->
-  <div class="cover-page">
-    <div class="cover-header">
+  <!-- 封面 -->
+  <section class="cover-page">
+    <div>
       <div class="cover-badge-row">
-        <span class="cover-tag-line">💬 LINE 官方授權版</span>
-        <span class="cover-tag-coffee">☕ 喘息咖啡長照志工</span>
+        <span class="cover-tag-line">LINE 官方帳號整合</span>
+        <span class="cover-tag-coffee">嘉義大林・志工喘息咖啡</span>
       </div>
-      <div class="cover-title">LINE版 志工喘息咖啡</div>
-      <div class="cover-subtitle">長照時數認領與媒合管理系統 · 系統使用手冊</div>
-      <div class="cover-desc">
-        守護家庭照顧者 · 咖啡溫馨陪伴 · LINE 一鍵登入與專屬邀請制長照時數媒合平台<br>
-        提供即時工作看板、容量防呆控管、出勤日期核實、長照時數認證與雙重視角管理。
+      <div class="cover-title">LINE 版 志工喘息咖啡<br>長照時數認領與媒合管理系統</div>
+      <div class="cover-subtitle">系統完整使用手冊（使用者篇 &amp; 系統管理者篇）</div>
+      <p class="cover-desc">
+        整合 LINE Login 一鍵登入、單一官方專屬邀請碼、Google 試算表跨裝置即時雲端同步、雙欄志工工作與好物分享公佈欄、LINE 官方帳號推播與全方位防詐騙保護機制，並支援 iPhone / iPad 原生風格 PWA 加入主畫面體驗。
+      </p>
+
+      <div class="scam-banner">
+        ⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙
+      </div>
+
+      <div class="cover-features">
+        <div class="feature-card">
+          <div class="icon">🔑</div>
+          <div class="title">單一專屬邀請制</div>
+          <div class="text">官方邀請碼統一控管，管理員可隨時變更並同步全裝置</div>
+        </div>
+        <div class="feature-card">
+          <div class="icon">☁️</div>
+          <div class="title">試算表雲端同步</div>
+          <div class="text">GAS 後端雙向同步，手機、平板、電腦名單即時一致</div>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🛍️</div>
+          <div class="title">雙欄工作與好物</div>
+          <div class="text">左欄工作認領、右欄好物分享（支援圖片與文檔附件）</div>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🛡️</div>
+          <div class="title">防呆與防詐騙</div>
+          <div class="text">名額與時段雙防呆，所有推播自動附加不可刪改警語</div>
+        </div>
       </div>
     </div>
 
-    <!-- 核心亮點卡片 -->
-    <div class="cover-features">
-      <div class="feature-card">
-        <div class="icon">💬</div>
-        <div class="title">LINE 官方登入</div>
-        <div class="text">LINE Login 2.1 授權<br>免繁瑣密碼記憶</div>
-      </div>
-      <div class="feature-card">
-        <div class="icon">🎫</div>
-        <div class="title">專屬邀請制</div>
-        <div class="text">管理員簽發邀請碼<br>一鍵轉發 LINE 好友</div>
-      </div>
-      <div class="feature-card">
-        <div class="icon">🛡️</div>
-        <div class="title">嚴格名額防呆</div>
-        <div class="text">滿額自動閉門鎖定<br>不可超額登記派工</div>
-      </div>
-      <div class="feature-card">
-        <div class="icon">🔒</div>
-        <div class="title">時數日期守門</div>
-        <div class="text">結束服務日前鎖定<br>杜絕提前誤發時數</div>
-      </div>
-    </div>
-
-    <!-- 底部中繼資訊 -->
     <div class="cover-meta">
-      <div>
-        <strong>系統版本</strong>
-        v3.0 (2026-12-26)
-      </div>
-      <div>
-        <strong>LINE Channel ID</strong>
-        2011859834
-      </div>
-      <div>
-        <strong>初始管理者</strong>
-        由提案管理者擔任最高管理者
-      </div>
-      <div>
-        <strong>編撰日期</strong>
-        2026 年 12 月 26 日
-      </div>
+      <div><strong>正式網址</strong>https://tsai-py.github.io/respite-coffee-line/</div>
+      <div><strong>LINE 官方帳號</strong>https://lin.ee/NdMnFXB</div>
+      <div><strong>系統版本</strong>v3.2 (2026-12-28)</div>
     </div>
-  </div>
+  </section>
 
-  <!-- 第一章：系統架構與特色 -->
+  <!-- 第一章：系統特色 -->
   <section>
-    <h1>一、 雙系統獨立運作與 LINE 版特色說明</h1>
-    <p>
-      為兼顧不同年齡層與習慣之志工夥伴，本系統正式拆分為「<strong>電話版喘息咖啡</strong>」與「<strong>LINE 版喘息咖啡</strong>」兩套獨立系統並行運作。兩套系統資料庫完全隔離，本地資料儲存鍵值互不衝突：
-    </p>
-
+    <h1>一、 系統特色與雙版本架構說明</h1>
+    <p>本系統為嘉義大林「志工喘息咖啡」專屬之 <strong>LINE 版</strong>系統，與原有「電話版喘息咖啡」完全獨立運作、資料互不干擾：</p>
     <table>
       <thead>
         <tr>
-          <th style="width: 18%;">系統版本</th>
-          <th style="width: 25%;">實體檔案目錄</th>
-          <th style="width: 22%;">會員登入機制</th>
-          <th style="width: 35%;">會員加入限制與特色</th>
+          <th>系統版本</th>
+          <th>登入驗證方式</th>
+          <th>會員加入機制</th>
+          <th>核心特色</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong>電話版喘息咖啡</strong></td>
-          <td><span class="code-tag">c:\\download\\respite-coffee-volunteer</span></td>
           <td>10 碼手機號碼 + 生日 8 碼</td>
-          <td>開放式線上自主填表申請，由管理員於後台審核。適合習慣純手機號碼長輩。</td>
+          <td>線上填表註冊，管理員審核</td>
+          <td>適合無 LINE 帳號之長輩志工</td>
         </tr>
         <tr>
           <td><strong>LINE 版喘息咖啡</strong></td>
-          <td><span class="code-tag">c:\\download\\respite-coffee-line</span></td>
-          <td><strong>LINE 官方 OAuth 2.1</strong></td>
-          <td><strong>嚴格邀請審核制</strong>：會員必須由管理員邀請才能加入（憑邀請碼或專屬邀請網址）。</td>
+          <td>LINE 帳號一鍵登入 (OAuth 2.1)</td>
+          <td>單一官方專屬邀請碼制</td>
+          <td>Google 試算表雲端雙向同步 + LINE 官方帳號推播 + PWA</td>
         </tr>
       </tbody>
     </table>
 
     <div class="alert-box tip">
-      <div class="alert-title">🌟 LINE 版三大核心設計原則：</div>
-      <ol>
-        <li><strong>最高管理者初始保障</strong>：預設由您擔任第一位最高系統管理員，擁有專屬金鑰與「一鍵將當前登入之 LINE 帳號綁定為最高管理員」之特權。</li>
-        <li><strong>會員必須由我邀請才能加入</strong>：未獲邀請之 LINE 用戶嘗試登入將被引導至「專屬邀請審核門檻 (Invite Gate)」，必須輸入有效邀請碼方可開通。</li>
-        <li><strong>兩大鐵律防呆守護</strong>：
-          <ul>
-            <li><strong>名額防呆</strong>：認領名額絕對不可超過工作之需求名額，額滿即關閉認領，管理者後台審核亦禁止超額派工。</li>
-            <li><strong>時數核發防呆</strong>：在預訂服務日期時段結束前，後台強制鎖定「確認完成 · 核發時數」按鈕，防止提前入帳。</li>
-          </ul>
-        </li>
-      </ol>
+      <div class="alert-title">🔒 資安與隱私保護設計</div>
+      LINE Login Channel ID 為 <code>2011859834</code>；所有 Channel Secret、Access Token 均僅存放於 Google Apps Script 後端環境變數（Script Properties），管理員密碼採固定 SHA-256 雜湊驗證並具備 5 次錯誤鎖定 60 秒防護，絕不外洩至前端或公開文件。
     </div>
   </section>
 
   <!-- 第二章：使用者（志工）篇 -->
-  <section class="page-break-before">
+  <section>
     <h1>二、 第一部分：使用者（志工）篇</h1>
 
-    <h2>2.1 LINE 官方授權登入流程</h2>
-    <p>
-      志工夥伴開啟「LINE 版喘息咖啡」網站首頁，可透過頂部導覽列或頁面中央的綠色「<strong>LINE 帳號登入</strong>」按鈕開始服務：
-    </p>
+    <h2>2.1 加入官方帳號與 LINE 登入綁定</h2>
     <ol>
-      <li>點擊「<strong>LINE 帳號登入</strong>」。</li>
-      <li>系統自動跳轉至 LINE 官方登入頁面（使用 Channel ID: <code>2011859834</code>）。</li>
-      <li>點擊「同意」授權系統讀取 LINE 暱稱、大頭貼與個人專屬用戶識別碼（User ID）。</li>
-      <li>授權成功後，網頁將自動安全返回喘息咖啡系統。</li>
+      <li><strong>加入官方帳號申請邀請碼：</strong>掃描首頁 QR Code 或點選 <code>https://lin.ee/NdMnFXB</code> 加入「志工喘息咖啡」LINE 官方帳號，於一對一聊天室留言（真實姓名、聯絡方式、想加入原因），管理員審核後將回覆官方專屬邀請碼。</li>
+      <li><strong>LINE 一鍵登入：</strong>開啟 <code>https://tsai-py.github.io/respite-coffee-line/</code>，點擊「LINE 帳號登入」並授權讀取顯示名稱、大頭貼與 User ID（不蒐集 Email）。</li>
+      <li><strong>輸入邀請碼開通：</strong>若點擊管理員分享的專屬連結（含 <code>?invite=...</code>）將自動開通；直接登入者請於彈窗輸入邀請碼並點選「驗證邀請碼並正式加入」，加入後資料立即自動同步至雲端。</li>
     </ol>
 
-    <h2>2.2 專屬邀請審核門檻（邀請碼加入）</h2>
-    <p>
-      依據機構安全與人員素質管理規範，LINE 版全面實施「<strong>專屬邀請審核制</strong>」：
-    </p>
+    <h2>2.2 志工個人工作台與時數證明</h2>
     <ul>
-      <li><strong>方式 A：透過管理員發送的邀請連結加入</strong><br>
-        志工在 LINE 聊天室直接點擊帶有專屬參數的邀請連結（例如：<code>https://.../?invite=INV-202610-001</code>）。系統首頁會自動偵測並顯示迎賓橫幅，點擊 LINE 登入後即自動認證並開通志工身分！
-      </li>
-      <li><strong>方式 B：直接開啟首頁並手動輸入邀請碼</strong><br>
-        若志工直接進入首頁登入，系統會彈出「<strong>專屬邀請審核門檻 (Invite Gate)</strong>」對話框。志工輸入管理員提供之專屬邀請碼後，點擊「驗證邀請碼並開通帳號」，即可順利完成審核進入個人工作台。
-      </li>
+      <li><strong>個人名片與通訊資料：</strong>顯示 LINE 大頭貼、志工編號、所屬邀請碼與「已核准」狀態；可隨時修改聯絡手機與地址（自動同步雲端）。</li>
+      <li><strong>三大時數統計：</strong>即時檢視「累計已兌換長照時數」、「進行中／待審時數」與「總服務場次」。</li>
+      <li><strong>長照時數證明書：</strong>點擊「檢視我的長照時數證明」即可開啟正式格式證書並列印或存為 PDF。</li>
     </ul>
 
-    <h2>2.3 志工個人專屬工作台與資料維護</h2>
-    <p>
-      登入成功後，首頁即刻轉為「<strong>志工個人專屬工作台</strong>」：
-    </p>
+    <h2>2.3 首頁雙欄公佈欄（工作認領 &amp; 好物分享）</h2>
     <ul>
-      <li><strong>志工名片卡</strong>：展示 LINE 頭像、LINE 暱稱與配發之識別代碼。志工可點擊「修改通訊資料」填寫聯絡手機與地址，方便活動即時聯絡。</li>
-      <li><strong>三大時數儀表板</strong>：
-        <ul>
-          <li>🏆 <strong>累計已兌換長照時數</strong>：服務完畢且經確認入帳之總有效時數。</li>
-          <li>⏳ <strong>進行中（待出勤）時數</strong>：已通過派工審核、等待出勤服務之時數。</li>
-          <li>📋 <strong>服務歷程總場次</strong>：出勤累計總服務次數。</li>
-        </ul>
-      </li>
-      <li><strong>時數證明榮譽卡</strong>：點擊「檢視時數證明 / 榮譽卡」可展開具備防偽浮水印的長照時數正式數位證書，支援一鍵列印存查。</li>
+      <li><strong>左欄「志工工作發布」（淡黃紅底）：</strong>淡黃色卡片代表「開放認領」，淡紅色卡片代表「已額滿」並自動鎖定；過期工作自動隱藏歸檔。同一志工不可重複認領同一場次。</li>
+      <li><strong>右欄「好物分享發布」（淡粉紅底）：</strong>瀏覽有機營養商品、長照優選物件、咖啡豆／咖啡包新品消息，支援檢視商品照片及下載／開啟說明文檔（PDF / Word / TXT）。</li>
     </ul>
 
-    <h2>2.4 工作公佈欄瀏覽與線上認領</h2>
-    <p>
-      志工可在公佈欄瀏覽最新發布之喘息咖啡服務項目。每張工作卡片載明：
-    </p>
-    <ul>
-      <li><strong>服務項目與類別</strong>：吧台助手、陪伴關懷、點心備料、活動協同等。</li>
-      <li><strong>服務日期與時段</strong>：例如 <code>2026/10/10 09:00 - 12:00</code>。</li>
-      <li><strong>可兌換長照時數</strong>：例如 <code>+3.0 h</code>。</li>
-      <li><strong>招募進度</strong>：即時顯示「需求人數 / 已核准人數」。</li>
-    </ul>
-    <p>
-      點選「<strong>認領此工作</strong>」，在確認視窗中檢視時段並補充備註，即可一鍵送出申請！
-    </p>
-
-    <div class="alert-box important">
-      <div class="alert-title">📌 志工認領名額防呆規則：</div>
-      當工作之認領人數已達需求名額上限時，卡片將即時切換為「<strong>🚫 名額已滿</strong>」並鎖定按鈕，無法超額申請；且每位志工對同一場次工作不可重複登記。
+    <div class="alert-box pink">
+      <div class="alert-title">⚠️ 好物分享防詐騙提醒</div>
+      ⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙。每張好物卡片下方皆固定標示「僅提供資訊分享，不提供線上交易，請勿被詐騙」，如需選購請親洽喘息咖啡實體服務據點。
     </div>
+
+    <h2>2.4 取消請假規則與 iPhone / iPad 加入主畫面</h2>
+    <ul>
+      <li><strong>一般取消：</strong>請至少於服務前 <strong>24 小時</strong>於 LINE 官方帳號一對一聊天通知管理員釋出名額。</li>
+      <li><strong>當日臨時請假：</strong>請立即留言「緊急請假＋姓名＋時段」，由管理員協助調度。</li>
+      <li><strong>加入主畫面（PWA）：</strong>iPhone / iPad 用 Safari 開啟網站 → 點選底部「分享」→「加入主畫面」，即可全螢幕如原生 App 般快速開啟。</li>
+    </ul>
   </section>
 
   <!-- 第三章：系統管理者篇 -->
   <section class="page-break-before">
     <h1>三、 第二部分：系統管理者篇</h1>
 
-    <h2>3.1 管理者登入與雙重視角切換</h2>
-    <p>
-      本系統預設由您擔任第一位最高系統管理員。管理者登入後，頂部導覽列提供雙重視角切換功能：
-    </p>
+    <h2>3.1 管理者登入與 7 大功能分頁</h2>
+    <p>點擊頁尾「管理員登入」輸入管理員密碼（連續錯誤 5 次自動鎖定 60 秒）或透過已綁定之管理員 LINE 帳號登入。頂部導覽列可隨時切換「管理後台」與「前台預覽」，下方 7 大分頁（志工邀請碼管理、志工名冊管理、工作公告發布、好物分享發布、認領派工與審核、統計報表、系統設定）於電腦版一列均分呈現，未選中呈白底淡棕框線。</p>
+
+    <h2>3.2 志工邀請碼管理與跨裝置雲端同步</h2>
     <ul>
-      <li><strong>「🛡️ 管理後台」</strong>：進入後台進行全站業務管理（邀請碼、志工名單、工作公告、認領審核、統計報表、系統設定）。</li>
-      <li><strong>「👁️ 前台預覽」</strong>：以志工第一人稱視角預覽公佈欄工作卡片排版與認領狀態，確保前台體驗流暢無誤。</li>
+      <li><strong>全系統單一官方邀請碼：</strong>支援一鍵「複製邀請碼」、「複製專屬邀請連結」、「轉發 LINE 好友／群組」與「變更此邀請碼」（預設 <code>DALINCOFFEE2027</code>，變更後自動同步雲端供全體新志工驗證）。</li>
+      <li><strong>精簡雙行統計卡：</strong>一目了然掌握現行邀請碼、已加入志工人數與系統狀態。</li>
+      <li><strong>LINE 綠色「🔄 立即同步雲端」按鈕：</strong>位於「透過此邀請碼加入之志工名冊」標題右側，管理員登入時會自動同步雲端，亦可隨時點擊此按鈕即時拉取最新加入的志工名單並顯示同步時間（如 <code>☁️ 已同步 17:45</code>）。</li>
     </ul>
 
-    <h2>3.2 專屬邀請碼發行與管理 (邀請碼管理)</h2>
-    <p>
-      這是 LINE 版核心管制作業。管理者可簽發專屬邀請碼以授權志工加入：
-    </p>
-    <ol>
-      <li>點擊「<strong>＋ 建立新邀請碼</strong>」。</li>
-      <li>輸入邀請名稱（如：「第一期手沖咖啡種子志工」）。</li>
-      <li>設定類型：
+    <h2>3.3 志工名冊管理與私訊推播</h2>
+    <p>可依「全部／待審核／已核准」篩選志工名單，執行「同意加入」、「刪除」或「私訊推播」。私訊推播送出前會於預覽區自動附加不可刪改之完整防詐騙警語，GAS 後端送出前亦會再次強制檢查補齊。</p>
+
+    <h2>3.4 工作公告發布與認領時數雙防呆審核</h2>
+    <ul>
+      <li><strong>工作公告發布：</strong>新增工作時內建日期防呆（不可選過去日期），可隨時編輯、調整狀態或刪除並自動同步雲端。</li>
+      <li><strong>核心防呆 1（名額不可超領）：</strong>已核准人數達需求上限時，其餘申請自動鎖定為「🚫 名額已滿」，杜絕超額派工。</li>
+      <li><strong>核心防呆 2（未到服務時段禁止提早核發）：</strong>必須於預訂服務日期與服務結束時間之後，「確認完成（時數入帳）」按鈕才會解鎖，確保時數核發精準無誤。</li>
+    </ul>
+
+    <h2>3.5 好物分享發布與全體公告推播</h2>
+    <ul>
+      <li><strong>粉紅色「＋ 發布新好物消息」：</strong>可上傳商品照片（自動壓縮）與說明文檔（PDF / Word / TXT 最大 1.5MB 或雲端連結），上架後即時顯示於首頁右欄。</li>
+      <li><strong>LINE 綠色放大版「發送全體公告推播（含預估則數確認）」：</strong>
         <ul>
-          <li><strong>單次使用 (Single Use)</strong>：限 1 位志工使用，使用後自動失效，適合個別精準指派。</li>
-          <li><strong>多次使用 (Multiple Use)</strong>：設定上限人數（如 10 人、50 人），額滿自動停止。</li>
+          <li>支援<strong>「官方帳號全體好友廣播（預設）」</strong>（Broadcast API）與<strong>「僅限已綁定真實 LINE 志工」</strong>（自動排除測試帳號）兩種模式。</li>
+          <li>支援附加圖片（網址或本機上傳透過 GAS 產生公開圖檔），並強制自動附加防詐騙警語。</li>
+          <li>送出前顯示預估消耗則數與本月剩餘額度（免費輕用量 200 則／月）。</li>
         </ul>
       </li>
-      <li>點擊發行後，系統提供兩種快捷分享工具：
-        <ul>
-          <li><strong>📋 複製邀請連結</strong>：一鍵複製帶有 <code>?invite=...</code> 之網址。</li>
-          <li><strong>💬 一鍵轉發 LINE</strong>：自動啟動 LINE 應用程式，挑選好友或照顧者群組一鍵發送！</li>
-        </ul>
-      </li>
-      <li>管理者可隨時查看每組邀請碼的「<strong>已使用名單</strong>」（包含哪位志工在何時加入），亦可手動撤銷停用。</li>
-    </ol>
-
-    <h2>3.3 志工名冊與資格審核 (志工名單審核)</h2>
-    <p>
-      檢視全體已透過邀請加入之志工名單，包含 LINE 頭像、LINE 暱稱、聯絡電話、加入使用的邀請碼與累計長照時數。管理者可執行核准、停權或刪除操作。
-    </p>
-
-    <h2>3.4 工作公告管理 (工作公告發布)</h2>
-    <p>
-      發布各場次喘息咖啡服務需求：
-    </p>
-    <ul>
-      <li><strong>日期防呆</strong>：系統強制限制僅能選擇「今日或未來」的日期，防範誤填過期日期。</li>
-      <li><strong>需求人數設定</strong>：精準設定每場次招募名額（如 1 人、2 人）。</li>
     </ul>
 
-    <h2>3.5 認領派工與時數審核 (雙防呆核心)</h2>
-    <p>
-      當志工提出認領後，管理者於「認領派工審核」模組進行檢視，本模組嚴格遵循兩大鐵律：
-    </p>
-
-    <div class="alert-box caution">
-      <div class="alert-title">核心規範 1：認領工作名額不可超過需求名額</div>
-      當某項工作之已核准人數達到需求人數時，後台其餘申請之「同意派工」按鈕將自動轉為「<strong>🚫 名額已滿</strong>」並鎖定。若管理者點擊將跳出警告阻擋。若確需增派，請先至工作公告將名額上限調增。
-    </div>
-
-    <div class="alert-box caution">
-      <div class="alert-title">核心規範 2：未到預訂服務日期時段前嚴格禁止提早核發時數</div>
-      在預訂服務日期與結束時段到達之前，後台按鈕強制顯示為灰色「<strong>🔒 未到服務日 (待出勤)</strong>」。點擊會提示尚餘多少時間結束服務，嚴格禁止提前核發時數。待服務時段結束後，按鈕方解鎖為綠色「<strong>✔ 確認完成 (時數入帳)</strong>」。
-    </div>
-
-    <h2>3.6 統計報表、Excel 匯出與友善列印</h2>
-    <p>
-      系統即時彙整每週與全期長照時數統計：
-    </p>
+    <h2>3.6 統計報表與系統設定</h2>
     <ul>
-      <li><strong>📥 匯出 Excel (CSV) 報表</strong>：檔案內建 <strong>UTF-8 BOM 編碼</strong>，Microsoft Excel 雙擊直接開啟，繁體中文絕不亂碼！</li>
-      <li><strong>🖨️ 友善列印報表</strong>：套用 A4 橫向無頁首頁尾專用報表樣式，方便主管機關備查。</li>
-    </ul>
-
-    <h2>3.7 系統設定、資料庫備份與 Netlify 發布</h2>
-    <ul>
-      <li><strong>👑 綁定您的 LINE 為最高管理員</strong>：登入真實 LINE 後，點擊「將目前登入的 LINE 帳號綁定為系統最高管理員」，日後登入直接解鎖最高權限。</li>
-      <li><strong>LINE Developers 設定</strong>：將發布後的網址（如 <code>https://your-site.netlify.app/</code>）填入 Channel <code>2011859834</code> 的 Callback URL。</li>
-      <li><strong>全站 JSON 備份與還原</strong>：支援一鍵下載完整資料庫存檔與匯入復原。</li>
-      <li><strong>Netlify Drop 發布</strong>：將 <code>c:\\download\\respite-coffee-line</code> 資料夾直接拖入 <a href="https://app.netlify.com/drop">Netlify Drop</a> 即可秒級免費全球上線！</li>
+      <li><strong>統計報表：</strong>自動彙整總核發時數、出勤人次與待結算時數，支援 <strong>UTF-8 BOM Excel (CSV) 匯出</strong>（繁體中文不亂碼）與 A4 橫向列印。</li>
+      <li><strong>系統設定：</strong>管理官方帳號連結與 QR Code、GAS 雲端後端網址、每月推播額度、管理員 LINE 帳號綁定，以及完整 JSON 資料庫備份與還原。</li>
     </ul>
   </section>
 
   <!-- 第四章：常見問題 FAQ -->
-  <section class="page-break-before keep-together">
+  <section class="keep-together">
     <h1>四、 常見問題與疑難排解 (FAQ)</h1>
 
     <div class="alert-box tip">
-      <div class="alert-title">Q1：志工點選「LINE 登入」為什麼跳出環境提示？</div>
-      本機直接以 <code>file:///</code> 方式開啟時，瀏覽器安全性限制不允許跳轉至 LINE 官方驗證網址。此時可使用系統內建之 Sandbox 快速測試按鈕；若要體驗真實 LINE 授權，請拖曳發布至 Netlify 即可！
-    </div>
-
-    <div class="alert-box important">
-      <div class="alert-title">Q2：志工反應輸入邀請碼提示「該邀請碼名額已滿」？</div>
-      代表該組邀請碼為多次型且已達到管理員設定的使用人數上限（如上限 10 人已滿）。管理者可於後台「邀請碼管理」另外簽發一組新邀請碼。
+      <div class="alert-title">Q1：志工已經在手機用 LINE 加入，為什麼管理員電腦還沒看到？</div>
+      請於管理後台「志工邀請碼管理」點擊 LINE 綠色「🔄 立即同步雲端」按鈕；若志工是在啟用雲端同步前就已加入，請志工重新點開網頁一次即可自動補上傳至 Google 試算表。
     </div>
 
     <div class="alert-box caution">
-      <div class="alert-title">Q3：為什麼服務當天管理員按「確認完成」仍無法核發時數？</div>
+      <div class="alert-title">Q2：為什麼服務當天管理員按「確認完成」仍無法核發時數？</div>
       系統設有精確到分鐘之服務時段防呆。例如工作時段為 <code>09:00 - 12:00</code>，系統必須在當天 12:00 服務時段正式結束之後，才會解鎖核發時數按鈕。
     </div>
 
-    <div class="alert-box tip">
-      <div class="alert-title">Q4：LINE 版與電話版喘息咖啡的資料會互相覆蓋嗎？</div>
-      絕對不會！兩者目錄不同、儲存鍵值完全獨立隔離，管理員與志工可放心分開使用。
+    <div class="alert-box important">
+      <div class="alert-title">Q3：網站更新後，電腦或手機畫面沒有出現新按鈕怎麼辦？</div>
+      因系統支援 PWA 離線快取，電腦版請按 <code>Ctrl + F5</code> 強制重新整理，手機版請完全關閉網頁分頁後重新開啟即可載入最新版本。
+    </div>
+
+    <div class="alert-box pink">
+      <div class="alert-title">Q4：好物分享區可以在網路上直接付款購買嗎？</div>
+      絕對不行！⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙。如需了解或選購，請親洽喘息咖啡實體服務據點。
     </div>
 
     <div class="doc-footer">
-      LINE版 志工喘息咖啡 - 長照時數認領與媒合管理系統 · 系統使用手冊 (v3.0 · 2026-12-26) · 守護照顧者與熱心志工
+      嘉義大林・志工喘息咖啡 ｜ LINE版 系統使用手冊 (v3.2 · 2026-12-28) ｜ https://tsai-py.github.io/respite-coffee-line/
     </div>
   </section>
 
@@ -586,38 +436,32 @@ const tempHtmlPath = path.join(__dirname, 'line_manual_for_pdf.html');
 fs.writeFileSync(tempHtmlPath, htmlContent, 'utf8');
 console.log('HTML template written to:', tempHtmlPath);
 
-// Target PDF paths
 const outputPdfPath = path.join(__dirname, '..', 'LINE版_喘息咖啡志工長照時數認領與媒合管理系統_使用手冊.pdf');
 const shortPdfPath = path.join(__dirname, '..', 'LINE版系統使用手冊.pdf');
 const artifactDir = 'C:\\Users\\tsai_\\.gemini\\antigravity\\brain\\5b4dd079-656d-4aee-ac90-96d1a8581f8b';
 const artifactPdfPath = path.join(artifactDir, 'LINE版系統使用手冊.pdf');
 
 const edgeExe = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const tmpProfile = path.join(require('os').tmpdir(), 'edge_pdf_' + Date.now());
+const tmpProfile = path.join(os.tmpdir(), 'edge_pdf_' + Date.now());
 const printCmd = `"${edgeExe}" --headless=new --disable-gpu --no-first-run --user-data-dir="${tmpProfile}" --no-pdf-header-footer --print-to-pdf="${outputPdfPath}" "file:///${tempHtmlPath.replace(/\\/g, '/')}"`;
 
 console.log('Running Microsoft Edge headless print command...');
 try {
-  execSync(printCmd, { timeout: 25000 });
-  
-  if (fs.existsSync(outputPdfPath)) {
-    const size = fs.statSync(outputPdfPath).size;
-    console.log(`SUCCESS: Output PDF generated at: ${outputPdfPath} (${size} bytes)`);
-
-    // Copy to short name
-    fs.copyFileSync(outputPdfPath, shortPdfPath);
-    console.log(`Copied to: ${shortPdfPath}`);
-
-    // Copy to artifact directory
-    if (fs.existsSync(artifactDir)) {
-      fs.copyFileSync(outputPdfPath, artifactPdfPath);
-      console.log(`Copied to artifact directory: ${artifactPdfPath}`);
-    }
-  } else {
-    console.error('FAIL: PDF generation output not found.');
-    process.exit(1);
-  }
+  execSync(printCmd, { timeout: 20000 });
 } catch (e) {
-  console.error('Execution error:', e);
+  // Edge headless sometimes lingers briefly after writing PDF on Windows
+}
+
+if (fs.existsSync(outputPdfPath) && fs.statSync(outputPdfPath).size > 50000) {
+  const size = fs.statSync(outputPdfPath).size;
+  console.log(`SUCCESS: Output PDF generated at: ${outputPdfPath} (${size} bytes)`);
+  fs.copyFileSync(outputPdfPath, shortPdfPath);
+  console.log(`Copied to: ${shortPdfPath}`);
+  if (fs.existsSync(artifactDir)) {
+    fs.copyFileSync(outputPdfPath, artifactPdfPath);
+    console.log(`Copied to artifact directory: ${artifactPdfPath}`);
+  }
+} else {
+  console.error('FAIL: PDF generation output not found.');
   process.exit(1);
 }
