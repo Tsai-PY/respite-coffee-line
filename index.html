@@ -743,46 +743,46 @@
       <div class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-stone-200">
         
         <button onclick="switchAdminTab('invitations')" id="admin-tab-btn-invitations" 
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-stone-900 text-white shadow-sm">
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-stone-900 text-white border border-stone-900 shadow-sm">
           <i data-lucide="ticket" class="w-4 h-4 text-line-400"></i>
           <span>志工邀請碼管理 (單一專屬碼)</span>
           <span id="tab-badge-invites" class="px-1.5 py-0.2 bg-line-500 text-white text-[10px] font-bold rounded-full">1</span>
         </button>
 
         <button onclick="switchAdminTab('volunteers')" id="admin-tab-btn-volunteers" 
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-stone-700 border border-coffee-300 hover:bg-coffee-50 hover:text-stone-950">
           <i data-lucide="users" class="w-4 h-4"></i>
           <span>志工名冊管理</span>
           <span id="tab-badge-pending-volunteers" class="hidden px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-bold rounded-full">0</span>
         </button>
 
         <button onclick="switchAdminTab('tasks')" id="admin-tab-btn-tasks" 
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-stone-700 border border-coffee-300 hover:bg-coffee-50 hover:text-stone-950">
           <i data-lucide="calendar" class="w-4 h-4"></i>
           <span>工作公告發布</span>
         </button>
 
         <button onclick="switchAdminTab('goods')" id="admin-tab-btn-goods" 
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-stone-700 border border-coffee-300 hover:bg-coffee-50 hover:text-stone-950">
           <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-700"></i>
           <span>好物分享發布</span>
         </button>
 
         <button onclick="switchAdminTab('claims')" id="admin-tab-btn-claims" 
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-stone-700 border border-coffee-300 hover:bg-coffee-50 hover:text-stone-950">
           <i data-lucide="check-square" class="w-4 h-4"></i>
           <span>認領派工與時數審核</span>
           <span id="tab-badge-pending-claims" class="hidden px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-bold rounded-full">0</span>
         </button>
 
         <button onclick="switchAdminTab('weekly')" id="admin-tab-btn-weekly" 
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-stone-700 border border-coffee-300 hover:bg-coffee-50 hover:text-stone-950">
           <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
           <span>統計報表 (Excel/列印)</span>
         </button>
 
         <button onclick="switchAdminTab('settings')" id="admin-tab-btn-settings" 
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100">
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-stone-700 border border-coffee-300 hover:bg-coffee-50 hover:text-stone-950">
           <i data-lucide="sliders" class="w-4 h-4"></i>
           <span>系統設定 (LINE配置/備份)</span>
         </button>
@@ -2767,10 +2767,10 @@
         const btn = document.getElementById('admin-tab-btn-' + t);
         const view = document.getElementById('admin-view-' + t);
         if (t === tab) {
-          btn.className = 'flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-stone-900 text-white shadow-sm';
+          btn.className = 'flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-stone-900 text-white border border-stone-900 shadow-sm';
           view.classList.remove('hidden');
         } else {
-          btn.className = 'flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100';
+          btn.className = 'flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-stone-700 border border-coffee-300 hover:bg-coffee-50 hover:text-stone-950';
           view.classList.add('hidden');
         }
       });
