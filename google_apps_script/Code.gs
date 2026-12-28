@@ -14,6 +14,16 @@
  * 4. 月用量監控：達 80% 警告管理員；達 95% 限流僅發送重要事件；每日每人推播上限 3 則（重要事件除外）
  */
 
+// 固定防詐騙句（逐字使用，不得改寫；後端送出前雙重檢查，缺少即自動空一行補上）
+const ANTI_SCAM_NOTICE = '⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙';
+
+function ensureAntiScamNotice(rawText) {
+  const clean = String(rawText || '').trim();
+  if (!clean) return ANTI_SCAM_NOTICE;
+  if (clean.indexOf(ANTI_SCAM_NOTICE) !== -1) return clean;
+  return clean + '\n\n' + ANTI_SCAM_NOTICE;
+}
+
 function getEnv(key, fallback) {
   const props = PropertiesService.getScriptProperties();
   const val = props.getProperty(key);
@@ -147,6 +157,8 @@ function doPost(e) {
           payload.imageBase64 || '',
           payload.imageMime || 'image/jpeg'
         );
+      case 'pushDirectMessage':
+        return handlePushDirectMessage(ss, payload.userId || '', payload.message || '', payload.eventId);
       case 'pushClaimEvent':
         return handlePushClaimEvent(ss, payload);
       case 'registerLineUser':
@@ -349,12 +361,9 @@ function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase6
       previewImageUrl: finalImageUrl
     });
   }
-  if (message && String(message).trim()) {
-    messages.push({ type: 'text', text: String(message).trim() });
-  }
-  if (messages.length === 0) {
-    return jsonResponse({ success: false, message: '公告文字與圖片不可同時為空！' });
-  }
+  // 後端送出前雙重檢查：無論原本有無文字，一律確保附上完整固定防詐騙句
+  const finalBroadcastText = ensureAntiScamNotice(message);
+  messages.push({ type: 'text', text: finalBroadcastText });
 
   const resp = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/multicast', {
     method: 'post',
@@ -369,6 +378,34 @@ function handlePushBroadcast(ss, userIds, message, eventId, imageUrl, imageBase6
   const ok = resp.getResponseCode() === 200;
   logPushEvent(ss, eventId || ('BC_' + Date.now()), finalImageUrl ? 'Multicast(圖+文)' : 'Multicast', 'BATCH(' + validIds.length + ')', ok ? validIds.length : 0, ok ? 'SUCCESS' : 'FAILED', ok ? '' : resp.getContentText());
   return jsonResponse({ success: ok, sentCount: ok ? validIds.length : 0, imageUrl: finalImageUrl, message: ok ? '推播成功' : resp.getContentText() });
+}
+
+function handlePushDirectMessage(ss, recipientId, message, eventId) {
+  const accessToken = getEnv('LINE_OA_ACCESS_TOKEN', '');
+  if (!accessToken) return jsonResponse({ success: false, message: '後端尚未設定 LINE_OA_ACCESS_TOKEN' });
+  if (!recipientId) return jsonResponse({ success: false, message: '缺少收件志工 LINE User ID' });
+
+  const quota = getMonthlyPushQuotaStatus(ss);
+  if (quota.used >= quota.limit) {
+    return jsonResponse({ success: false, message: '本月推播額度已達上限' });
+  }
+
+  // 後端送出前雙重檢查：缺少固定防詐騙句即自動空一行補上
+  const finalDirectText = ensureAntiScamNotice(message);
+
+  const resp = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + accessToken },
+    payload: JSON.stringify({
+      to: recipientId,
+      messages: [{ type: 'text', text: finalDirectText }]
+    }),
+    muteHttpExceptions: true
+  });
+  const ok = resp.getResponseCode() === 200;
+  logPushEvent(ss, eventId || ('DM_' + Date.now()), 'DirectPush', recipientId, ok ? 1 : 0, ok ? 'SUCCESS' : 'FAILED', ok ? '' : resp.getContentText());
+  return jsonResponse({ success: ok, message: ok ? '私訊推播成功' : resp.getContentText() });
 }
 
 function handlePushClaimEvent(ss, payload) {
@@ -396,7 +433,7 @@ function handlePushClaimEvent(ss, payload) {
     headers: { Authorization: 'Bearer ' + accessToken },
     payload: JSON.stringify({
       to: recipientId,
-      messages: [{ type: 'text', text: payload.message }]
+      messages: [{ type: 'text', text: ensureAntiScamNotice(payload.message) }]
     }),
     muteHttpExceptions: true
   });

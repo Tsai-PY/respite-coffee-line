@@ -9,7 +9,7 @@ const htmlContent = `<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>嘉義大林・志工喘息咖啡 志工使用懶人包 (v3.1)</title>
+  <title>嘉義大林・志工喘息咖啡 志工使用懶人包 (v3.2)</title>
   <style>
     @page { size: A4 portrait; margin: 14mm 14mm 14mm 14mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -74,7 +74,11 @@ const htmlContent = `<!DOCTYPE html>
 <body>
   <div class="header-banner">
     <h1>☕ 嘉義大林・志工喘息咖啡｜志工使用懶人包</h1>
-    <p>公開網站：https://tsai-py.github.io/respite-coffee-line/ ｜ LINE 官方帳號：https://lin.ee/NdMnFXB ｜ 版本：v3.1 (2026-12-26)</p>
+    <p>公開網站：https://tsai-py.github.io/respite-coffee-line/ ｜ LINE 官方帳號：https://lin.ee/NdMnFXB ｜ 版本：v3.2 (2026-12-28)</p>
+  </div>
+
+  <div style="background:#facc15; color:#1c1917; border:2px solid #eab308; border-radius:10px; padding:8px 12px; margin-bottom:12px; text-align:center; font-weight:900; font-size:9.5pt;">
+    ⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙
   </div>
 
   <div class="grid-2">
@@ -114,7 +118,7 @@ const htmlContent = `<!DOCTYPE html>
       <ul>
         <li><strong>分享分類：</strong>有機營養商品、長照優選物件、咖啡豆 / 咖啡包新品消息。</li>
         <li><strong>圖片與說明文檔：</strong>每則好物皆可檢視商品照片，並可下載或開啟附帶之說明文檔（PDF / Word / TXT 等）。</li>
-        <li><strong>⚠️ 重要聲明：</strong>本網頁<strong>僅提供好物與新品消息分享，不提供任何線上金錢或物品交易</strong>；如需選購，請親洽「喘息咖啡」實體服務據點！</li>
+        <li><strong>⚠️ 防詐騙提醒：</strong>⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙（如需選購，請親洽「喘息咖啡」實體服務據點）。</li>
       </ul>
     </div>
   </div>
@@ -132,7 +136,7 @@ const htmlContent = `<!DOCTYPE html>
   </div>
 
   <div class="footer">
-    嘉義大林・志工喘息咖啡服務團隊 ｜ 志工公開使用懶人包 v3.1 (2026-12-26) ｜ 聯絡方式：LINE 官方帳號一對一聊天
+    嘉義大林・志工喘息咖啡服務團隊 ｜ 志工公開使用懶人包 v3.2 (2026-12-28) ｜ 聯絡方式：LINE 官方帳號一對一聊天
   </div>
 </body>
 </html>`;
@@ -145,8 +149,12 @@ const edgeExe = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.e
 const tmpProfile = path.join(os.tmpdir(), 'edge_vol_pdf_' + Date.now());
 const printCmd = `"${edgeExe}" --headless=new --disable-gpu --no-first-run --user-data-dir="${tmpProfile}" --no-pdf-header-footer --print-to-pdf="${outputPdfPath}" "file:///${tempHtmlPath.replace(/\\/g, '/')}"`;
 
-execSync(printCmd, { timeout: 25000 });
-if (fs.existsSync(outputPdfPath)) {
+try {
+  execSync(printCmd, { timeout: 12000 });
+} catch (e) {
+  // Edge headless sometimes lingers briefly after writing PDF on Windows
+}
+if (fs.existsSync(outputPdfPath) && fs.statSync(outputPdfPath).size > 50000) {
   console.log('SUCCESS: Volunteer Guide PDF generated:', outputPdfPath, fs.statSync(outputPdfPath).size, 'bytes');
 } else {
   console.error('FAIL: Volunteer Guide PDF not generated');

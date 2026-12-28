@@ -135,6 +135,13 @@
     ⚠️ 目前處於離線模式：您仍可檢視已快取頁面與本機資料，恢復連線後即可同步或進行 LINE 登入。
   </div>
 
+  <!-- 固定防詐騙公告橫幅（桌機與手機皆固定顯示，不可收合、不可關閉） -->
+  <div id="anti-scam-top-banner" role="alert" class="w-full bg-amber-400 text-stone-950 border-b-2 border-amber-500 px-3 py-2 text-center text-xs sm:text-sm font-black leading-snug shadow-2xs" style="padding-top: max(0.5rem, env(safe-area-inset-top));">
+    <div class="max-w-7xl mx-auto">
+      ⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙
+    </div>
+  </div>
+
   <!-- 頂部主導覽列 -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm transition-all">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -285,7 +292,7 @@
             <span class="w-2 h-2 rounded-full bg-line-400 animate-ping"></span>
             <span class="font-bold text-white">嘉義大林・LINE 官方帳號專屬邀請制</span>
             <span class="text-white/40">|</span>
-            <span>v3.1 正式版</span>
+            <span>v3.2 正式版</span>
           </div>
 
           <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight sm:leading-snug mb-3">
@@ -1289,7 +1296,7 @@
       <div class="flex items-center gap-2 flex-wrap justify-center">
         <span class="font-bold text-stone-800">嘉義大林・志工喘息咖啡（LINE版）</span>
         <button onclick="openChangelogModal()" class="text-[10px] bg-stone-100 hover:bg-stone-200 text-stone-700 px-2 py-0.5 rounded font-mono transition" title="檢視版本更新紀錄">
-          v3.1 · 2026-12-26（更新紀錄）
+          v3.2 · 2026-12-28（更新紀錄）
         </button>
       </div>
       <div class="flex items-center gap-3 flex-wrap justify-center">
@@ -1705,8 +1712,16 @@
         </button>
       </div>
       <div class="text-xs space-y-3 text-stone-700 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 space-y-1">
+          <div class="font-black text-amber-950">v3.2 · 2026-12-28（目前版本）</div>
+          <ul class="list-disc pl-4 space-y-0.5 text-[11px]">
+            <li>首頁上方新增固定防詐騙橫幅（手機與桌機皆不可收合、不可關閉）。</li>
+            <li>群發公告與私訊個別志工推播皆自動空一行附加固定防詐騙句（唯讀預覽不可刪除修改），後端 GAS 送出前雙重檢查補上。</li>
+            <li>好物分享卡片下方固定顯示簡短防詐騙提示句；志工使用懶人包同步納入防詐騙句。</li>
+          </ul>
+        </div>
         <div class="p-3 rounded-2xl bg-line-50 border border-line-200 space-y-1">
-          <div class="font-black text-line-900">v3.1 · 2026-12-26（目前版本）</div>
+          <div class="font-bold text-line-900">v3.1 · 2026-12-26</div>
           <ul class="list-disc pl-4 space-y-0.5 text-[11px]">
             <li>P0 資安強化：關閉公開首次自設密碼入口，固定管理員密碼採 SHA-256 雜湊比對並加入失敗鎖定。</li>
             <li>拆分「志工使用懶人包 (PDF)」公開版與管理員內部手冊。</li>
@@ -1782,8 +1797,17 @@
         <!-- 公告文字 -->
         <div>
           <label class="block font-bold text-stone-700 mb-1">公告文字內容 <span class="text-stone-400 font-normal">（文字與圖片至少填寫一項）</span></label>
-          <textarea id="bc-message-text" rows="4" placeholder="請輸入要發送給全體志工的公告內容（支援換行）..."
+          <textarea id="bc-message-text" rows="4" oninput="updateBroadcastPreview()" placeholder="請輸入要發送給全體志工的公告內容（支援換行）..."
             class="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl leading-relaxed"></textarea>
+        </div>
+
+        <!-- 自動附加之固定防詐騙句預覽（唯讀，管理員無法刪除或修改） -->
+        <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-black text-amber-950">
+            <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-700"></i>系統自動附加防詐騙句（不可修改或刪除）</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px]">強制附加</span>
+          </div>
+          <pre id="bc-final-preview" class="whitespace-pre-wrap font-sans text-[11px] text-stone-800 bg-white/90 border border-amber-200 rounded-xl p-2.5 leading-relaxed select-none">⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙</pre>
         </div>
 
         <!-- 附加圖片 -->
@@ -1823,6 +1847,59 @@
     </div>
   </div>
 
+  <!-- Modal 7-3: 私訊個別志工推播 (modal-direct-msg，自動附加固定防詐騙句) -->
+  <div id="modal-direct-msg" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl modal-enter space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+        <h3 class="font-black text-base text-stone-900 flex items-center gap-2">
+          <i data-lucide="message-circle" class="w-5 h-5 text-line-600"></i>
+          <span>私訊推播給個別志工</span>
+        </h3>
+        <button onclick="closeDirectMsgModal()" class="text-stone-400 hover:text-stone-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs flex items-center justify-between">
+        <div>
+          <div class="text-stone-500">收件志工：</div>
+          <div class="font-black text-stone-900 text-sm" id="dm-target-name">-</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] text-stone-400">LINE User ID</div>
+          <div class="font-mono text-[11px] text-line-800 font-bold" id="dm-target-id">-</div>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">私訊文字內容 <span class="text-rose-500">*</span></label>
+          <textarea id="dm-message-text" rows="4" oninput="updateDirectMsgPreview()" placeholder="請輸入要私訊給此志工的訊息內容..."
+            class="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl leading-relaxed"></textarea>
+        </div>
+
+        <!-- 自動附加之固定防詐騙句預覽（唯讀，管理員無法刪除或修改） -->
+        <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-black text-amber-950">
+            <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-700"></i>系統自動附加防詐騙句（不可修改或刪除）</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px]">強制附加</span>
+          </div>
+          <pre id="dm-final-preview" class="whitespace-pre-wrap font-sans text-[11px] text-stone-800 bg-white/90 border border-amber-200 rounded-xl p-2.5 leading-relaxed select-none">⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙</pre>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-stone-100 flex gap-2">
+        <button id="btn-submit-dm" onclick="submitDirectMsg()" class="flex-1 py-2.5 bg-line-600 hover:bg-line-700 text-white font-bold text-xs rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>確認發送私訊（消耗 1 則）</span>
+        </button>
+        <button onclick="closeDirectMsgModal()" class="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition">
+          取消
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast 訊息提示容器 -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1833,7 +1910,17 @@
     // ==========================================
     // 1. 全域配置與預設資料庫 (LINE版 v3.0 · 資安止血與官方帳號規格)
     // ==========================================
-    const APP_VERSION = 'v3.1 (2026-12-26)';
+    const APP_VERSION = 'v3.2 (2026-12-28)';
+    // 固定防詐騙句（逐字使用，不得改寫）
+    const ANTI_SCAM_NOTICE = '⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙';
+    const ANTI_SCAM_CARD_SHORT = '僅提供資訊分享，不提供線上交易，請勿被詐騙';
+
+    function appendAntiScamNotice(rawText) {
+      const clean = String(rawText || '').trim();
+      if (!clean) return ANTI_SCAM_NOTICE;
+      if (clean.includes(ANTI_SCAM_NOTICE)) return clean;
+      return clean + '\n\n' + ANTI_SCAM_NOTICE;
+    }
     // 資安規範 P0-1：固定系統管理員密碼之 SHA-256 雜湊值（嚴禁存放明文，亦不再接受訪客首次自行設定密碼）
     const FIXED_ADMIN_PASS_HASH = 'adfb7ae6a78d7b000285d454599557cae9b669635f82301af70e8df9b667bcf2';
     const LINE_CONFIG = {
@@ -3124,6 +3211,7 @@
           '<td class="py-3 px-3 font-black text-care-700 num-font">' + totalHours + ' h</td>' +
           '<td class="py-3 px-3">' + statusBadge + '</td>' +
           '<td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">' +
+            '<button onclick="openDirectMsgModal(\'' + user.lineUserId + '\', \'' + escapeHtml(user.displayName) + '\')" class="px-2.5 py-1 bg-stone-800 hover:bg-black text-white rounded-lg text-[11px] font-bold transition">私訊推播</button>' +
             (!isApproved ? ('<button onclick="approveVolunteerMember(\'' + user.lineUserId + '\')" class="px-2.5 py-1 bg-line-600 hover:bg-line-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">同意加入</button>') : '') +
             '<button onclick="deleteVolunteerMember(\'' + user.lineUserId + '\')" class="px-2 py-1 text-rose-600 hover:text-rose-800 text-[11px] font-semibold">刪除</button>' +
           '</td>';
@@ -3218,6 +3306,7 @@
           '<td class="py-3 px-3 font-black text-care-700 num-font">' + totalHours + ' h</td>' +
           '<td class="py-3 px-3">' + statusBadge + '</td>' +
           '<td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">' +
+            '<button onclick="openDirectMsgModal(\'' + user.lineUserId + '\', \'' + escapeHtml(user.displayName) + '\')" class="px-2.5 py-1 bg-stone-800 hover:bg-black text-white rounded-lg text-[11px] font-bold transition">私訊推播</button>' +
             (!isApproved ? ('<button onclick="approveVolunteerMember(\'' + user.lineUserId + '\')" class="px-2.5 py-1 bg-line-600 hover:bg-line-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">同意加入</button>') : '') +
             '<button onclick="deleteVolunteerMember(\'' + user.lineUserId + '\')" class="px-2 py-1 text-rose-600 hover:text-rose-800 text-[11px] font-semibold">刪除</button>' +
           '</td>';
@@ -3415,9 +3504,9 @@
               '<i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>' +
               '<span>實體購買據點：' + escapeHtml(good.location || '喘息咖啡服務點') + '</span>' +
             '</div>' +
-            '<div class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-semibold flex items-center gap-1.5">' +
-              '<i data-lucide="info" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>' +
-              '<span>僅提供消息分享，無線上交易 · 請至喘息咖啡服務點現場購買</span>' +
+            '<div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold flex items-center gap-1.5">' +
+              '<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>' +
+              '<span>' + ANTI_SCAM_CARD_SHORT + '</span>' +
             '</div>' +
           '</div>' +
         '</div>'
@@ -4144,6 +4233,12 @@
       document.getElementById('btn-clear-bc-image').classList.add('hidden');
     }
 
+    function updateBroadcastPreview() {
+      const raw = (document.getElementById('bc-message-text').value || '').trim();
+      const el = document.getElementById('bc-final-preview');
+      if (el) el.textContent = appendAntiScamNotice(raw);
+    }
+
     function closeBroadcastModal() {
       document.getElementById('modal-broadcast').classList.add('hidden');
     }
@@ -4166,6 +4261,7 @@
       document.getElementById('bc-remain-count').textContent = remain;
       document.getElementById('bc-message-text').value = '';
       clearBroadcastImage();
+      updateBroadcastPreview();
       document.getElementById('modal-broadcast').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -4177,11 +4273,11 @@
       const limit = parseInt(oa.monthlyLimit, 10) || 200;
       const used = parseInt(oa.monthlyUsed, 10) || 0;
 
-      const msg = (document.getElementById('bc-message-text').value || '').trim();
+      const rawMsg = (document.getElementById('bc-message-text').value || '').trim();
       const imageUrl = (document.getElementById('bc-image-url').value || '').trim();
       const hasImage = !!(pendingBroadcastImageBase64 || imageUrl);
 
-      if (!msg && !hasImage) {
+      if (!rawMsg && !hasImage) {
         alert('請至少輸入公告文字內容或附加一張圖片！');
         return;
       }
@@ -4198,8 +4294,10 @@
         return;
       }
 
-      const summary = (hasImage ? '【含圖片】' : '') + (msg ? ('「' + msg.slice(0, 40) + (msg.length > 40 ? '...' : '') + '」') : '（純圖片公告）');
-      if (!confirm('【群發前最終確認】\n\n內容摘要：' + summary + '\n收件人數：' + estCount + ' 位已核准且未封鎖志工\n預估消耗則數：' + estCount + ' 則\n\n確定立即發送嗎？')) return;
+      // 送出前自動在訊息最後空一行附加固定防詐騙句
+      const finalMsg = appendAntiScamNotice(rawMsg);
+      const summary = (hasImage ? '【含圖片】' : '') + '「' + finalMsg.slice(0, 50) + (finalMsg.length > 50 ? '...' : '') + '」';
+      if (!confirm('【群發前最終確認】\n\n內容摘要：' + summary + '\n收件人數：' + estCount + ' 位已核准且未封鎖志工\n預估消耗則數：' + estCount + ' 則\n（已自動附加固定防詐騙句）\n\n確定立即發送嗎？')) return;
 
       const gasUrl = getActiveGasUrl();
       if (!gasUrl) {
@@ -4214,7 +4312,7 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'pushBroadcast',
-          message: msg,
+          message: finalMsg,
           imageUrl: imageUrl,
           imageBase64: pendingBroadcastImageBase64,
           imageMime: pendingBroadcastImageMime,
@@ -4227,13 +4325,87 @@
           clearBroadcastImage();
           closeBroadcastModal();
           renderAdminSettings();
-          showToast('📨 全體公告推播已送出（消耗 ' + estCount + ' 則）！', 'success');
+          showToast('📨 全體公告推播已送出（已自動附加防詐騙句，消耗 ' + estCount + ' 則）！', 'success');
         } else {
           alert('推播失敗：' + ((res && res.message) || '請確認後端設定與 Channel Access Token'));
         }
       }).catch(() => alert('連線後端 API 失敗，請確認 GAS 網址與權限設定。'))
         .finally(() => {
           if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5 text-line-400"></i><span>確認發送全體公告推播</span>'; lucide.createIcons(); }
+        });
+    }
+
+    // --- 私訊個別志工推播（同樣自動空一行附加固定防詐騙句） ---
+    let currentDmTarget = { userId: '', name: '' };
+
+    function openDirectMsgModal(userId, displayName) {
+      currentDmTarget = { userId: userId, name: displayName };
+      document.getElementById('dm-target-name').textContent = displayName || '志工夥伴';
+      document.getElementById('dm-target-id').textContent = userId || '-';
+      document.getElementById('dm-message-text').value = '';
+      updateDirectMsgPreview();
+      document.getElementById('modal-direct-msg').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDirectMsgModal() {
+      document.getElementById('modal-direct-msg').classList.add('hidden');
+    }
+
+    function updateDirectMsgPreview() {
+      const raw = (document.getElementById('dm-message-text').value || '').trim();
+      const el = document.getElementById('dm-final-preview');
+      if (el) el.textContent = appendAntiScamNotice(raw);
+    }
+
+    function submitDirectMsg() {
+      const rawMsg = (document.getElementById('dm-message-text').value || '').trim();
+      if (!rawMsg) {
+        alert('請輸入私訊文字內容！');
+        return;
+      }
+      if (!currentDmTarget.userId) return;
+
+      const oa = adminProfile.oaConfig || DEFAULT_ADMIN_PROFILE.oaConfig;
+      const limit = parseInt(oa.monthlyLimit, 10) || 200;
+      const used = parseInt(oa.monthlyUsed, 10) || 0;
+      if (used + 1 > limit) {
+        alert('🚫 本月推播額度已用完，無法發送私訊推播！');
+        return;
+      }
+
+      const finalMsg = appendAntiScamNotice(rawMsg);
+      if (!confirm('【私訊推播最終確認】\n\n收件志工：' + currentDmTarget.name + '\n預估消耗：1 則\n（已自動附加固定防詐騙句）\n\n確定立即發送嗎？')) return;
+
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) {
+        alert('尚未設定後端 Webhook / GAS Web App API 網址。');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-dm');
+      if (btn) { btn.disabled = true; btn.textContent = '發送私訊中...'; }
+
+      fetch(gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'pushDirectMessage',
+          userId: currentDmTarget.userId,
+          message: finalMsg
+        })
+      }).then(r => r.json()).then(res => {
+        if (res && res.success) {
+          oa.monthlyUsed = used + 1;
+          saveAdminProfile(adminProfile);
+          closeDirectMsgModal();
+          renderAdminSettings();
+          showToast('💬 已私訊推播給【' + currentDmTarget.name + '】（已自動附加防詐騙句）！', 'success');
+        } else {
+          alert('私訊推播失敗：' + ((res && res.message) || '請確認後端設定與該志工是否已加入官方帳號好友'));
+        }
+      }).catch(() => alert('連線後端 API 失敗，請確認 GAS 網址與權限設定。'))
+        .finally(() => {
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i><span>確認發送私訊（消耗 1 則）</span>'; lucide.createIcons(); }
         });
     }
 

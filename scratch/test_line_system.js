@@ -53,16 +53,29 @@ if (volHtmlContent) {
 }
 console.log('[PASS] P1 features and clean Volunteer Guide PDF verified.');
 
-// Test 4: P2 Quality & JS Syntax Check
-console.log('\nTest 4 (P2): Verifying v3.1 version sync, changelog modal, QR fallback, and JS syntax...');
-assert(indexContent.includes('v3.1 · 2026-12-26'), 'P2-1: Version must be bumped to v3.1 · 2026-12-26');
+// Test 4: P2 Quality, Anti-Scam Specs & JS Syntax Check
+console.log('\nTest 4 (P2 & Anti-Scam): Verifying v3.2 version, anti-scam rules (1-6), and JS syntax...');
+const exactNotice = '⚠️ 本群組僅提供好物資訊分享，不提供線上商品及任何交易，請勿被線上交易詐騙';
+const exactCardShort = '僅提供資訊分享，不提供線上交易，請勿被詐騙';
+
+assert(indexContent.includes('v3.2 · 2026-12-28'), 'P2-1: Version must be bumped to v3.2 · 2026-12-28');
+assert(indexContent.includes('anti-scam-top-banner'), 'Rule 5: Top anti-scam banner must exist');
+assert(indexContent.includes(exactNotice), 'Rule 1/5: Exact verbatim anti-scam notice must exist in index.html');
+assert(indexContent.includes(exactCardShort), 'Rule 4: Exact short anti-scam notice for goods card must exist');
+assert(indexContent.includes('bc-final-preview'), 'Rule 2: Broadcast read-only anti-scam preview must exist');
+assert(indexContent.includes('modal-direct-msg') && indexContent.includes('dm-final-preview'), 'Rule 3: Direct message modal with read-only anti-scam preview must exist');
+assert(codeGsContent.includes(exactNotice) && codeGsContent.includes('ensureAntiScamNotice'), 'Rule 2/3: Backend Code.gs must double-check and append exact anti-scam notice');
+assert(codeGsContent.includes('handlePushDirectMessage'), 'Rule 3: Backend Code.gs must support direct push messages');
+if (volHtmlContent) {
+  assert(volHtmlContent.includes(exactNotice), 'Rule 6: Volunteer guide PDF must include exact verbatim anti-scam notice');
+}
 assert(indexContent.includes('modal-changelog'), 'P2-1: Changelog modal must exist');
 assert(indexContent.includes('onerror='), 'P2-2: QR image fallback must exist');
 assert(!indexContent.includes('吧台手助手'), 'P2: Typo 吧台手助手 must remain fixed');
 const scriptMatches = indexContent.match(/<script>([\s\S]*?)<\/script>/g);
 const mainScript = scriptMatches[scriptMatches.length - 1].replace(/^<script>|<\/script>$/g, '');
 new Function(mainScript);
-console.log('[PASS] P2 fixes and JS syntax verified.');
+console.log('[PASS] P2 fixes, all 6 anti-scam rules, and JS syntax verified.');
 
 console.log('\n============================================================');
 console.log('🎉 ALL v3.1 SECURITY & EXPERT AUDIT CHECKS PASSED!');
