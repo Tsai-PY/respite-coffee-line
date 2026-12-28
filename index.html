@@ -792,64 +792,55 @@
       <!-- 分頁 1: 志工邀請碼管理 (invitations - 單一專屬邀請碼) -->
       <div id="admin-view-invitations" class="space-y-6">
         
-        <!-- 系統官方唯一志工邀請碼核心卡片 -->
-        <div class="bg-gradient-to-br from-coffee-950 via-stone-900 to-coffee-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-line-500/30">
-          <div class="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-line-500/15 blur-3xl pointer-events-none"></div>
-          <div class="absolute -left-10 -top-10 w-72 h-72 rounded-full bg-coffee-500/15 blur-3xl pointer-events-none"></div>
+        <!-- 系統官方唯一志工邀請碼核心卡片（精簡高度） -->
+        <div class="bg-gradient-to-br from-coffee-950 via-stone-900 to-coffee-900 rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 text-white shadow-lg relative overflow-hidden border border-line-500/30">
+          <div class="absolute -right-10 -bottom-10 w-56 h-56 rounded-full bg-line-500/15 blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-10 -top-10 w-56 h-56 rounded-full bg-coffee-500/15 blur-3xl pointer-events-none"></div>
           
-          <div class="relative z-10 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-line-500/20 text-line-300 text-xs font-bold border border-line-500/30">
-                <span class="w-2 h-2 rounded-full bg-line-400 animate-ping"></span>
-                <span>全系統唯一官方志工邀請碼</span>
-              </div>
-              <span class="text-xs text-stone-400">所有受邀志工統一憑此代碼開通加入</span>
-            </div>
-
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 py-2">
-              <div>
-                <div class="text-xs text-stone-400 font-medium mb-1.5">目前系統有效邀請碼：</div>
-                <div class="flex items-center gap-3 flex-wrap">
-                  <span id="display-unified-invite-code" class="text-3xl sm:text-4xl font-black font-mono tracking-widest text-white px-5 py-2.5 rounded-2xl bg-black/40 border-2 border-line-500/50 shadow-inner select-all">
-                    COFFEE2026
-                  </span>
-                  <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-line-600 text-white flex items-center gap-1 shadow-sm">
-                      <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                      <span>啟用中 (Active)</span>
-                    </span>
-                  </div>
-                </div>
+          <div class="relative z-10 space-y-2">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-line-500/20 text-line-300 text-[11px] font-bold border border-line-500/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-line-400 animate-ping"></span>
+                  <span>官方志工邀請碼</span>
+                </span>
+                <span id="display-unified-invite-code" class="text-xl sm:text-2xl font-black font-mono tracking-widest text-white px-3.5 py-1 rounded-xl bg-black/40 border border-line-500/50 shadow-inner select-all">
+                  COFFEE2026
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-line-600 text-white inline-flex items-center gap-1 shadow-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                  <span>啟用中</span>
+                </span>
               </div>
 
               <!-- 4 大捷徑按鈕 -->
-              <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <button onclick="copyCurrentUnifiedInviteCode()" class="px-3.5 py-2.5 rounded-xl bg-white text-stone-950 hover:bg-stone-100 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
-                  <i data-lucide="copy" class="w-4 h-4 text-stone-700"></i>
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onclick="copyCurrentUnifiedInviteCode()" class="px-3 py-1.5 rounded-xl bg-white text-stone-950 hover:bg-stone-100 font-bold text-xs flex items-center gap-1 transition shadow-sm">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-stone-700"></i>
                   <span>複製邀請碼</span>
                 </button>
-                <button onclick="copyCurrentUnifiedInviteLink()" class="px-3.5 py-2.5 rounded-xl bg-line-500 hover:bg-line-600 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
-                  <i data-lucide="link" class="w-4 h-4"></i>
+                <button onclick="copyCurrentUnifiedInviteLink()" class="px-3 py-1.5 rounded-xl bg-line-500 hover:bg-line-600 text-white font-bold text-xs flex items-center gap-1 transition shadow-sm">
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
                   <span>複製專屬邀請連結</span>
                 </button>
-                <button onclick="shareUnifiedInviteToLine()" class="px-3.5 py-2.5 rounded-xl bg-line-600 hover:bg-line-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
-                  <i data-lucide="message-circle" class="w-4 h-4"></i>
-                  <span>轉發 LINE 好友/群組</span>
+                <button onclick="shareUnifiedInviteToLine()" class="px-3 py-1.5 rounded-xl bg-line-600 hover:bg-line-700 text-white font-bold text-xs flex items-center gap-1 transition shadow-sm">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span>轉發 LINE</span>
                 </button>
-                <button onclick="openEditUnifiedInviteModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center gap-1.5 transition">
-                  <i data-lucide="edit-3" class="w-4 h-4 text-amber-300"></i>
-                  <span>變更此邀請碼</span>
+                <button onclick="openEditUnifiedInviteModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center gap-1 transition">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-300"></i>
+                  <span>變更邀請碼</span>
                 </button>
               </div>
             </div>
 
-            <!-- 提示說明條 -->
-            <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-stone-300 gap-2">
+            <!-- 精簡提示說明條 -->
+            <div class="pt-1.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-stone-300 gap-1">
               <div class="flex items-center gap-1.5">
-                <i data-lucide="info" class="w-4 h-4 text-line-400 shrink-0"></i>
-                <span>志工登入時只需填入此邀請碼，或點擊您複製的專屬邀請連結即可自動開通資格。</span>
+                <i data-lucide="info" class="w-3.5 h-3.5 text-line-400 shrink-0"></i>
+                <span>志工登入時填入此邀請碼，或點擊專屬邀請連結即可開通資格。</span>
               </div>
-              <div class="text-[11px] text-stone-400 font-mono">管理者隨時可依需求變更代號</div>
+              <div class="text-[10px] text-stone-400 font-mono">管理者隨時可變更代號</div>
             </div>
           </div>
         </div>
