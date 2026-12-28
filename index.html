@@ -2569,7 +2569,8 @@
         '&redirect_uri=' + encodeURIComponent(callbackUrl) +
         '&state=' + encodeURIComponent(state) +
         '&scope=' + encodeURIComponent(LINE_CONFIG.scope) +
-        '&prompt=' + encodeURIComponent(LINE_CONFIG.prompt);
+        '&prompt=' + encodeURIComponent(LINE_CONFIG.prompt) +
+        '&bot_prompt=aggressive';
     }
 
     function handleOfficialLineLogin() {
