@@ -2149,6 +2149,22 @@
     </div>
   </div>
 
+  <!-- LINE 認證中全螢幕載入提示遮罩 -->
+  <div id="line-auth-loading-overlay" class="hidden fixed inset-0 z-[60] bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-6">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#047857] text-white flex items-center justify-center shadow-lg">
+        <svg class="w-8 h-8 animate-spin" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+        </svg>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="text-xl font-black text-stone-900">正在完成 LINE 帳號驗證</h3>
+        <p class="text-base text-stone-600 leading-relaxed">請稍候約 2～3 秒，系統驗證完成後將自動進入工作台，請勿關閉畫面。</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast 訊息提示容器 -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -2459,10 +2475,10 @@
       ]
     };
 
-    // 系統狀態
+    // 系統狀態（志工登入狀態記住於 localStorage，重開網頁 0 秒直接進入）
     let appState = {
-      authRole: sessionStorage.getItem(STORAGE_KEY_AUTH) || 'none', // 'none' | 'volunteer' | 'admin'
-      currentUserId: sessionStorage.getItem(STORAGE_KEY_USER_ID) || '',
+      authRole: sessionStorage.getItem(STORAGE_KEY_AUTH) || (localStorage.getItem(STORAGE_KEY_AUTH) === 'volunteer' ? 'volunteer' : 'none'), // 'none' | 'volunteer' | 'admin'
+      currentUserId: sessionStorage.getItem(STORAGE_KEY_USER_ID) || (localStorage.getItem(STORAGE_KEY_AUTH) === 'volunteer' ? (localStorage.getItem(STORAGE_KEY_USER_ID) || '') : ''),
       adminSubView: 'admin', // 'admin' | 'volunteer' (前台預覽)
       adminTab: 'invitations', // 'invitations' | 'volunteers' | 'tasks' | 'claims' | 'weekly' | 'settings'
       selectedTaskIdForClaim: null,
@@ -2907,6 +2923,8 @@
       appState.currentUserId = user.lineUserId;
       sessionStorage.setItem(STORAGE_KEY_AUTH, 'volunteer');
       sessionStorage.setItem(STORAGE_KEY_USER_ID, user.lineUserId);
+      localStorage.setItem(STORAGE_KEY_AUTH, 'volunteer');
+      localStorage.setItem(STORAGE_KEY_USER_ID, user.lineUserId);
       renderOaSettingsAndHome();
       applyAuthState();
       showToast('歡迎回來，' + user.displayName + '！已成功登入志工工作台。', 'success');
@@ -2928,6 +2946,8 @@
       appState.currentUserId = '';
       sessionStorage.removeItem(STORAGE_KEY_AUTH);
       sessionStorage.removeItem(STORAGE_KEY_USER_ID);
+      localStorage.removeItem(STORAGE_KEY_AUTH);
+      localStorage.removeItem(STORAGE_KEY_USER_ID);
       renderOaSettingsAndHome();
       applyAuthState();
       showToast('已安全登出系統。', 'info');
@@ -5260,8 +5280,12 @@
           localStorage.getItem('respite_coffee_pending_bind_admin') === '1';
         localStorage.removeItem('respite_coffee_pending_bind_admin');
 
-        showToast('驗證 LINE 授權中...', 'info');
+        const authOverlay = document.getElementById('line-auth-loading-overlay');
+        const hideAuthOverlay = () => { if (authOverlay) authOverlay.classList.add('hidden'); };
+        if (authOverlay) authOverlay.classList.remove('hidden');
+
         const finishLineAuth = (profile) => {
+          hideAuthOverlay();
           if (isBindAdmin) {
             adminProfile.lineUserId = profile.lineUserId;
             adminProfile.name = profile.displayName || adminProfile.name || '系統管理員';
@@ -5280,6 +5304,8 @@
             return;
           }
           onLineAuthSuccess(profile);
+          // 錯開請求：LINE 授權完成後再於背景執行雲端同步，避免搶佔 GAS 通道
+          setTimeout(() => syncFromCloud({ silent: true }), 400);
         };
 
         const gasUrl = getActiveGasUrl();
@@ -5304,7 +5330,9 @@
 
       renderOaSettingsAndHome();
       applyAuthState();
-      syncFromCloud({ silent: true });
+      if (!codeParam) {
+        syncFromCloud({ silent: true });
+      }
 
       // 彈窗背景點擊關閉 (Light Dismiss)
       document.querySelectorAll('[id^="modal-"]').forEach(modalEl => {
