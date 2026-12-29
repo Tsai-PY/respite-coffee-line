@@ -128,12 +128,136 @@
     }
 
     /* ==============================================================
-       手機版介面專屬優化 (<= 640px，桌面版完全不變)
-       針對熟齡志工與 iPhone SE (375×667) 可讀性與大觸控目標最佳化
+       三端通用介面標準（筆電 >1024px ＋ iPad 641–1024px ＋ 手機 <=640px）
        ============================================================== */
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 120px;
+    }
+    html, body {
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-wrap: break-word;
+    }
+
+    /* 頂欄 sticky 狀態高度嚴格 <= 64px */
+    header {
+      padding-top: 0 !important;
+    }
+
+    /* P0 全站觸控與點擊尺寸（筆電 + iPad + 手機皆適用） */
+    header button,
+    header a[href],
+    main button,
+    main a[href],
+    #mobile-anchor-nav button,
+    [id^="modal-"] button,
+    [id^="modal-"] a[href] {
+      min-height: 48px;
+    }
+    footer button,
+    footer a[href],
+    .mobile-text-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    /* P1 全站字體與對比度：內文 >=16px、次要 >=14px、行高 1.6、灰字不淺於 #595959 */
+    main p,
+    main li {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    main .text-xs {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    main .text-\[11px\],
+    main .text-\[10px\] {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .bg-white .text-stone-400,
+    .bg-white .text-stone-500,
+    .bg-stone-50 .text-stone-400,
+    .bg-stone-50 .text-stone-500,
+    .bg-orange-50\/80 .text-stone-500,
+    .bg-pink-50\/80 .text-stone-500,
+    footer .text-stone-500 {
+      color: #525252 !important;
+    }
+
+    /* 主要 LINE 按鈕：52px 高對比深綠 #047857 + 18px 粗體 */
+    .mobile-line-cta {
+      background-color: #047857 !important;
+      color: #ffffff !important;
+      font-size: 18px !important;
+      font-weight: 800 !important;
+      min-height: 52px !important;
+    }
+    .mobile-line-cta:hover,
+    .mobile-line-cta:active {
+      background-color: #065f46 !important;
+    }
+
+    /* 邀請碼輸入框高度 52px、18px 防 iOS 自動放大 */
+    #input-manual-invite-code,
+    #gate-input-invite-code {
+      height: 52px !important;
+      min-height: 52px !important;
+      font-size: 18px !important;
+    }
+
+    /* 分類篩選鈕 >= 48px、間距 >= 8px、小螢幕可橫向滑動 */
+    .mobile-filter-scroll {
+      display: flex;
+      gap: 8px !important;
+    }
+    .mobile-filter-scroll > button {
+      min-height: 48px !important;
+      flex-shrink: 0;
+      padding-left: 16px !important;
+      padding-right: 16px !important;
+      font-size: 15px !important;
+    }
+
+    /* 全站彈窗：90dvh 上限、內容獨立捲動、底部按鈕 sticky 全寬 52px、X 48x48 */
+    [id^="modal-"] > div {
+      max-height: 90dvh !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden !important;
+    }
+    [id^="modal-"] .modal-scroll-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    [id^="modal-"] .modal-sticky-footer {
+      position: sticky;
+      bottom: 0;
+      background: #ffffff;
+      padding-top: 12px !important;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+    [id^="modal-"] .modal-sticky-footer > button {
+      width: 100%;
+      min-height: 52px !important;
+      font-size: 17px !important;
+    }
+    [id^="modal-"] .modal-close-x {
+      min-width: 48px !important;
+      min-height: 48px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
     }
 
     .no-scrollbar {
@@ -144,140 +268,34 @@
       display: none;
     }
 
-    @media (max-width: 640px) {
-      html, body {
-        font-size: 16px;
-        line-height: 1.6;
-        overflow-wrap: break-word;
-      }
-
-      /* 頂欄總高嚴格 <= 64px，且不橫向溢出 */
-      header {
-        padding-top: 0 !important;
-      }
-
-      /* 所有可點擊元素觸控目標 >= 48px、文字連結 >= 44px */
-      main button,
-      main a[href],
-      footer button,
-      footer a[href],
-      #mobile-anchor-nav button,
-      [id^="modal-"] button,
-      [id^="modal-"] a[href] {
-        min-height: 48px;
-      }
-
-      footer button,
-      footer a[href],
-      .mobile-text-link {
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding-top: 8px;
-        padding-bottom: 8px;
-      }
-
-      /* 分類篩選鈕 44-48px 且可橫向滑動不換行 */
+    /* iPad 與手機 (<= 1024px) 分類橫向滑動與表格首欄 sticky */
+    @media (max-width: 1024px) {
       .mobile-filter-scroll {
-        display: flex !important;
         flex-wrap: nowrap !important;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
-        gap: 8px !important;
         padding-bottom: 4px;
       }
-      .mobile-filter-scroll > button {
-        min-height: 44px !important;
-        flex-shrink: 0;
-        padding-left: 14px !important;
-        padding-right: 14px !important;
-        font-size: 15px !important;
+      #portal-admin table th:first-child,
+      #portal-admin table td:first-child {
+        position: sticky;
+        left: 0;
+        background: #ffffff;
+        z-index: 2;
+        box-shadow: 2px 0 4px rgba(0,0,0,0.04);
       }
+      #portal-admin table thead th:first-child {
+        background: #fafaf9;
+        z-index: 3;
+      }
+    }
 
-      /* 熟齡高對比字體規範：內文 >= 16px、次要 >= 14px、行高 1.6、灰字加深 #525252 以上 */
-      main p,
-      main li {
-        font-size: 16px !important;
-        line-height: 1.6 !important;
-      }
-      main .text-xs {
-        font-size: 15px !important;
-        line-height: 1.6 !important;
-      }
-      main .text-\[11px\],
-      main .text-\[10px\] {
-        font-size: 14px !important;
-        line-height: 1.5 !important;
-      }
-      .bg-white .text-stone-400,
-      .bg-white .text-stone-500,
-      .bg-stone-50 .text-stone-400,
-      .bg-stone-50 .text-stone-500,
-      .bg-orange-50\/80 .text-stone-500,
-      .bg-pink-50\/80 .text-stone-500,
-      footer .text-stone-500 {
-        color: #525252 !important;
-      }
-
-      /* LINE 按鈕深綠高對比 #047857 + 18px 粗體 */
-      .mobile-line-cta {
-        background-color: #047857 !important;
-        color: #ffffff !important;
-        font-size: 18px !important;
-        font-weight: 800 !important;
-        min-height: 52px !important;
-      }
-      .mobile-line-cta:hover,
-      .mobile-line-cta:active {
-        background-color: #065f46 !important;
-      }
-
-      /* 邀請碼輸入框高度 52px、18px 防 iOS 自動放大 */
-      #input-manual-invite-code,
-      #gate-input-invite-code {
-        height: 52px !important;
-        min-height: 52px !important;
-        font-size: 18px !important;
-      }
-
-      /* 彈窗：90dvh 上限、內容獨立捲動、底部 sticky 全寬 52px、X 48x48 */
+    /* 手機專屬 (<= 640px)：志工認領紀錄轉卡片式列表 */
+    @media (max-width: 640px) {
       [id^="modal-"] > div {
-        max-height: 90dvh !important;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden !important;
         padding: 16px !important;
       }
-      [id^="modal-"] .modal-scroll-body {
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        flex: 1 1 auto;
-        min-height: 0;
-      }
-      [id^="modal-"] .modal-sticky-footer {
-        position: sticky;
-        bottom: 0;
-        background: #ffffff;
-        padding-top: 12px !important;
-        margin-top: 8px;
-        flex-shrink: 0;
-      }
-      [id^="modal-"] .modal-sticky-footer > button {
-        width: 100%;
-        min-height: 52px !important;
-        font-size: 17px !important;
-      }
-      [id^="modal-"] .modal-close-x {
-        min-width: 48px !important;
-        min-height: 48px !important;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-      }
 
-      /* 志工「我的認領紀錄」表格手機改卡片式列表 */
       #my-claims-table thead {
         display: none;
       }
@@ -318,20 +336,6 @@
       #my-claims-table td[colspan]::before {
         content: none;
       }
-
-      /* 管理後台表格手機支援橫向捲動 + 首欄 sticky */
-      #portal-admin table th:first-child,
-      #portal-admin table td:first-child {
-        position: sticky;
-        left: 0;
-        background: #ffffff;
-        z-index: 2;
-        box-shadow: 2px 0 4px rgba(0,0,0,0.04);
-      }
-      #portal-admin table thead th:first-child {
-        background: #fafaf9;
-        z-index: 3;
-      }
     }
   </style>
 </head>
@@ -350,10 +354,10 @@
     </div>
   </div>
 
-  <!-- 頂部主導覽列（手機 375px 僅留 Logo + 站名 + 48px LINE 登入鈕，總高 <= 64px） -->
+  <!-- 頂部主導覽列（手機與 iPad 隱藏徽章/副標/PDF 鈕，總高 <= 64px，所有按鈕 >= 48px） -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm transition-all">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-2 min-w-0">
+      <div class="flex items-center justify-between h-[63px] gap-2 min-w-0">
         
         <!-- 品牌識別 -->
         <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer min-w-0" onclick="handleLogoClick()">
@@ -364,33 +368,33 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="font-black text-lg text-stone-950 tracking-tight whitespace-nowrap">志工喘息咖啡</span>
-              <span class="hidden sm:flex text-xs font-bold px-2 py-0.5 rounded-full bg-line-100 text-line-800 border border-line-500/30 items-center gap-1">
+              <span class="hidden lg:flex text-xs font-bold px-2 py-0.5 rounded-full bg-line-100 text-line-800 border border-line-500/30 items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-line-600 animate-pulse"></span>
                 <span>LINE版</span>
               </span>
-              <span class="hidden md:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              <span class="hidden lg:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
                 邀請制會員
               </span>
             </div>
-            <p class="text-xs text-stone-500 hidden sm:block">關懷照顧者 · 咖啡陪伴志願服務 · LINE 專屬邀請媒合平台</p>
+            <p class="text-xs text-stone-500 hidden lg:block">關懷照顧者 · 咖啡陪伴志願服務 · LINE 專屬邀請媒合平台</p>
           </div>
         </div>
 
         <!-- 頂部右側功能區 -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
 
-          <!-- 志工公開使用懶人包下載快捷按鈕 (桌面顯示於頂欄；手機移至頁尾保持頂欄簡潔) -->
+          <!-- 志工公開使用懶人包下載快捷按鈕 (筆電顯示於頂欄；手機與 iPad 移至頁尾保持頂欄精簡) -->
           <a href="LINE版志工使用懶人包.pdf" download="嘉義大林_志工喘息咖啡_志工使用懶人包.pdf" target="_blank"
-            class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-coffee-200 bg-coffee-50 hover:bg-coffee-100 text-coffee-900 text-xs font-bold transition shadow-2xs group"
+            class="hidden lg:flex items-center gap-1.5 px-3 py-2 min-h-[48px] rounded-xl border border-coffee-200 bg-coffee-50 hover:bg-coffee-100 text-coffee-900 text-sm font-bold transition shadow-2xs group"
             title="下載志工使用懶人包 (PDF 公開版)">
-            <i data-lucide="book-open" class="w-3.5 h-3.5 text-coffee-700 group-hover:scale-110 transition-transform"></i>
+            <i data-lucide="book-open" class="w-4 h-4 text-coffee-700 group-hover:scale-110 transition-transform"></i>
             <span>志工懶人包 (PDF)</span>
           </a>
 
           <!-- 1. 未登入狀態 (Guest) -->
           <div id="header-guest-controls" class="flex items-center gap-2">
-            <button onclick="handleOfficialLineLogin()" class="flex items-center justify-center gap-1.5 px-3.5 sm:px-3 min-h-[48px] sm:min-h-0 py-2 sm:py-1.5 rounded-xl bg-[#047857] sm:bg-line-600 hover:bg-[#065f46] sm:hover:bg-line-700 text-white text-base sm:text-xs font-bold shadow-sm transition whitespace-nowrap">
-              <i data-lucide="message-circle" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+            <button onclick="handleOfficialLineLogin()" class="flex items-center justify-center gap-1.5 px-4 min-h-[48px] py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-base font-bold shadow-sm transition whitespace-nowrap">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
               <span>LINE 登入</span>
             </button>
           </div>
@@ -406,11 +410,11 @@
                 </div>
                 <div class="text-[10px] text-stone-500 font-mono" id="header-vol-id">LINE-VOL-001</div>
               </div>
-              <span id="header-vol-badge" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-line-100 text-line-800">已核准</span>
+              <span id="header-vol-badge" class="hidden lg:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-line-100 text-line-800">已核准</span>
             </div>
 
-            <button onclick="handleLogout()" class="px-3 min-h-[48px] sm:min-h-0 py-1.5 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-700 hover:text-stone-900 text-sm sm:text-xs font-bold transition flex items-center gap-1 whitespace-nowrap">
-              <i data-lucide="log-out" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+            <button onclick="handleLogout()" class="px-3.5 min-h-[48px] py-2 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-700 hover:text-stone-900 text-sm font-bold transition flex items-center gap-1 whitespace-nowrap">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
               <span>登出</span>
             </button>
           </div>
@@ -450,12 +454,13 @@
     </div>
   </header>
 
-  <!-- 手機版固定快速錨點導覽列（高 48px，僅 <=640px 顯示） -->
-  <nav id="mobile-anchor-nav" aria-label="手機快速導覽" class="sm:hidden sticky top-16 z-30 bg-white/95 backdrop-blur border-b border-stone-200 h-12 px-2 shadow-2xs">
-    <div class="flex items-center justify-around h-full divide-x divide-stone-200">
-      <button type="button" onclick="scrollToMobileSection('login')" class="flex-1 h-12 text-[15px] font-black text-stone-800 active:bg-stone-100 transition">登入</button>
-      <button type="button" onclick="scrollToMobileSection('tasks')" class="flex-1 h-12 text-[15px] font-black text-coffee-800 active:bg-orange-50 transition">志工工作</button>
-      <button type="button" onclick="scrollToMobileSection('goods')" class="flex-1 h-12 text-[15px] font-black text-emerald-800 active:bg-pink-50 transition">好物分享</button>
+  <!-- 手機與 iPad 固定快速錨點導覽列（高 48px：工作｜好物｜資格｜感謝） -->
+  <nav id="mobile-anchor-nav" aria-label="快速導覽" class="lg:hidden sticky top-16 z-30 bg-white/95 backdrop-blur border-b border-stone-200 h-12 px-2 shadow-2xs">
+    <div class="max-w-3xl mx-auto flex items-center justify-around h-full divide-x divide-stone-200">
+      <button type="button" onclick="scrollToMobileSection('tasks')" class="flex-1 h-12 text-[15px] font-black text-coffee-800 active:bg-orange-50 transition">工作</button>
+      <button type="button" onclick="scrollToMobileSection('goods')" class="flex-1 h-12 text-[15px] font-black text-emerald-800 active:bg-pink-50 transition">好物</button>
+      <button type="button" onclick="scrollToMobileSection('qual')" class="flex-1 h-12 text-[15px] font-black text-stone-800 active:bg-stone-100 transition">資格</button>
+      <button type="button" onclick="scrollToMobileSection('thanks')" class="flex-1 h-12 text-[15px] font-black text-rose-700 active:bg-rose-50 transition">感謝</button>
     </div>
   </nav>
 
@@ -466,14 +471,14 @@
         <span class="text-base">🎉</span>
         <span>您已獲得管理員專屬志工邀請！邀請碼：<strong id="banner-invite-code" class="font-mono bg-white/20 px-2 py-0.5 rounded tracking-wider">INV-XXXX</strong></span>
       </div>
-      <button onclick="handleOfficialLineLogin()" class="px-3 py-2 sm:py-1 bg-white text-line-800 hover:bg-line-50 font-bold rounded-lg text-sm sm:text-xs transition shadow-2xs whitespace-nowrap">
+      <button onclick="handleOfficialLineLogin()" class="px-4 py-2 min-h-[48px] bg-white text-line-800 hover:bg-line-50 font-bold rounded-xl text-sm transition shadow-2xs whitespace-nowrap">
         立即以 LINE 帳號加入
       </button>
     </div>
   </div>
 
-  <!-- 系統狀態橫幅（手機版隱藏以節省首屏空間） -->
-  <div id="sys-sync-banner" class="hidden sm:block bg-stone-50 border-b border-stone-200 text-stone-700 text-xs py-1.5 px-4">
+  <!-- 系統狀態橫幅（手機與 iPad 隱藏以保持頂部精簡，筆電顯示） -->
+  <div id="sys-sync-banner" class="hidden lg:block bg-stone-50 border-b border-stone-200 text-stone-700 text-sm py-1.5 px-4">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2 h-2 rounded-full bg-line-500 animate-pulse"></span>
@@ -503,92 +508,83 @@
         <div class="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-line-500/15 blur-3xl pointer-events-none"></div>
         <div class="absolute -left-16 -bottom-16 w-80 h-80 rounded-full bg-coffee-600/20 blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 max-w-4xl">
-          <!-- 版本與標籤徽章（手機版移至頁尾以確保首屏看到登入鈕） -->
-          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 text-xs text-stone-200 mb-4">
-            <span class="w-2 h-2 rounded-full bg-line-400 animate-ping"></span>
-            <span class="font-bold text-white">嘉義大林・LINE 官方帳號專屬邀請制</span>
-            <span class="text-white/40">|</span>
-            <span>v3.2 正式版</span>
-          </div>
-
-          <h1 class="text-[28px] leading-[1.3] sm:text-4xl font-black tracking-tight text-white sm:leading-snug mb-2 sm:mb-3">
+        <div class="relative z-10 max-w-5xl">
+          <h1 class="text-[28px] leading-[1.3] sm:text-3xl lg:text-4xl font-black tracking-tight text-white sm:leading-snug mb-2 sm:mb-3">
             一杯咖啡的時間，<br class="hidden sm:inline">
             給長照家庭一份<span class="text-line-400">最溫暖的喘息力量</span>
           </h1>
 
-          <p class="text-base sm:text-base text-stone-200 sm:text-stone-300 leading-relaxed mb-4 sm:mb-6 line-clamp-2 sm:line-clamp-none">
-            本系統為嘉義大林「志工喘息咖啡」專屬的志工長照時數認領與媒合平台（LINE版）。<br class="hidden sm:inline">
+          <p class="text-base text-stone-200 leading-relaxed mb-4 sm:mb-6 line-clamp-2 sm:line-clamp-none">
+            本系統為嘉義大林「志工喘息咖啡」專屬的志工長照時數認領與媒合平台（LINE版）。<br class="hidden lg:inline">
             由管理員透過<strong class="text-white underline decoration-line-400 decoration-2">LINE 官方帳號</strong>進行邀請審核與重要公告通知，提供志工 LINE 登入、線上認領服務時段與累計長照時數。
           </p>
 
-          <!-- 登入與官方帳號引導卡片群 -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 sm:pt-2">
+          <!-- 登入與官方帳號引導卡片群（手機與 iPad 直式單欄不擠壓，筆電雙欄） -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1 sm:pt-2">
             
             <!-- 卡片 1: LINE 官方登入核心按鈕 -->
             <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between">
               <div>
-                <div class="flex items-center gap-2 mb-2">
-                  <div class="w-8 h-8 rounded-lg bg-[#047857] sm:bg-line-500 flex items-center justify-center text-white font-black text-sm shrink-0">
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-9 h-9 rounded-lg bg-[#047857] flex items-center justify-center text-white font-black text-base shrink-0">
                     L
                   </div>
                   <div>
-                    <h3 class="font-bold text-white text-base sm:text-sm">志工與會員登入 (LINE Login)</h3>
-                    <p class="text-sm sm:text-[11px] text-stone-200 sm:text-stone-300">使用您的個人 LINE 帳號安全登入</p>
+                    <h3 class="font-bold text-white text-base">志工與會員登入 (LINE Login)</h3>
+                    <p class="text-sm text-stone-200">使用您的個人 LINE 帳號安全登入</p>
                   </div>
                 </div>
 
-                <div class="hidden sm:block bg-black/20 rounded-xl p-3 my-3 text-[11px] text-stone-200 space-y-1">
+                <div class="hidden sm:block bg-black/20 rounded-xl p-3 my-3 text-sm text-stone-200 space-y-1">
                   <div class="flex items-center gap-1.5 text-line-300 font-semibold">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
                     <span>會員必須由管理員核發邀請碼才能加入</span>
                   </div>
-                  <p class="text-stone-300">已持有專屬邀請連結或邀請碼者，請點選下方 LINE 登入完成綁定。</p>
+                  <p class="text-stone-200">已持有專屬邀請連結或邀請碼者，請點選下方 LINE 登入完成綁定。</p>
                 </div>
               </div>
 
-              <div class="space-y-2.5 sm:space-y-2 mt-2">
+              <div class="space-y-2.5 mt-2">
                 <button onclick="handleOfficialLineLogin()" 
-                  class="mobile-line-cta w-full py-3.5 px-4 bg-[#047857] sm:bg-line-500 hover:bg-[#065f46] sm:hover:bg-line-600 active:scale-[0.99] text-white font-black rounded-xl text-lg sm:text-sm shadow-line flex items-center justify-center gap-2.5 transition transform hover:-translate-y-0.5">
+                  class="mobile-line-cta w-full py-3.5 px-4 rounded-xl shadow-line flex items-center justify-center gap-2.5 transition transform hover:-translate-y-0.5">
                   <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
                     <path d="M12 2C6.48 2 2 5.82 2 10.53c0 2.92 1.74 5.51 4.41 7.02-.19.68-.7 2.47-.8 2.84-.13.46.17.45.36.33.15-.09 2.05-1.39 2.88-1.95.73.11 1.48.16 2.15.16 5.52 0 10-3.82 10-8.53S17.52 2 12 2z"/>
                   </svg>
-                  <span>以 LINE 帳號登入 (LINE Login)</span>
+                  <span>以 LINE 帳號登入<span class="hidden sm:inline"> (LINE Login)</span></span>
                 </button>
 
-                <button onclick="toggleManualInviteInput()" class="w-full min-h-[52px] sm:min-h-0 py-3 sm:py-1.5 px-3 rounded-xl sm:rounded-none bg-white/15 sm:bg-transparent border border-white/25 sm:border-0 text-white sm:text-stone-300 hover:text-white text-base sm:text-xs font-bold sm:font-medium flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="key" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-300 sm:text-amber-400"></i>
+                <button onclick="toggleManualInviteInput()" class="w-full min-h-[52px] py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-base font-bold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="key" class="w-4 h-4 text-amber-300"></i>
                   <span>我有邀請碼，先輸入再登入</span>
                 </button>
 
-                <!-- 手動輸入邀請碼框（手機改編號直式 ①輸入邀請碼 → ②確認邀請碼 → ③以LINE登入） -->
-                <div id="manual-invite-panel" class="hidden pt-2 space-y-2.5 sm:space-y-0">
-                  <label for="input-manual-invite-code" class="block sm:hidden text-sm font-bold text-amber-200">① 輸入邀請碼（支援直接貼上）</label>
-                  <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-2">
+                <!-- 手動輸入邀請碼框（直式編號 ①輸入邀請碼 → ②確認邀請碼 → ③以LINE登入） -->
+                <div id="manual-invite-panel" class="hidden pt-2 space-y-2.5">
+                  <label for="input-manual-invite-code" class="block text-sm font-bold text-amber-200">① 輸入邀請碼（支援直接貼上）</label>
+                  <div class="flex flex-col gap-2.5">
                     <input type="text" id="input-manual-invite-code" autocomplete="off" autocapitalize="characters" placeholder="請輸入管理員提供之邀請碼" 
                       oninput="clearManualInviteError()"
-                      class="flex-1 min-w-0 px-3.5 py-3 sm:px-3 sm:py-2 bg-white/20 border border-white/30 rounded-xl text-white placeholder-stone-300 focus:outline-none focus:ring-2 focus:ring-line-400 font-mono uppercase">
-                    <button onclick="applyManualInviteCode()" class="w-full sm:w-auto min-h-[52px] sm:min-h-0 px-4 py-3 sm:py-2 bg-white text-stone-900 hover:bg-line-100 font-black sm:font-bold rounded-xl text-base sm:text-xs whitespace-nowrap transition">
-                      <span class="sm:hidden">② 確認邀請碼</span>
-                      <span class="hidden sm:inline">確認邀請碼</span>
+                      class="w-full min-w-0 px-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-stone-300 focus:outline-none focus:ring-2 focus:ring-line-400 font-mono uppercase">
+                    <button onclick="applyManualInviteCode()" class="w-full min-h-[52px] px-4 py-3 bg-white text-stone-900 hover:bg-line-100 font-black rounded-xl text-base whitespace-nowrap transition">
+                      ② 確認邀請碼
                     </button>
                   </div>
-                  <p id="manual-invite-error" class="hidden text-base sm:text-xs text-rose-300 font-bold leading-snug"></p>
-                  <button type="button" onclick="handleOfficialLineLogin()" class="sm:hidden mobile-line-cta w-full py-3.5 px-4 rounded-xl shadow-line flex items-center justify-center gap-2 transition">
+                  <p id="manual-invite-error" class="hidden text-base text-rose-300 font-bold leading-snug"></p>
+                  <button type="button" onclick="handleOfficialLineLogin()" class="mobile-line-cta w-full py-3.5 px-4 rounded-xl shadow-line flex items-center justify-center gap-2 transition">
                     <span>③ 以 LINE 帳號登入</span>
                   </button>
                 </div>
 
-                <!-- 手機版新手求助按鈕 (P2) -->
+                <!-- 全介面求助／聯絡我們大按鈕 (P2) -->
                 <a href="https://lin.ee/NdMnFXB" onclick="handleOaLinkClick(event)" target="_blank" rel="noopener noreferrer"
-                  class="sm:hidden w-full min-h-[52px] py-3 px-4 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-100 font-bold text-base flex items-center justify-center gap-2 transition">
+                  class="w-full min-h-[52px] py-3 px-4 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 font-bold text-base flex items-center justify-center gap-2 transition">
                   <i data-lucide="help-circle" class="w-5 h-5 text-amber-300 shrink-0"></i>
-                  <span>不會操作？點此用 LINE 問管理員</span>
+                  <span>求助／聯絡我們（用 LINE 問管理員）</span>
                 </a>
 
-                <div class="pt-1 text-center text-sm sm:text-[11px] text-stone-200 sm:text-stone-300">
+                <div class="pt-1 text-center text-sm text-stone-200">
                   登入即表示同意本系統之
-                  <button onclick="openPrivacyModal()" class="mobile-text-link text-line-300 hover:text-white underline font-semibold">隱私權與個人資料告知</button>
+                  <button onclick="openPrivacyModal()" class="mobile-text-link text-line-300 hover:text-white underline font-semibold px-2">隱私權與個人資料告知</button>
                 </div>
               </div>
             </div>
@@ -599,44 +595,40 @@
                 <div class="flex items-center justify-between mb-2">
                   <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-line-400"></span>
-                    <h3 class="font-bold text-white text-base sm:text-sm">加入官方帳號 ＆ 申請邀請碼</h3>
+                    <h3 class="font-bold text-white text-base">加入官方帳號 ＆ 申請邀請碼</h3>
                   </div>
-                  <span class="text-xs sm:text-[10px] px-2 py-0.5 rounded bg-line-500/20 text-line-300 font-bold">免費一對一申請</span>
+                  <span class="text-xs px-2.5 py-0.5 rounded bg-line-500/20 text-line-300 font-bold">免費一對一申請</span>
                 </div>
 
-                <!-- 3 步驟引導 (手機版「左側」改為「下方」) -->
-                <ol class="text-sm sm:text-[11px] text-stone-200 space-y-2 sm:space-y-1.5 mb-3 pl-5 sm:pl-4 list-decimal">
+                <!-- 3 步驟引導（不提方向，全裝置一致） -->
+                <ol class="text-sm text-stone-200 space-y-2 mb-4 pl-5 list-decimal">
                   <li>加入「<strong>志工喘息咖啡</strong>」LINE 官方帳號好友，並於一對一聊天留言申請（姓名、聯絡方式、想加入原因）。</li>
                   <li>經管理員審核後，於一對一聊天取得專屬邀請碼。</li>
-                  <li>回到本網站輸入邀請碼並點<span class="hidden md:inline">左側</span><span class="md:hidden">下方</span>「以 LINE 帳號登入」完成綁定，即可認領服務工作。</li>
+                  <li>回到本網站輸入邀請碼並點選「以 LINE 帳號登入」完成綁定，即可認領服務工作。</li>
                 </ol>
 
-                <!-- 官方帳號加好友與 QR 區塊 (手機隱藏 QR，以全寬 52px 按鈕為主) -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
-                  <div id="home-oa-qr-box" class="hidden sm:flex w-16 h-16 rounded-lg bg-white items-center justify-center shrink-0 overflow-hidden p-1">
+                <!-- 官方帳號加好友與 QR 區塊（手機隱藏 QR，iPad 與筆電顯示 QR；全裝置 52px 大按鈕） -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white/10 rounded-xl p-3.5 border border-white/10">
+                  <div id="home-oa-qr-box" class="hidden sm:flex w-20 h-20 rounded-lg bg-white items-center justify-center shrink-0 overflow-hidden p-1">
                     <img id="home-oa-qr-img" src="./icons/oa-qr.png" alt="志工喘息咖啡官方帳號 QR Code"
                       onerror="this.classList.add('hidden'); document.getElementById('home-oa-qr-placeholder').classList.remove('hidden');"
                       class="w-full h-full object-contain">
-                    <div id="home-oa-qr-placeholder" class="hidden text-[9px] text-stone-600 text-center leading-tight font-bold">志工喘息咖啡<br>請點右側<br>按鈕加好友</div>
+                    <div id="home-oa-qr-placeholder" class="hidden text-[10px] text-stone-600 text-center leading-tight font-bold">志工喘息咖啡<br>請點按鈕<br>加好友</div>
                   </div>
-                  <div class="flex-1 min-w-0 space-y-2 sm:space-y-1.5">
-                    <div class="text-base sm:text-xs font-bold text-white truncate" id="home-oa-name">志工喘息咖啡 LINE 官方帳號</div>
-                    <div class="text-sm sm:text-[11px] text-stone-200 sm:text-stone-300" id="home-oa-reply-hint">回覆時限：週一至週五 09:00–18:00（1–2 個工作天內）</div>
+                  <div class="flex-1 min-w-0 space-y-2">
+                    <div class="text-base font-bold text-white truncate" id="home-oa-name">志工喘息咖啡 LINE 官方帳號</div>
+                    <div class="text-sm text-stone-200" id="home-oa-reply-hint">回覆時限：週一至週五 09:00–18:00（1–2 個工作天內）</div>
                     <a id="home-oa-add-link" href="#oa-not-configured" onclick="handleOaLinkClick(event)" target="_blank" rel="noopener noreferrer"
-                      class="mobile-line-cta w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-1.5 px-4 sm:px-3 py-3 sm:py-1.5 rounded-xl sm:rounded-lg bg-[#047857] sm:bg-line-500 hover:bg-[#065f46] sm:hover:bg-line-600 text-white font-bold text-base sm:text-[11px] transition">
-                      <i data-lucide="user-plus" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
-                      <span>加入官方帳號 / 申請邀請碼</span>
+                      class="mobile-line-cta w-full inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl transition whitespace-nowrap">
+                      <i data-lucide="user-plus" class="w-5 h-5 shrink-0"></i>
+                      <span class="text-[16px] xl:text-[18px]">加入官方帳號／申請邀請碼</span>
                     </a>
                   </div>
                 </div>
               </div>
 
-              <div class="pt-3 border-t border-white/10 mt-3 flex items-center justify-between text-sm sm:text-[11px] text-stone-300 sm:text-stone-400">
+              <div class="pt-3 border-t border-white/10 mt-3 flex items-center justify-between text-sm text-stone-200">
                 <span id="home-oa-contact-text">聯絡方式：LINE 官方帳號一對一聊天</span>
-                <!-- 管理員登入於手機版僅留於頁尾 (P2) -->
-                <button onclick="openAdminPasswordModal()" class="hidden sm:inline hover:text-amber-300 underline">
-                  管理員登入
-                </button>
               </div>
             </div>
 
@@ -644,14 +636,14 @@
         </div>
       </div>
 
-      <!-- 服務簡介、取消規則與志工感謝區 (P1-5 / P1-6) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- 服務簡介、取消規則與志工感謝區 (iPad 雙欄、筆電三欄) -->
+      <div id="section-service-info" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
-          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
-            <i data-lucide="map-pin" class="w-4 h-4 text-coffee-700"></i>
+          <div class="flex items-center gap-2 font-black text-base text-stone-900">
+            <i data-lucide="map-pin" class="w-5 h-5 text-coffee-700"></i>
             <span>服務資格、地點與常見時段</span>
           </div>
-          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+          <ul class="text-base text-stone-700 space-y-1.5 leading-relaxed">
             <li><strong>招募資格：</strong>年滿 18 歲、具關懷照顧者熱忱（無需餐飲證照，行前提供引導；未滿 18 歲須經法定代理人同意）。</li>
             <li><strong>服務地點：</strong>嘉義縣大林鎮喘息咖啡實體服務據點。</li>
             <li><strong>常見時段：</strong>單次約 2–3 小時（例：上午 09:00–12:00、下午 14:00–17:00）。</li>
@@ -659,26 +651,26 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
-          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
-            <i data-lucide="clock-alert" class="w-4 h-4 text-amber-600"></i>
+          <div class="flex items-center gap-2 font-black text-base text-stone-900">
+            <i data-lucide="clock-alert" class="w-5 h-5 text-amber-600"></i>
             <span>取消規則 ＆ 緊急聯絡方式</span>
           </div>
-          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+          <ul class="text-base text-stone-700 space-y-1.5 leading-relaxed">
             <li><strong>一般取消：</strong>請至少於服務前 <strong>24 小時</strong>於 LINE 官方帳號一對一聊天通知管理員，以便釋出名額。</li>
             <li><strong>當日臨時請假：</strong>請立即於官方帳號留言「<strong>緊急請假＋姓名＋時段</strong>」，管理員將儘速協助調度。</li>
             <li><strong>一般回覆時限：</strong>週一至週五 09:00–18:00（1–2 個工作天內）。</li>
           </ul>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
-          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
-            <i data-lucide="heart-handshake" class="w-4 h-4 text-rose-600"></i>
+        <div id="section-volunteer-thanks" class="sm:col-span-2 lg:col-span-1 bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-base text-stone-900">
+            <i data-lucide="heart-handshake" class="w-5 h-5 text-rose-600"></i>
             <span>志工感謝與榮譽分享</span>
           </div>
-          <p class="text-xs text-stone-600 leading-relaxed">
+          <p class="text-base text-stone-700 leading-relaxed">
             感謝每一位走進嘉義大林喘息咖啡的志工夥伴！您的一杯手沖咖啡與溫暖傾聽，讓家庭照顧者得以安心喘息，並同步累積長照志願服務時數。
           </p>
-          <p class="text-[11px] text-stone-400">
+          <p class="text-sm text-stone-600">
             ※ 志工榮譽榜與活動照片公開展示，均須先經當事人同意後始得刊登。
           </p>
         </div>
@@ -830,14 +822,14 @@
         </div>
       </div>
 
-      <!-- 服務簡介、取消規則與志工感謝區 (P1-5 / P1-6) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- 服務簡介、取消規則與志工感謝區 (iPad 雙欄、筆電三欄) -->
+      <div id="section-service-info" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
-          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
-            <i data-lucide="map-pin" class="w-4 h-4 text-coffee-700"></i>
+          <div class="flex items-center gap-2 font-black text-base text-stone-900">
+            <i data-lucide="map-pin" class="w-5 h-5 text-coffee-700"></i>
             <span>服務資格、地點與常見時段</span>
           </div>
-          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+          <ul class="text-base text-stone-700 space-y-1.5 leading-relaxed">
             <li><strong>招募資格：</strong>年滿 18 歲、具關懷照顧者熱忱（無需餐飲證照，行前提供引導；未滿 18 歲須經法定代理人同意）。</li>
             <li><strong>服務地點：</strong>嘉義縣大林鎮喘息咖啡實體服務據點。</li>
             <li><strong>常見時段：</strong>單次約 2–3 小時（例：上午 09:00–12:00、下午 14:00–17:00）。</li>
@@ -845,26 +837,26 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
-          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
-            <i data-lucide="clock-alert" class="w-4 h-4 text-amber-600"></i>
+          <div class="flex items-center gap-2 font-black text-base text-stone-900">
+            <i data-lucide="clock-alert" class="w-5 h-5 text-amber-600"></i>
             <span>取消規則 ＆ 緊急聯絡方式</span>
           </div>
-          <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+          <ul class="text-base text-stone-700 space-y-1.5 leading-relaxed">
             <li><strong>一般取消：</strong>請至少於服務前 <strong>24 小時</strong>於 LINE 官方帳號一對一聊天通知管理員，以便釋出名額。</li>
             <li><strong>當日臨時請假：</strong>請立即於官方帳號留言「<strong>緊急請假＋姓名＋時段</strong>」，管理員將儘速協助調度。</li>
             <li><strong>一般回覆時限：</strong>週一至週五 09:00–18:00（1–2 個工作天內）。</li>
           </ul>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
-          <div class="flex items-center gap-2 font-black text-sm text-stone-900">
-            <i data-lucide="heart-handshake" class="w-4 h-4 text-rose-600"></i>
+        <div id="section-volunteer-thanks" class="sm:col-span-2 lg:col-span-1 bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2 font-black text-base text-stone-900">
+            <i data-lucide="heart-handshake" class="w-5 h-5 text-rose-600"></i>
             <span>志工感謝與榮譽分享</span>
           </div>
-          <p class="text-xs text-stone-600 leading-relaxed">
+          <p class="text-base text-stone-700 leading-relaxed">
             感謝每一位走進嘉義大林喘息咖啡的志工夥伴！您的一杯手沖咖啡與溫暖傾聽，讓家庭照顧者得以安心喘息，並同步累積長照志願服務時數。
           </p>
-          <p class="text-[11px] text-stone-400">
+          <p class="text-sm text-stone-600">
             ※ 志工榮譽榜與活動照片公開展示，均須先經當事人同意後始得刊登。
           </p>
         </div>
@@ -1539,7 +1531,7 @@
       </div>
       <div class="flex items-center gap-3 flex-wrap justify-center">
         <a href="LINE版志工使用懶人包.pdf" download="嘉義大林_志工喘息咖啡_志工使用懶人包.pdf" target="_blank"
-          class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-coffee-200 bg-coffee-50 text-coffee-900 text-sm font-bold">
+          class="lg:hidden inline-flex items-center gap-1.5 px-4 py-2 min-h-[48px] rounded-xl border border-coffee-200 bg-coffee-50 text-coffee-900 text-sm font-bold">
           <i data-lucide="book-open" class="w-4 h-4 text-coffee-700"></i>
           <span>志工懶人包 (PDF)</span>
         </a>
@@ -3052,6 +3044,10 @@
         targetId = (isVol || isAdminPreview) ? 'section-volunteer-tasks' : 'section-gateway-tasks';
       } else if (sectionKey === 'goods') {
         targetId = (isVol || isAdminPreview) ? 'section-volunteer-goods' : 'section-gateway-goods';
+      } else if (sectionKey === 'qual') {
+        targetId = 'section-service-info';
+      } else if (sectionKey === 'thanks') {
+        targetId = 'section-volunteer-thanks';
       }
       const el = document.getElementById(targetId);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4034,19 +4030,27 @@
     function renderGatewayGoods(category = 'all') {
       updateGoodFilterButtons('gateway-good-filters', category);
       const grid = document.getElementById('gateway-goods-grid');
+      const filterWrap = document.getElementById('gateway-good-filters');
       if (!grid) return;
       const realAll = getVisibleGoods('all');
       const items = getVisibleGoods(category);
       const countEl = document.getElementById('gateway-good-total-count');
       if (countEl) countEl.textContent = realAll.length;
 
-      if (realAll.length === 0 && (category === 'all' || category === '咖啡豆 / 咖啡包')) {
-        grid.innerHTML = buildGoodCardHtml(getSampleGoodForDisplay());
+      // P2：好物 0 則時隱藏分類篩選籤與下載連結
+      if (filterWrap) filterWrap.classList.toggle('hidden', realAll.length === 0);
+
+      if (realAll.length === 0) {
+        grid.innerHTML =
+          '<div class="bg-white rounded-3xl p-6 border border-stone-200 text-center space-y-2">' +
+            '<div class="text-base font-bold text-stone-800">目前尚無好物新品分享消息</div>' +
+            '<p class="text-sm text-stone-600">管理員發布新好物後將即時顯示於此，歡迎親臨喘息咖啡實體服務點參觀選購！</p>' +
+          '</div>';
       } else if (items.length === 0) {
         grid.innerHTML =
           '<div class="bg-white rounded-3xl p-6 border border-stone-200 text-center space-y-1.5">' +
-            '<div class="text-sm font-bold text-stone-700">目前尚無此分類之好物新品消息</div>' +
-            '<p class="text-xs text-stone-500">管理員發布新好物後將即時顯示於此，歡迎親臨喘息咖啡服務點參觀選購！</p>' +
+            '<div class="text-base font-bold text-stone-800">目前尚無此分類之好物新品消息</div>' +
+            '<p class="text-sm text-stone-600">管理員發布新好物後將即時顯示於此，歡迎親臨喘息咖啡服務點參觀選購！</p>' +
           '</div>';
       } else {
         grid.innerHTML = items.map(buildGoodCardHtml).join('');
@@ -4057,16 +4061,20 @@
     function renderVolunteerGoods(category = 'all') {
       updateGoodFilterButtons('volunteer-good-filters', category);
       const grid = document.getElementById('volunteer-goods-grid');
+      const filterWrap = document.getElementById('volunteer-good-filters');
       if (!grid) return;
+      const realAll = getVisibleGoods('all');
       const items = getVisibleGoods(category);
       const countEl = document.getElementById('volunteer-good-total-count');
-      if (countEl) countEl.textContent = getVisibleGoods('all').length;
+      if (countEl) countEl.textContent = realAll.length;
 
-      if (items.length === 0) {
+      if (filterWrap) filterWrap.classList.toggle('hidden', realAll.length === 0);
+
+      if (realAll.length === 0 || items.length === 0) {
         grid.innerHTML =
           '<div class="bg-white rounded-3xl p-6 border border-stone-200 text-center space-y-1.5">' +
-            '<div class="text-sm font-bold text-stone-700">目前尚無此分類之好物新品消息</div>' +
-            '<p class="text-xs text-stone-500">本網頁僅供消息分享、不提供線上交易，請至喘息咖啡服務點選購。</p>' +
+            '<div class="text-base font-bold text-stone-800">目前尚無好物新品分享消息</div>' +
+            '<p class="text-sm text-stone-600">本網頁僅供消息分享、不提供線上交易，請至喘息咖啡服務點選購。</p>' +
           '</div>';
       } else {
         grid.innerHTML = items.map(buildGoodCardHtml).join('');
