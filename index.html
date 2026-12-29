@@ -471,7 +471,7 @@
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2 font-medium">
         <span class="text-base">🎉</span>
-        <span>您已獲得管理員專屬志工邀請！邀請碼：<strong id="banner-invite-code" class="font-mono bg-white/20 px-2 py-0.5 rounded tracking-wider">INV-XXXX</strong></span>
+        <span>您已獲得管理員專屬志工邀請！邀請狀態：<strong id="banner-invite-code" class="font-mono bg-white/20 px-2 py-0.5 rounded tracking-wider">—</strong></span>
       </div>
       <button onclick="handleOfficialLineLogin()" class="px-4 py-2 min-h-[48px] bg-white text-line-800 hover:bg-line-50 font-bold rounded-xl text-sm transition shadow-2xs whitespace-nowrap">
         立即以 LINE 帳號加入
@@ -772,7 +772,7 @@
               <div class="text-xs text-stone-300 space-y-0.5">
                 <div>LINE 帳號：<span id="vol-line-id" class="font-mono text-line-300 font-bold">U_VOL_LIN_001</span></div>
                 <div>志工編號：<span id="vol-system-id" class="font-mono text-stone-200">VOL-LINE-001</span></div>
-                <div class="text-stone-400">專屬邀請碼：<span id="vol-invite-code" class="font-mono text-amber-300">INV-202610-001</span></div>
+                <div class="text-stone-400">專屬邀請碼：<span id="vol-invite-code" class="font-mono text-amber-300">—</span></div>
               </div>
             </div>
           </div>
@@ -3470,7 +3470,7 @@
       document.getElementById('vol-line-id').textContent = user.lineUserId;
       document.getElementById('header-vol-id').textContent = user.lineUserId;
       document.getElementById('vol-system-id').textContent = 'VOL-' + user.lineUserId.substring(0, 10);
-      document.getElementById('vol-invite-code').textContent = user.邀請碼 || '無';
+      document.getElementById('vol-invite-code').textContent = user.邀請碼 ? '已驗證' : '—';
       
       const avatarSrc = user.pictureUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200';
       document.getElementById('vol-avatar-img').src = avatarSrc;
