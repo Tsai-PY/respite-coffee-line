@@ -26,6 +26,16 @@ assert(!indexContent.includes(leakedSecret), 'P0-1 FAIL: index.html must NOT con
 assert(!codeGsContent.includes(leakedSecret), 'P0-1 FAIL: Code.gs must NOT contain Channel Secret');
 assert(!indexContent.includes(oldPass), 'P0-1 FAIL: index.html must NOT contain old default password');
 assert(!indexContent.includes(newPlainPass), 'P0-1 FAIL: index.html must NOT contain plaintext admin password');
+const leakedInv1 = ['COFFEE', '2026'].join('');
+const leakedInv2 = ['DALIN', 'COFFEE2027'].join('');
+const readmeContent = fs.readFileSync(path.join(repoDir, 'README.md'), 'utf8');
+const manualMdContent = fs.readFileSync(path.join(repoDir, 'LINE版系統使用手冊.md'), 'utf8');
+for (const [label, content] of [['index.html', indexContent], ['README.md', readmeContent], ['Code.gs', codeGsContent], ['LINE版系統使用手冊.md', manualMdContent]]) {
+  assert(!content.includes(leakedInv1), `P0-1 FAIL: ${label} must NOT contain revoked invite code 1`);
+  assert(!content.includes(leakedInv2), `P0-1 FAIL: ${label} must NOT contain revoked invite code 2`);
+}
+assert(indexContent.includes('REVOKED_INVITE_HASHES') && indexContent.includes('validateInviteCodeRemote'), 'P0-2: Frontend must use backend hash invite verification');
+assert(codeGsContent.includes('INVITE_CODE_SHA256') && codeGsContent.includes('handleSetInviteCode'), 'P0-2: Backend Code.gs must store and verify SHA-256 invite hash');
 assert(indexContent.includes(expectedHash), 'P0-1: index.html must include SHA-256 hash of fixed admin password');
 assert(!indexContent.includes('input-admin-pass-confirm'), 'P0-1 FAIL: Public first-time password setup input must be removed');
 assert(indexContent.includes('ADMIN_FAIL_KEY'), 'P0-1: Login failure lockout must exist');

@@ -1030,32 +1030,24 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-line-400 animate-ping"></span>
                   <span>官方志工邀請碼</span>
                 </span>
-                <span id="display-unified-invite-code" class="text-xl sm:text-2xl font-black font-mono tracking-widest text-white px-3.5 py-1 rounded-xl bg-black/40 border border-line-500/50 shadow-inner select-all">
-                  DALINCOFFEE2027
+                <span id="display-unified-invite-code" class="text-lg sm:text-xl font-black tracking-wide text-white px-3.5 py-1.5 rounded-xl bg-black/40 border border-line-500/50 shadow-inner">
+                  已設定（後端加密保護）
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-line-600 text-white inline-flex items-center gap-1 shadow-sm">
+                <span id="display-invite-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-line-600 text-white inline-flex items-center gap-1 shadow-sm">
                   <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                  <span>啟用中</span>
+                  <span>雜湊驗證啟用中</span>
                 </span>
               </div>
 
-              <!-- 4 大捷徑按鈕 -->
-              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <button onclick="copyCurrentUnifiedInviteCode()" class="px-3 py-1.5 rounded-xl bg-white text-stone-950 hover:bg-stone-100 font-bold text-xs flex items-center gap-1 transition shadow-sm">
-                  <i data-lucide="copy" class="w-3.5 h-3.5 text-stone-700"></i>
-                  <span>複製邀請碼</span>
+              <!-- 捷徑按鈕（不顯示亦不外洩邀請碼明文） -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openEditUnifiedInviteModal()" class="px-4 py-2 rounded-xl bg-line-500 hover:bg-line-600 text-white font-black text-sm flex items-center gap-1.5 transition shadow-sm">
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                  <span>設定／更換邀請碼</span>
                 </button>
-                <button onclick="copyCurrentUnifiedInviteLink()" class="px-3 py-1.5 rounded-xl bg-line-500 hover:bg-line-600 text-white font-bold text-xs flex items-center gap-1 transition shadow-sm">
-                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                  <span>複製專屬邀請連結</span>
-                </button>
-                <button onclick="shareUnifiedInviteToLine()" class="px-3 py-1.5 rounded-xl bg-line-600 hover:bg-line-700 text-white font-bold text-xs flex items-center gap-1 transition shadow-sm">
-                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                  <span>轉發 LINE</span>
-                </button>
-                <button onclick="openEditUnifiedInviteModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center gap-1 transition">
-                  <i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-300"></i>
-                  <span>變更邀請碼</span>
+                <button onclick="copyCurrentUnifiedInviteLink()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm flex items-center gap-1.5 transition">
+                  <i data-lucide="link" class="w-4 h-4 text-line-300"></i>
+                  <span>複製網站入口網址</span>
                 </button>
               </div>
             </div>
@@ -1063,10 +1055,10 @@
             <!-- 精簡提示說明條 -->
             <div class="pt-1.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-stone-300 gap-1">
               <div class="flex items-center gap-1.5">
-                <i data-lucide="info" class="w-3.5 h-3.5 text-line-400 shrink-0"></i>
-                <span>志工登入時填入此邀請碼，或點擊專屬邀請連結即可開通資格。</span>
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-line-400 shrink-0"></i>
+                <span>系統僅於後端儲存邀請碼 SHA-256 雜湊值，管理畫面不顯示明文；換碼後舊碼立即失效，請管理員私下核發。</span>
               </div>
-              <div class="text-[10px] text-stone-400 font-mono">管理者隨時可變更代號</div>
+              <div id="display-invite-updated-at" class="text-[11px] text-stone-300 font-mono">後端雜湊驗證模式</div>
             </div>
           </div>
         </div>
@@ -1076,9 +1068,9 @@
           <div class="bg-white px-4 py-2 rounded-2xl border border-stone-200 shadow-2xs">
             <div class="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap overflow-hidden text-xs">
               <span class="text-stone-500 font-medium shrink-0">官方志工邀請碼</span>
-              <span class="text-stone-400 font-medium truncate">· 全系統單一通用專屬碼</span>
+              <span class="text-stone-400 font-medium truncate">· 後端 SHA-256 雜湊保護</span>
             </div>
-            <div class="text-xl font-black text-line-800 mt-0.5 leading-tight font-mono tracking-wider truncate" id="metric-invites-code">DALINCOFFEE2027</div>
+            <div class="text-xl font-black text-line-800 mt-0.5 leading-tight tracking-wide truncate" id="metric-invites-code">已設定</div>
           </div>
 
           <div class="bg-white px-4 py-2 rounded-2xl border border-stone-200 shadow-2xs">
@@ -1617,9 +1609,10 @@
 
         <div>
           <label class="block font-bold text-stone-700 mb-1">新的志工邀請碼代號 <span class="text-rose-500">*</span></label>
-          <input type="text" id="input-new-unified-code" value="DALINCOFFEE2027" 
+          <input type="text" id="input-new-unified-code" value="" autocomplete="off" autocapitalize="characters" placeholder="請輸入至少 10 碼含英數字之新邀請碼"
             class="w-full px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-xl font-mono uppercase font-black text-lg text-stone-900 tracking-wider focus:outline-none focus:border-line-500">
-          <p class="text-[11px] text-stone-400 mt-1">英文字母將自動轉為大寫，例如：DALINCOFFEE2027、COFFEE-VIP</p>
+          <p class="text-xs text-stone-600 mt-1">須至少 10 碼且同時包含英文字母與數字，請勿使用站名加年份等易猜組合；儲存後僅於後端保存 SHA-256 雜湊，舊碼立即失效。</p>
+          <p id="edit-invite-error" class="hidden text-base sm:text-sm text-rose-600 font-bold mt-1.5"></p>
         </div>
       </div>
 
@@ -2228,18 +2221,23 @@
       }
     };
 
-    const DEFAULT_OFFICIAL_INVITE_CODE = 'DALINCOFFEE2027';
+    // P0 資安規範：前端嚴禁存放任何明文邀請碼，已作廢之舊碼僅以雜湊值封鎖
+    const REVOKED_INVITE_HASHES = [
+      'f60b9856f70d48042e01929bb54f813645c8b32d11713b6e69d657172c293fad',
+      'eb3ff745f9e798de32377930d63ff9c5491f18591f62db6c6c1828088de13b0a'
+    ];
+    const INVITE_RL_KEY = 'respite_coffee_invite_rl_v1';
+    const INVITE_DEVICE_KEY = 'respite_coffee_device_id_v1';
 
     const DEFAULT_DATA = {
       invitations: [
         {
-          code: DEFAULT_OFFICIAL_INVITE_CODE,
           title: '官方唯一志工專屬邀請碼',
           type: 'unified',
           createdAt: '2026/10/01 08:00',
           createdBy: '系統管理員',
           status: 'active',
-          note: '全系統唯一官方志工邀請碼，所有受邀志工統一憑此代碼（或專屬連結）開通加入',
+          note: '邀請碼由管理員私下核發並僅於後端保存 SHA-256 雜湊',
           usedCount: 2,
           usedBy: [
             { 
@@ -2285,7 +2283,7 @@
           生日: '1992/05/18',
           角色: 'volunteer',
           資格狀態: '已核准',
-          邀請碼: 'COFFEE2026',
+          邀請碼: '已驗證',
           加入時間: '2026/10/02 14:20',
           累計已兌換長照時數: 6.0,
           進行中未兌換時數: 3.0
@@ -2301,7 +2299,7 @@
           生日: '1985/08/25',
           角色: 'volunteer',
           資格狀態: '待審核',
-          邀請碼: 'COFFEE2026',
+          邀請碼: '已驗證',
           加入時間: '2026/10/03 09:15',
           累計已兌換長照時數: 0,
           進行中未兌換時數: 0
@@ -2499,10 +2497,9 @@
           if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.tasks)) {
             if (!Array.isArray(parsed.invitations)) {
               parsed.invitations = JSON.parse(JSON.stringify(DEFAULT_DATA.invitations));
-            } else if (parsed.invitations[0] && String(parsed.invitations[0].code || '').toUpperCase() === 'COFFEE2026') {
-              // 自動將舊預設邀請碼 COFFEE2026 升級同步為現行官方邀請碼 DALINCOFFEE2027
-              parsed.invitations[0].code = DEFAULT_OFFICIAL_INVITE_CODE;
-              parsed.invitations[0].status = 'active';
+            } else if (parsed.invitations[0] && parsed.invitations[0].code) {
+              // P0 資安清理：移除舊版快取中殘留之明文邀請碼
+              delete parsed.invitations[0].code;
               localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(parsed));
             }
             if (!Array.isArray(parsed.goods)) {
@@ -2751,38 +2748,120 @@
     }
 
     // ==========================================
-    // 3. 邀請碼驗證核心 (單一官方專屬邀請碼)
+    // 3. 邀請碼後端雜湊驗證核心 (P0-2：無明文、5次失敗鎖10分鐘)
     // ==========================================
     function getOfficialInvite() {
       if (!Array.isArray(db.invitations) || db.invitations.length === 0) {
         db.invitations = [
           {
-            code: DEFAULT_OFFICIAL_INVITE_CODE,
             title: '官方唯一志工專屬邀請碼',
             type: 'unified',
             createdAt: '2026/10/01 08:00',
             createdBy: '系統管理員',
             status: 'active',
-            note: '全系統唯一官方志工邀請碼，所有受邀志工統一憑此代碼（或專屬連結）開通加入',
+            note: '邀請碼由管理員私下核發並僅於後端保存 SHA-256 雜湊',
             usedCount: 0,
             usedBy: []
           }
         ];
       }
+      if (db.invitations[0] && db.invitations[0].code) {
+        delete db.invitations[0].code;
+      }
       return db.invitations[0];
     }
 
-    function validateInviteCode(code) {
-      if (!code) return { valid: false, message: '請輸入志工專屬邀請碼！' };
-      const clean = String(code).trim().toUpperCase();
-      const official = getOfficialInvite();
-      if (official.status !== 'active') {
-        return { valid: false, message: '系統志工邀請碼目前處於暫停狀態！請洽系統管理員。' };
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(INVITE_DEVICE_KEY);
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
+        localStorage.setItem(INVITE_DEVICE_KEY, id);
       }
-      if (clean !== official.code.toUpperCase()) {
-        return { valid: false, message: '邀請碼不符或輸入錯誤，請確認後重試！' };
+      return id;
+    }
+
+    function getInviteRateLimitState() {
+      try {
+        const raw = localStorage.getItem(INVITE_RL_KEY);
+        if (!raw) return { count: 0, lockUntil: 0 };
+        const st = JSON.parse(raw);
+        if (st.lockUntil && Date.now() >= st.lockUntil) {
+          localStorage.removeItem(INVITE_RL_KEY);
+          return { count: 0, lockUntil: 0 };
+        }
+        return { count: Number(st.count || 0), lockUntil: Number(st.lockUntil || 0) };
+      } catch (e) {
+        return { count: 0, lockUntil: 0 };
       }
-      return { valid: true, invite: official };
+    }
+
+    function recordInviteFailure(forceLock) {
+      const st = getInviteRateLimitState();
+      const nextCount = forceLock ? 5 : (st.count + 1);
+      const lockUntil = nextCount >= 5 ? (Date.now() + 10 * 60 * 1000) : 0;
+      localStorage.setItem(INVITE_RL_KEY, JSON.stringify({ count: nextCount, lockUntil }));
+      return { count: nextCount, locked: nextCount >= 5 };
+    }
+
+    function clearInviteRateLimit() {
+      localStorage.removeItem(INVITE_RL_KEY);
+    }
+
+    async function validateInviteCodeRemote(rawCode) {
+      const rl = getInviteRateLimitState();
+      if (rl.lockUntil && Date.now() < rl.lockUntil) {
+        const remainMin = Math.max(1, Math.ceil((rl.lockUntil - Date.now()) / 60000));
+        return { valid: false, locked: true, message: '驗證失敗次數過多，請於 ' + remainMin + ' 分鐘後再試' };
+      }
+
+      const clean = String(rawCode || '').trim().toUpperCase();
+      if (!clean) {
+        return { valid: false, message: '邀請碼不正確' };
+      }
+
+      // 已作廢之舊碼一律直接拒絕（不洩漏原因，統一訊息）
+      try {
+        const inputHash = await sha256Hex(clean);
+        if (REVOKED_INVITE_HASHES.includes(inputHash)) {
+          const rec = recordInviteFailure(false);
+          return {
+            valid: false,
+            locked: rec.locked,
+            message: rec.locked ? '驗證失敗次數過多，請於 10 分鐘後再試' : '邀請碼不正確'
+          };
+        }
+      } catch (e) {}
+
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) {
+        return { valid: false, message: '邀請碼不正確' };
+      }
+
+      try {
+        const resp = await fetch(gasUrl, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'verifyInviteCode',
+            code: clean,
+            deviceId: getOrCreateDeviceId()
+          })
+        });
+        const res = await resp.json();
+        if (res && res.valid === true) {
+          clearInviteRateLimit();
+          return { valid: true, invite: getOfficialInvite() };
+        }
+        const rec = recordInviteFailure(!!(res && res.locked));
+        return {
+          valid: false,
+          locked: rec.locked || !!(res && res.locked),
+          message: (rec.locked || (res && res.locked))
+            ? '驗證失敗次數過多，請於 10 分鐘後再試'
+            : '邀請碼不正確'
+        };
+      } catch (e) {
+        return { valid: false, message: '驗證服務暫時無法連線，請稍後再試' };
+      }
     }
 
     function recordInviteUsage(invite, lineUser) {
@@ -2865,7 +2944,7 @@
     }
 
     // 處理 LINE 登入成功後的使用者身分歸屬 (核心邀請門檻判斷)
-    function onLineAuthSuccess(lineProfile) {
+    async function onLineAuthSuccess(lineProfile) {
       // 1. 若該 LINE ID 為系統管理員
       if (lineProfile.lineUserId === adminProfile.lineUserId || (adminProfile.lineUserId === 'U_ADMIN_COFFEE_MASTER' && lineProfile.lineUserId === 'ADMIN-SUPER-LINE')) {
         loginAsAdmin(lineProfile);
@@ -2880,12 +2959,11 @@
         return;
       }
 
-      // 3. 若為新志工，檢查是否有邀請碼 (來自 URL 或是 pending_invite_code)
+      // 3. 若為新志工，檢查是否有已暫存之待驗證邀請碼
       const pendingCode = sessionStorage.getItem('pending_invite_code');
       if (pendingCode) {
-        const check = validateInviteCode(pendingCode);
+        const check = await validateInviteCodeRemote(pendingCode);
         if (check.valid) {
-          // 自動使用該邀請碼註冊新志工
           const newUser = {
             lineUserId: lineProfile.lineUserId,
             displayName: lineProfile.displayName,
@@ -2897,7 +2975,7 @@
             生日: '',
             角色: 'volunteer',
             資格狀態: '已核准',
-            邀請碼: check.invite.code,
+            邀請碼: '已驗證',
             加入時間: formatDate(new Date()),
             累計已兌換長照時數: 0,
             進行中未兌換時數: 0
@@ -2908,9 +2986,10 @@
           pushVolunteerToCloud(newUser);
           sessionStorage.removeItem('pending_invite_code');
           loginAsVolunteer(newUser);
-          showToast('🎉 歡迎！您已透過邀請碼【' + check.invite.code + '】正式加入志工隊！', 'success');
+          showToast('🎉 歡迎！您已通過邀請碼驗證正式加入志工隊！', 'success');
           return;
         }
+        sessionStorage.removeItem('pending_invite_code');
       }
 
       // 4. 無邀請碼或邀請碼無效：阻擋進入，彈出「邀請審核門檻彈窗」
@@ -2975,10 +3054,11 @@
       handleLogout();
     }
 
-    function submitInviteCodeGate() {
+    async function submitInviteCodeGate() {
       const input = document.getElementById('gate-input-invite-code').value.trim();
       const errEl = document.getElementById('gate-invite-error');
-      const check = validateInviteCode(input);
+      errEl.classList.add('hidden');
+      const check = await validateInviteCodeRemote(input);
 
       if (!check.valid) {
         errEl.textContent = check.message;
@@ -3001,7 +3081,7 @@
         生日: '',
         角色: 'volunteer',
         資格狀態: '已核准',
-        邀請碼: check.invite.code,
+        邀請碼: '已驗證',
         加入時間: formatDate(new Date()),
         累計已兌換長照時數: 0,
         進行中未兌換時數: 0
@@ -3035,10 +3115,11 @@
       }
     }
 
-    function applyManualInviteCode() {
+    async function applyManualInviteCode() {
       const code = document.getElementById('input-manual-invite-code').value.trim();
       const errEl = document.getElementById('manual-invite-error');
-      const check = validateInviteCode(code);
+      clearManualInviteError();
+      const check = await validateInviteCodeRemote(code);
       if (!check.valid) {
         if (errEl) {
           errEl.textContent = '⚠️ ' + check.message;
@@ -3049,9 +3130,9 @@
         return;
       }
       clearManualInviteError();
-      sessionStorage.setItem('pending_invite_code', check.invite.code);
-      showToast('✅ 邀請碼【' + check.invite.code + '】確認成功！請點選「以 LINE 帳號登入」完成加入。', 'success');
-      showInvitationBanner(check.invite.code);
+      sessionStorage.setItem('pending_invite_code', code.toUpperCase());
+      showToast('✅ 邀請碼驗證成功！請點選「以 LINE 帳號登入」完成加入。', 'success');
+      showInvitationBanner('已驗證通過');
     }
 
     function scrollToMobileSection(sectionKey) {
@@ -3663,10 +3744,26 @@
       tbody.innerHTML = '';
 
       const displayCodeEl = document.getElementById('display-unified-invite-code');
-      if (displayCodeEl) displayCodeEl.textContent = official.code;
+      if (displayCodeEl) displayCodeEl.textContent = '已設定（後端加密保護）';
 
       const metricCodeEl = document.getElementById('metric-invites-code');
-      if (metricCodeEl) metricCodeEl.textContent = official.code;
+      if (metricCodeEl) metricCodeEl.textContent = '已設定（雜湊保護）';
+
+      // 從後端確認是否已設定邀請碼雜湊（不回傳任何明文）
+      const gasUrl = getActiveGasUrl();
+      if (gasUrl) {
+        fetch(gasUrl + '?action=getInviteStatus&_t=' + Date.now())
+          .then(r => r.json())
+          .then(res => {
+            if (res && res.success) {
+              const label = res.configured ? '已設定（後端加密保護）' : '尚未設定（請點右側設定）';
+              if (displayCodeEl) displayCodeEl.textContent = label;
+              if (metricCodeEl) metricCodeEl.textContent = res.configured ? '已設定' : '尚未設定';
+              const updEl = document.getElementById('display-invite-updated-at');
+              if (updEl) updEl.textContent = res.updatedAt ? ('最近更換：' + res.updatedAt) : '後端雜湊驗證模式';
+            }
+          }).catch(() => {});
+      }
 
       const invitedVolunteers = db.users.filter(u => u.角色 === 'volunteer');
       const joinedCount = invitedVolunteers.length;
@@ -3710,7 +3807,7 @@
             '</div>' +
           '</td>' +
           '<td class="py-1.5 px-3 font-mono text-[11px] text-line-800">' + escapeHtml(user.lineUserId) + '</td>' +
-          '<td class="py-1.5 px-3 font-mono font-bold text-amber-700">' + escapeHtml(user.邀請碼 || official.code) + '</td>' +
+          '<td class="py-1.5 px-3 font-mono font-bold text-emerald-700">已驗證</td>' +
           '<td class="py-1.5 px-3 font-mono text-[11px] text-stone-500">' + escapeHtml(user.加入時間 || '-') + '</td>' +
           '<td class="py-1.5 px-3 font-black text-care-700 num-font">' + totalHours + ' h</td>' +
           '<td class="py-1.5 px-3">' + statusBadge + '</td>' +
@@ -3723,58 +3820,80 @@
       });
     }
 
-    function copyCurrentUnifiedInviteCode() {
-      const official = getOfficialInvite();
-      navigator.clipboard.writeText(official.code).then(() => {
-        showToast('📋 已複製志工專屬邀請碼：' + official.code, 'success');
-      }).catch(() => {
-        prompt('請複製志工專屬邀請碼：', official.code);
-      });
-    }
-
     function copyCurrentUnifiedInviteLink() {
-      const official = getOfficialInvite();
-      const url = getCurrentCallbackUrl() + '?invite=' + encodeURIComponent(official.code);
+      const url = getCurrentCallbackUrl();
       navigator.clipboard.writeText(url).then(() => {
-        showToast('📋 已複製專屬邀請連結：' + url, 'success');
+        showToast('📋 已複製網站入口網址（邀請碼請私下另行告知）：' + url, 'success');
       }).catch(() => {
-        prompt('請複製以下邀請專屬連結：', url);
+        prompt('請複製網站入口網址：', url);
       });
-    }
-
-    function shareUnifiedInviteToLine() {
-      const official = getOfficialInvite();
-      const url = getCurrentCallbackUrl() + '?invite=' + encodeURIComponent(official.code);
-      const text = '☕【LINE版 志工喘息咖啡 - 專屬加入邀請】\n誠摯邀請您加入喘息咖啡志工隊！\n官方志工邀請碼：' + official.code + '\n點選連結以 LINE 帳號立即加入：\n' + url;
-      const lineShareUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(text);
-      window.open(lineShareUrl, '_blank');
     }
 
     function openEditUnifiedInviteModal() {
-      const official = getOfficialInvite();
-      document.getElementById('input-new-unified-code').value = official.code;
+      const inp = document.getElementById('input-new-unified-code');
+      if (inp) inp.value = '';
+      const errEl = document.getElementById('edit-invite-error');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
       document.getElementById('modal-edit-unified-invite').classList.remove('hidden');
       lucide.createIcons();
+      if (inp) setTimeout(() => inp.focus(), 50);
     }
 
     function closeEditUnifiedInviteModal() {
+      const inp = document.getElementById('input-new-unified-code');
+      if (inp) inp.value = '';
       document.getElementById('modal-edit-unified-invite').classList.add('hidden');
     }
 
-    function confirmUpdateUnifiedInviteCode() {
-      const newCode = document.getElementById('input-new-unified-code').value.trim().toUpperCase();
-      if (!newCode || newCode.length < 3) {
-        alert('請輸入至少 3 碼以上之有效邀請碼！');
+    async function confirmUpdateUnifiedInviteCode() {
+      const inp = document.getElementById('input-new-unified-code');
+      const errEl = document.getElementById('edit-invite-error');
+      const newCode = (inp ? inp.value : '').trim().toUpperCase();
+      const showErr = (msg) => {
+        if (errEl) { errEl.textContent = '⚠️ ' + msg; errEl.classList.remove('hidden'); }
+        else alert(msg);
+      };
+
+      if (newCode.length < 10 || !/[A-Z]/.test(newCode) || !/[0-9]/.test(newCode)) {
+        showErr('新邀請碼長度須至少 10 碼，且同時包含英文字母與數字！');
         return;
       }
-      const official = getOfficialInvite();
-      official.code = newCode;
-      official.status = 'active';
-      db.invitations = [official];
-      saveDatabase(db);
-      closeEditUnifiedInviteModal();
-      renderAdminInvitations();
-      showToast('🎉 全系統唯一志工邀請碼已變更為【' + newCode + '】！', 'success');
+
+      try {
+        const newHash = await sha256Hex(newCode);
+        if (REVOKED_INVITE_HASHES.includes(newHash)) {
+          showErr('此邀請碼已作廢，請改設其他安全組合！');
+          return;
+        }
+      } catch (e) {}
+
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) {
+        showErr('尚未設定後端 API 網址，無法寫入後端雜湊！');
+        return;
+      }
+
+      try {
+        const resp = await fetch(gasUrl, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'setInviteCode',
+            newCode: newCode,
+            adminPassHash: adminProfile.adminPassHash || FIXED_ADMIN_PASS_HASH
+          })
+        });
+        const res = await resp.json();
+        if (!res || !res.success) {
+          showErr((res && res.message) ? res.message : '後端更新失敗，請確認已部署最新版 Code.gs！');
+          return;
+        }
+        if (inp) inp.value = '';
+        closeEditUnifiedInviteModal();
+        renderAdminInvitations();
+        showToast('🔐 新邀請碼雜湊已寫入後端，舊碼已立即失效！請自行妥善記錄並私下核發。', 'success');
+      } catch (e) {
+        showErr('無法連線至後端服務，請稍後再試！');
+      }
     }
 
     // --- 志工名冊管理 ---

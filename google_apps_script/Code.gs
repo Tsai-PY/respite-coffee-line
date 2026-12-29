@@ -46,7 +46,7 @@ function initializeDatabase() {
     sheetInvites.setFrozenRows(1);
     sheetInvites.getRange('A:A').setNumberFormat('@');
     sheetInvites.appendRow([
-      'DALINCOFFEE2027', '官方唯一志工專屬邀請碼', 'unified', 0, 0,
+      '後端雜湊保護中', '官方唯一志工專屬邀請碼', 'unified', 0, 0,
       Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm'),
       '系統管理員', 'active', '全系統單一官方志工邀請碼', '[]'
     ]);
@@ -121,8 +121,10 @@ function doGet(e) {
         return handleGetPublicData(ss);
       case 'getCloudState':
         return handleGetCloudState(ss);
+      case 'getInviteStatus':
+        return handleGetInviteStatus();
       case 'verifyInviteCode':
-        return handleVerifyInviteCode(ss, e.parameter.code);
+        return handleVerifyInviteCode(ss, e.parameter.code, e.parameter.deviceId);
       case 'lineOAuthExchange':
         return handleLineOAuthExchange(e.parameter.code, e.parameter.redirectUri);
       case 'getMonthlyQuota':
@@ -172,6 +174,10 @@ function doPost(e) {
         return handleUpsertVolunteer(ss, payload);
       case 'upsertApplication':
         return handleUpsertApplication(ss, payload);
+      case 'verifyInviteCode':
+        return handleVerifyInviteCode(ss, payload.code, payload.deviceId);
+      case 'setInviteCode':
+        return handleSetInviteCode(ss, payload);
       default:
         return jsonResponse({ success: false, message: '未知的 POST 請求動作: ' + action });
     }
@@ -491,15 +497,82 @@ function handleGetPublicData(ss) {
   return jsonResponse({ success: true, tasks: tasks });
 }
 
-function handleVerifyInviteCode(ss, rawCode) {
-  if (!rawCode) return jsonResponse({ success: false, message: '請輸入專屬邀請碼' });
-  const code = String(rawCode).trim().toUpperCase();
-  const sheet = ss.getSheetByName('Invitations');
-  if (!sheet) return jsonResponse({ success: false, message: '找不到邀請碼資料表' });
-  const invites = getSheetDataAsObjects(sheet);
-  const invite = invites.find(i => String(i.邀請碼 || '').toUpperCase() === code && i.狀態 === 'active');
-  if (!invite) return jsonResponse({ success: false, message: '邀請碼不存在或已停用' });
-  return jsonResponse({ success: true, valid: true, invite: { code: invite.邀請碼 } });
+const FIXED_ADMIN_PASS_HASH_SERVER = 'adfb7ae6a78d7b000285d454599557cae9b669635f82301af70e8df9b667bcf2';
+const REVOKED_INVITE_HASHES = [
+  'f60b9856f70d48042e01929bb54f813645c8b32d11713b6e69d657172c293fad',
+  'eb3ff745f9e798de32377930d63ff9c5491f18591f62db6c6c1828088de13b0a'
+];
+
+function sha256Hex(str) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(str || ''), Utilities.Charset.UTF_8);
+  return bytes.map(b => ('0' + ((b < 0 ? b + 256 : b).toString(16))).slice(-2)).join('');
+}
+
+function handleGetInviteStatus() {
+  const hash = getEnv('INVITE_CODE_SHA256', '');
+  const updatedAt = getEnv('INVITE_CODE_UPDATED_AT', '');
+  return jsonResponse({ success: true, configured: !!hash, updatedAt: updatedAt });
+}
+
+function handleVerifyInviteCode(ss, rawCode, deviceId) {
+  const cleanDevice = String(deviceId || 'anon').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'anon';
+  const cache = CacheService.getScriptCache();
+  const rlKey = 'invite_fail_' + cleanDevice;
+  const failCount = parseInt(cache.get(rlKey) || '0', 10) || 0;
+
+  if (failCount >= 5) {
+    return jsonResponse({
+      success: true,
+      valid: false,
+      locked: true,
+      message: '驗證失敗次數過多，請於 10 分鐘後再試'
+    });
+  }
+
+  const code = String(rawCode || '').trim().toUpperCase();
+  const storedHash = getEnv('INVITE_CODE_SHA256', '');
+  const inputHash = code ? sha256Hex(code) : '';
+
+  const isRevoked = REVOKED_INVITE_HASHES.indexOf(inputHash) >= 0;
+  const isValid = !!code && !!storedHash && !isRevoked && inputHash === storedHash;
+
+  if (!isValid) {
+    const nextFail = failCount + 1;
+    cache.put(rlKey, String(nextFail), 600); // 10 分鐘限流視窗
+    return jsonResponse({
+      success: true,
+      valid: false,
+      locked: nextFail >= 5,
+      message: nextFail >= 5 ? '驗證失敗次數過多，請於 10 分鐘後再試' : '邀請碼不正確'
+    });
+  }
+
+  cache.remove(rlKey);
+  return jsonResponse({ success: true, valid: true });
+}
+
+function handleSetInviteCode(ss, payload) {
+  const adminHash = String((payload && payload.adminPassHash) || '').trim();
+  const expectedAdminHash = getEnv('ADMIN_PASS_HASH', FIXED_ADMIN_PASS_HASH_SERVER);
+  if (!adminHash || adminHash !== expectedAdminHash) {
+    return jsonResponse({ success: false, message: '管理員身分驗證失敗' });
+  }
+
+  const rawNew = String((payload && payload.newCode) || '').trim().toUpperCase();
+  if (rawNew.length < 10 || !/[A-Z]/.test(rawNew) || !/[0-9]/.test(rawNew)) {
+    return jsonResponse({ success: false, message: '新邀請碼長度須至少 10 碼，且同時包含英文字母與數字' });
+  }
+
+  const newHash = sha256Hex(rawNew);
+  if (REVOKED_INVITE_HASHES.indexOf(newHash) >= 0) {
+    return jsonResponse({ success: false, message: '此邀請碼已作廢，請改設其他安全組合' });
+  }
+
+  const props = PropertiesService.getScriptProperties();
+  const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
+  props.setProperty('INVITE_CODE_SHA256', newHash);
+  props.setProperty('INVITE_CODE_UPDATED_AT', nowStr);
+  return jsonResponse({ success: true, configured: true, updatedAt: nowStr });
 }
 
 function handleRegisterLineUser(ss, data) {
@@ -509,7 +582,7 @@ function handleRegisterLineUser(ss, data) {
   sheetUsers.appendRow([
     data.lineUserId || '', data.displayName || '', data.pictureUrl || '',
     data.displayName || '', data.phone || '', data.address || '', data.birthday || '',
-    'volunteer', '已核准', data.inviteCode || 'DALINCOFFEE2027', nowStr, 0, 0, '已綁定'
+    'volunteer', '已核准', '已驗證', nowStr, 0, 0, '已綁定'
   ]);
   return jsonResponse({ success: true, message: '綁定成功' });
 }
@@ -598,7 +671,7 @@ function syncSummarySheets(ss, stateObj) {
         sheetInvites.getRange(2, 1, sheetInvites.getLastRow() - 1, 10).clearContent();
       }
       sheetInvites.getRange(2, 1, 1, 10).setValues([[
-        inv.code || 'DALINCOFFEE2027',
+        '後端雜湊保護中',
         inv.title || '官方唯一志工專屬邀請碼',
         inv.type || 'unified',
         0,
@@ -628,7 +701,7 @@ function syncSummarySheets(ss, stateObj) {
           u.生日 || '',
           u.角色 || 'volunteer',
           u.資格狀態 || '已核准',
-          u.邀請碼 || 'DALINCOFFEE2027',
+          u.邀請碼 ? '已驗證' : '已驗證',
           u.加入時間 || '',
           Number(u.累計已兌換長照時數 || 0),
           Number(u.進行中未兌換時數 || 0),
